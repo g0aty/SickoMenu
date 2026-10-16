@@ -457,6 +457,7 @@ namespace Menu {
 					if (!State.PanicWarning) {
 						State.PanicMode = true;
 						State.MIG_ThemeChanged = true;
+						if (State.NoDisguises) State.noDisguisesUpdateFlag = true;
 						if (State.ControlPet) State.DisableControlPetHand = true;
 						ReloadCurrentSceneIfNeeded();
 					}

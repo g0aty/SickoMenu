@@ -159,6 +159,7 @@ LRESULT __stdcall dWndProc(const HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lPa
     if (KeyBinds::IsKeyPressed(State.KeyBinds.Toggle_Sicko)) {
         State.PanicMode = !State.PanicMode;
         State.MIG_ThemeChanged = true;
+        if (State.NoDisguises) State.noDisguisesUpdateFlag = true;
         if (State.ControlPet) State.DisableControlPetHand = true;
         ReloadCurrentSceneIfNeeded();
     }

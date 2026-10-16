@@ -308,6 +308,7 @@ void SendKillImmuneToggle(bool enabled);
 void SendBootVentNonHost(PlayerControl* player, int ventId, int targetNetId = -2);
 std::string GetTimeString(bool useLeadingZeroForHours = true, bool showSeconds = true);
 void ReloadCurrentSceneIfNeeded();
+void UpdateDisguiseOutfit(PlayerControl* player);
 std::vector<app::TaskTypes__Enum> GetMapCommonTasks();
 std::vector<app::TaskTypes__Enum> GetMapShortTasks();
 std::vector<app::TaskTypes__Enum> GetMapLongTasks();

@@ -1402,6 +1402,16 @@ void dInnerNetClient_Update(InnerNetClient* __this, MethodInfo* method) {
             RemoveExcessDisabledTasks(GetMapShortTasks());
             RemoveExcessDisabledTasks(GetMapLongTasks());
         }
+
+        if (State.noDisguisesUpdateFlag) {
+            State.noDisguisesUpdateFlag = false;
+
+            if (IsInGame() || IsInLobby()) {
+                for (auto pc : GetAllPlayerControl()) {
+                    UpdateDisguiseOutfit(pc);
+                }
+            }
+        }
     }
     catch (Exception* ex) {
         onGameEnd();

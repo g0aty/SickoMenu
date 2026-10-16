@@ -1301,11 +1301,12 @@ void ControlAppearance(bool randomize)
 NetworkedPlayerInfo_PlayerOutfit* GetPlayerOutfit(NetworkedPlayerInfo* player, bool includeShapeshifted /* = false */) {
     if (!player) return nullptr;
     const il2cpp::Dictionary dic(player->fields.Outfits);
-    if (includeShapeshifted) {
-        auto playerOutfit = dic[PlayerOutfitType__Enum::Shapeshifted];
-        if (playerOutfit && !convert_from_string(NetworkedPlayerInfo_get_PlayerName(player, nullptr)).empty()) {
-            return playerOutfit;
-        }
+    if (includeShapeshifted && !convert_from_string(NetworkedPlayerInfo_get_PlayerName(player, nullptr)).empty()) {
+        auto playerOutfitMix = dic[PlayerOutfitType__Enum::MushroomMixup];
+        if (playerOutfitMix) return playerOutfitMix;
+
+        auto playerOutfitSs = dic[PlayerOutfitType__Enum::Shapeshifted];
+        if (playerOutfitSs) return playerOutfitSs;
     }
     return dic[PlayerOutfitType__Enum::Default];
 }
@@ -2581,6 +2582,29 @@ void ReloadCurrentSceneIfNeeded() {
     if (State.CurrentScene == "MainMenu" || State.CurrentScene == "MatchMaking") {
         SceneManager_LoadScene(convert_to_string(State.CurrentScene), NULL);
     }
+}
+
+void UpdateDisguiseOutfit(PlayerControl* player) {
+    auto pData = GetPlayerData(player);
+    if (player == NULL || pData == NULL || player == *Game::pLocalPlayer) return;
+
+    auto defaultOutfit = GetPlayerOutfit(pData);
+    auto shapeshiftedOutfit = GetPlayerOutfit(pData, true);
+    if (defaultOutfit == NULL || defaultOutfit == shapeshiftedOutfit) return;
+
+    auto outfit = !State.PanicMode && State.NoDisguises ? defaultOutfit : shapeshiftedOutfit;
+    auto playerName = (convert_from_string(outfit->fields.PlayerName).empty()) ?
+        defaultOutfit->fields.PlayerName : outfit->fields.PlayerName;
+
+    int32_t colorId = outfit->fields.ColorId;
+
+    // RawSet<insert_cosmetic_here> doesn't update the actual outfit
+    PlayerControl_RawSetName(player, outfit->fields.PlayerName, NULL);
+    PlayerControl_RawSetColor(player, colorId, NULL);
+    PlayerControl_RawSetHat(player, outfit->fields.HatId, colorId, NULL);
+    PlayerControl_RawSetVisor(player, outfit->fields.VisorId, colorId, NULL);
+    PlayerControl_RawSetSkin(player, outfit->fields.SkinId, colorId, NULL);
+    PlayerControl_RawSetPet(player, outfit->fields.PetId, colorId, NULL);
 }
 
 std::vector<app::TaskTypes__Enum> GetMapCommonTasks() {

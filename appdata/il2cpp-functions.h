@@ -543,3 +543,12 @@ DO_APP_FUNC(void, PlayerControl_CmdCheckUseZipline, (PlayerControl* __this, Play
 DO_APP_FUNC(void, ActionButton_SetCoolDown, (ActionButton* __this, float timer, float maxTimer, MethodInfo* method), "Assembly-CSharp, System.Void ActionButton::SetCoolDown(System.Single, System.Single)");
 
 DO_APP_FUNC(void, NetworkedPlayerInfo_RpcSetTasks, (NetworkedPlayerInfo* __this, Byte__Array* taskTypeIds, MethodInfo* method), "Assembly-CSharp, System.Void NetworkedPlayerInfo::RpcSetTasks(System.Byte[])");
+
+DO_APP_FUNC(void, PlayerControl_RawSetOutfit, (PlayerControl* __this, NetworkedPlayerInfo_PlayerOutfit* newOutfit, PlayerOutfitType__Enum type, MethodInfo* method), "Assembly-CSharp, System.Void PlayerControl::RawSetOutfit(NetworkedPlayerInfo.PlayerOutfit, PlayerOutfitType)");
+DO_APP_FUNC(void, PlayerControl_MixUpOutfit, (PlayerControl* __this, NetworkedPlayerInfo_PlayerOutfit* playerOutfit, MethodInfo* method), "Assembly-CSharp, System.Void PlayerControl::MixUpOutfit(NetworkedPlayerInfo.PlayerOutfit)");
+DO_APP_FUNC(void, PlayerControl_RawSetName, (PlayerControl* __this, String* name, MethodInfo* method), "Assembly-CSharp, System.Void PlayerControl::RawSetName(System.String)");
+DO_APP_FUNC(void, PlayerControl_RawSetColor, (PlayerControl* __this, int32_t bodyColor, MethodInfo* method), "Assembly-CSharp, System.Void PlayerControl::RawSetColor(System.Int32)");
+DO_APP_FUNC(void, PlayerControl_RawSetHat, (PlayerControl* __this, String* hatId, int32_t colorId, MethodInfo* method), "Assembly-CSharp, System.Void PlayerControl::RawSetHat(System.String, System.Int32)");
+DO_APP_FUNC(void, PlayerControl_RawSetVisor, (PlayerControl* __this, String* visorId, int32_t colorId, MethodInfo* method), "Assembly-CSharp, System.Void PlayerControl::RawSetVisor(System.String, System.Int32)");
+DO_APP_FUNC(void, PlayerControl_RawSetSkin, (PlayerControl* __this, String* skinId, int32_t color, MethodInfo* method), "Assembly-CSharp, System.Void PlayerControl::RawSetSkin(System.String, System.Int32)");
+DO_APP_FUNC(void, PlayerControl_RawSetPet, (PlayerControl* __this, String* petId, int32_t colorId, MethodInfo* method), "Assembly-CSharp, System.Void PlayerControl::RawSetPet(System.String, System.Int32)");

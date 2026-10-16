@@ -170,6 +170,7 @@ void Settings::Load() {
         JSON_TRYGET("ShowGhosts", this->ShowGhosts);
         JSON_TRYGET("ShowPhantoms", this->ShowPhantoms);
         JSON_TRYGET("ShowPlayersInVents", this->ShowPlayersInVents);
+        JSON_TRYGET("NoDisguises", this->NoDisguises);
         JSON_TRYGET("FakeRole", this->FakeRole);
         JSON_TRYGET("FakeRoleId", this->FakeRoleId);
         JSON_TRYGET("AutoFakeRole", this->AutoFakeRole);
@@ -889,6 +890,7 @@ void Settings::Save() {
                 { "ShowGhosts", this->ShowGhosts },
                 { "ShowPhantoms", this->ShowPhantoms },
                 { "ShowPlayersInVents", this->ShowPlayersInVents },
+                { "NoDisguises", this->NoDisguises },
                 { "FakeRole", this->FakeRole },
                 { "FakeRoleId", this->FakeRoleId },
                 { "AutoFakeRole", this->AutoFakeRole },

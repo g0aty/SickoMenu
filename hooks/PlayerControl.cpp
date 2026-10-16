@@ -173,11 +173,13 @@ void dPlayerControl_FixedUpdate(PlayerControl* __this, MethodInfo* method) {
                 checkPlatformSpoof(__this);
             }
 
-            auto outfit = GetPlayerOutfit(playerData, true);
+            auto outfit = GetPlayerOutfit(playerData, State.PanicMode || !State.NoDisguises || __this == *Game::pLocalPlayer);
             auto client = InnerNetClient_GetClientFromCharacter((InnerNetClient*)(*Game::pAmongUsClient), __this, NULL);
             std::string playerName = "<Unknown>";
-            if (outfit != NULL)
+            if (outfit != NULL) {
                 playerName = convert_from_string(outfit->fields.PlayerName);
+                if (playerName.empty()) playerName = convert_from_string(NetworkedPlayerInfo_get_PlayerName(playerData, nullptr));
+            }
             else if (client != NULL) {
                 playerName = convert_from_string(client->fields.PlayerName);
                 PlayerControl_SetName(__this, client->fields.PlayerName, NULL);
@@ -227,7 +229,8 @@ void dPlayerControl_FixedUpdate(PlayerControl* __this, MethodInfo* method) {
                 }
             }
 
-            bool hideName = isMushroomMixedUp || (GameOptions().GetGameMode() == GameModes__Enum::HideNSeek &&
+            bool hideName = (isMushroomMixedUp && (State.PanicMode || !State.NoDisguises || __this == *Game::pLocalPlayer)) ||
+                (GameOptions().GetGameMode() == GameModes__Enum::HideNSeek &&
                 !(GameOptions().GetBool(app::BoolOptionNames__Enum::ShowCrewmateNames)));
 
             bool shouldSeeName = ((!State.PanicMode && (State.RevealRoles || State.ShowKillCD || State.PlayerColoredDots)) || !hideName) && PlayerControl_get_Visible(__this, NULL);
@@ -1438,6 +1441,7 @@ void dPlayerControl_Shapeshift(PlayerControl* __this, PlayerControl* target, boo
     }
     PlayerControl_Shapeshift(__this, target, animate, method);
 }
+
 void dPlayerControl_ProtectPlayer(PlayerControl* __this, PlayerControl* target, int32_t colorId, MethodInfo* method) {
     if (State.ShowHookLogs) Log.HookDebug("Hook dPlayerControl_ProtectPlayer executed", false);
     try {
@@ -1927,4 +1931,16 @@ void dPlayerControl_CmdCheckUseZipline(PlayerControl* __this, PlayerControl* tar
 
     if (__this == *Game::pLocalPlayer && target == *Game::pLocalPlayer)
         State.AntiExploit_IsClimbingZipline = true;
+}
+
+void dPlayerControl_MixUpOutfit(PlayerControl* __this, NetworkedPlayerInfo_PlayerOutfit* playerOutfit, MethodInfo* method) {
+    if (State.ShowHookLogs) Log.HookDebug("Hook dPlayerControl_MixUpOutfit executed", false);
+    PlayerControl_MixUpOutfit(__this, playerOutfit, method);
+    UpdateDisguiseOutfit(__this);
+}
+
+void dPlayerControl_RawSetOutfit(PlayerControl* __this, NetworkedPlayerInfo_PlayerOutfit* newOutfit, PlayerOutfitType__Enum type, MethodInfo* method) {
+    if (State.ShowHookLogs) Log.HookDebug("Hook dPlayerControl_RawSetOutfit executed", false);
+    PlayerControl_RawSetOutfit(__this, newOutfit, type, method);
+    UpdateDisguiseOutfit(__this);
 }

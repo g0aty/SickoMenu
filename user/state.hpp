@@ -121,6 +121,8 @@ public:
     bool ShowGhosts = false;
     bool ShowPhantoms = false;
     bool ShowPlayersInVents = false;
+    bool NoDisguises = false;
+    bool noDisguisesUpdateFlag = false;
     int FakeRole = 0;
     int FakeRoleId = 0;
     bool AutoFakeRole = false;

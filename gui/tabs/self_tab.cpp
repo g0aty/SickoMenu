@@ -545,6 +545,11 @@ namespace SelfTab {
             if (ToggleButton("See Kill Cooldown", &State.ShowKillCD)) {
                 State.Save();
             }
+            ImGui::SameLine();
+            if (ToggleButton("Ignore Disguises (SS/Mixup)", &State.NoDisguises)) {
+                State.noDisguisesUpdateFlag = true;
+                State.Save();
+            }
 
             if (ToggleButton("Disable Kill Animation", &State.DisableKillAnimation)) {
                 State.Save();

@@ -313,6 +313,8 @@ void DetourInitilization() {
 	HOOKFUNC(PlayerControl_CmdCheckUseZipline);
 	HOOKFUNC(SpiritGuideRole_FixedUpdate);
 	HOOKFUNC(AmongUsClient_CoStartGameHost);
+	HOOKFUNC(PlayerControl_MixUpOutfit);
+	HOOKFUNC(PlayerControl_RawSetOutfit);
 
 	if (!HookFunction(&(PVOID&)oPresent, dPresent, "D3D_PRESENT_FUNCTION")) return;
 
@@ -537,6 +539,8 @@ void DetourUninitialization()
 	UNHOOKFUNC(PlayerControl_CmdCheckUseZipline);
 	UNHOOKFUNC(SpiritGuideRole_FixedUpdate);
 	UNHOOKFUNC(AmongUsClient_CoStartGameHost);
+	UNHOOKFUNC(PlayerControl_MixUpOutfit);
+	UNHOOKFUNC(PlayerControl_RawSetOutfit);
 
 	if (DetourDetach(&(PVOID&)oPresent, dPresent) != 0) return;
 
