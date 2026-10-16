@@ -225,6 +225,7 @@ void dGameStartManager_ResetStartState(GameStartManager* __this, MethodInfo* met
 void dCustomNetworkTransform_HandleRpc(CustomNetworkTransform* __this, uint8_t callId, MessageReader* reader, MethodInfo* method);
 void dPlayerControl_CmdCheckUseZipline(PlayerControl* __this, PlayerControl* target, ZiplineBehaviour* ziplineBehaviour, bool fromTop, MethodInfo* method);
 void dSpiritGuideRole_FixedUpdate(SpiritGuideRole* __this, MethodInfo* method);
+void* dAmongUsClient_CoStartGameHost(InnerNetClient* __this, MethodInfo* method);
 
 // defined in LobbyBehaviour.cpp
 void ApplyHostPreset(const Settings::HostPreset& p);

@@ -735,6 +735,8 @@ public:
 
     bool CanChangeOutfit = false;
     bool HasSpawnedIn = false;
+    bool IsGivingDisconnectPenalty = false;
+    int DisconnectPenaltyCount = 0;
     float OverflowTimer = 0.f;
     std::string OverflowCachedNamePlate = "";
     bool MainMenuLoaded = false;

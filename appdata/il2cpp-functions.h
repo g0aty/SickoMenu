@@ -199,6 +199,7 @@ DO_APP_FUNC(ClientData*, InnerNetClient_GetClientFromCharacter, (InnerNetClient*
 DO_APP_FUNC(void, InnerNetClient_KickPlayer, (InnerNetClient* __this, int32_t clientId, bool ban, MethodInfo* method), "Assembly-CSharp, System.Void InnerNet.InnerNetClient::KickPlayer(System.Int32, System.Boolean)");
 DO_APP_FUNC(void, AmongUsClient_KickNotJoinedPlayers, (AmongUsClient* __this, MethodInfo* method), "Assembly-CSharp, System.Void AmongUsClient::KickNotJoinedPlayers()");
 DO_APP_FUNC(void, InnerNetClient_SendStartGame, (InnerNetClient* __this, MethodInfo* method), "Assembly-CSharp, System.Void InnerNet.InnerNetClient::SendStartGame()");
+DO_APP_FUNC(void*, AmongUsClient_CoStartGameHost, (InnerNetClient* __this, MethodInfo* method), "Assembly-CSharp, System.Collections.IEnumerator AmongUsClient::CoStartGameHost()");
 DO_APP_FUNC(void, InnerNetClient_Update, (InnerNetClient* __this, MethodInfo* method), "Assembly-CSharp, System.Void InnerNet.InnerNetClient::Update()");
 //DO_APP_FUNC(MessageWriter*, InnerNetClient_StartRpc, (InnerNetClient* __this, uint32_t targetNetId, uint8_t callId, SendOption__Enum option, MethodInfo* method), "Assembly-CSharp, Hazel.MessageWriter InnerNet.InnerNetClient::StartRpc(System.UInt32, System.Byte, Hazel.SendOption)");
 DO_APP_FUNC(MessageWriter*, InnerNetClient_StartRpcImmediately, (InnerNetClient* __this, uint32_t targetNetId, uint8_t callId, SendOption__Enum option, int32_t targetClientId, MethodInfo* method), "Assembly-CSharp, Hazel.MessageWriter InnerNet.InnerNetClient::StartRpcImmediately(System.UInt32, System.Byte, Hazel.SendOption, System.Int32)");
@@ -540,3 +541,5 @@ DO_APP_FUNC(void, PlayerControl_RpcUseZipline, (PlayerControl* __this, PlayerCon
 DO_APP_FUNC(void, PlayerControl_CmdCheckUseZipline, (PlayerControl* __this, PlayerControl* target, ZiplineBehaviour* ziplineBehaviour, bool fromTop, MethodInfo* method), "Assembly-CSharp, System.Void PlayerControl::CmdCheckUseZipline(PlayerControl, ZiplineBehaviour, System.Boolean)");
 
 DO_APP_FUNC(void, ActionButton_SetCoolDown, (ActionButton* __this, float timer, float maxTimer, MethodInfo* method), "Assembly-CSharp, System.Void ActionButton::SetCoolDown(System.Single, System.Single)");
+
+DO_APP_FUNC(void, NetworkedPlayerInfo_RpcSetTasks, (NetworkedPlayerInfo* __this, Byte__Array* taskTypeIds, MethodInfo* method), "Assembly-CSharp, System.Void NetworkedPlayerInfo::RpcSetTasks(System.Byte[])");

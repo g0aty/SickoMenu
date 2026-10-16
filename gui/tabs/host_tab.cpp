@@ -620,7 +620,7 @@ namespace HostTab {
                     State.Save();
                 }
 
-                /*if (IsInLobby()) {
+                if (IsInLobby()) {
                     static int banMinutes = 240;
 
                     if (ImGui::Button("Give Disconnect Penalty for Everyone")) {
@@ -631,7 +631,7 @@ namespace HostTab {
                     if (ImGui::InputInt("Penalty Time", &banMinutes, 5, 60)) {
                         banMinutes = std::clamp((int)(banMinutes / 5) * 5, 5, 1380);
                     }
-                }*/
+                }
 
                 int maxPackedRpcs = 10 + GameOptions().GetInt(Int32OptionNames__Enum::MaxPlayers) * 2;
 

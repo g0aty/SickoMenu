@@ -312,6 +312,7 @@ void DetourInitilization() {
 	HOOKFUNC(CustomNetworkTransform_HandleRpc);
 	HOOKFUNC(PlayerControl_CmdCheckUseZipline);
 	HOOKFUNC(SpiritGuideRole_FixedUpdate);
+	HOOKFUNC(AmongUsClient_CoStartGameHost);
 
 	if (!HookFunction(&(PVOID&)oPresent, dPresent, "D3D_PRESENT_FUNCTION")) return;
 
@@ -535,6 +536,7 @@ void DetourUninitialization()
 	UNHOOKFUNC(CustomNetworkTransform_HandleRpc);
 	UNHOOKFUNC(PlayerControl_CmdCheckUseZipline);
 	UNHOOKFUNC(SpiritGuideRole_FixedUpdate);
+	UNHOOKFUNC(AmongUsClient_CoStartGameHost);
 
 	if (DetourDetach(&(PVOID&)oPresent, dPresent) != 0) return;
 

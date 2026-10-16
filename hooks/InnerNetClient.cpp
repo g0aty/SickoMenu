@@ -2206,3 +2206,14 @@ void dCustomNetworkTransform_HandleRpc(CustomNetworkTransform* __this, uint8_t c
 
     CustomNetworkTransform_HandleRpc(__this, callId, reader, method);
 }
+
+void* dAmongUsClient_CoStartGameHost(InnerNetClient* __this, MethodInfo* method) {
+    if (State.ShowHookLogs) Log.HookDebug("Hook dAmongUsClient_CoStartGame executed", false);
+
+    /*if (State.IsGivingDisconnectPenalty) {
+        if (--State.DisconnectPenaltyCount <= 0) State.IsGivingDisconnectPenalty = false;
+        return nullptr;
+    }*/
+
+    return AmongUsClient_CoStartGameHost(__this, method);
+}

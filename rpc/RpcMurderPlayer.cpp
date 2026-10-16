@@ -771,6 +771,9 @@ void SpamBanMinutes::Process() {
 
     uint8_t startGameFlag = 2;
 
+    State.IsGivingDisconnectPenalty = true;
+    State.DisconnectPenaltyCount = banPoints;
+
     for (int i = 0; i < banPoints; ++i) {
         InnerNetClient_SendStartGame((InnerNetClient*)(*Game::pAmongUsClient), NULL);
     }
