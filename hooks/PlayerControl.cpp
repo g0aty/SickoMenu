@@ -1312,7 +1312,7 @@ void dRenderer_set_enabled(Renderer* __this, bool value, MethodInfo* method)
     if (State.ShowHookLogs) Log.HookDebug("Hook dRenderer_set_enabled executed", false);
     try {//If we're already rendering it, lets skip checking if we should
         if (!State.PanicMode) {
-            if ((IsInGame() || IsInLobby()) && !value && State.ShowGhosts)
+            if ((IsInGame() || IsInLobby()) && !value && State.ShowGhosts && __this != nullptr)
             {
                 Transform* rendererTrans = app::Component_get_transform(reinterpret_cast<app::Component_1*>(__this), NULL);
                 if (rendererTrans != NULL)
@@ -1321,7 +1321,7 @@ void dRenderer_set_enabled(Renderer* __this, bool value, MethodInfo* method)
                     for (auto player : GetAllPlayerControl())
                     {
                         auto playerInfo = GetPlayerData(player);
-                        if (!playerInfo) break; //This happens sometimes during loading
+                        if (player == nullptr || playerInfo == nullptr) break; //This happens sometimes during loading
 
                         if (playerInfo->fields.IsDead)
                         {
@@ -1494,7 +1494,8 @@ void dPlayerControl_RemoveProtection(PlayerControl* __this, MethodInfo* method) 
 }
 
 PlayerControl* getValidKillTarget() {
-    if (*Game::pLocalPlayer == NULL || IsInLobby()) return NULL;
+    if (*Game::pLocalPlayer == NULL || IsInLobby() || GetPlayerData(*Game::pLocalPlayer) == NULL)
+        return NULL;
 
     bool amImpostor = PlayerIsImpostor(GetPlayerData(*Game::pLocalPlayer));
     bool amDead = GetPlayerData(*Game::pLocalPlayer)->fields.IsDead;
@@ -1509,7 +1510,7 @@ PlayerControl* getValidKillTarget() {
     float defaultKillDist = 2.5f;
     if (!State.PanicMode && State.ModifyKillDistance) defaultKillDist = State.KillDistance;
     else {
-        auto killDistSetting = GameOptions().GetInt(Int32OptionNames__Enum::KillDistance);
+        int32_t killDistSetting = GameOptions().HasOptions() ? GameOptions().GetInt(Int32OptionNames__Enum::KillDistance) : 1;
         switch (killDistSetting) {
         case 0:
             defaultKillDist = 1.f;
@@ -1526,7 +1527,7 @@ PlayerControl* getValidKillTarget() {
     auto localPos = GetTrueAdjustedPosition(*Game::pLocalPlayer);
 
     for (auto pc : GetAllPlayerControl()) {
-        if (pc == NULL || pc == *Game::pLocalPlayer) continue; // don't kill yourself
+        if (pc == NULL || pc == *Game::pLocalPlayer || GetPlayerData(pc) == NULL) continue; // don't kill yourself
 
         auto pData = GetPlayerData(pc);
         if (pc->fields.inVent && !((IsHost() || !State.SafeMode) && State.ShowPlayersInVents) ) continue; // don't kill people in vents if you can't see them
