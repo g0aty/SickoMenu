@@ -198,7 +198,7 @@ void dGameContainer_SetupGameInfo(GameContainer* __this, MethodInfo* method) {
         break;
     }
     std::string lobbyCode = IsStreamerMode() ? "******" : convert_from_string(InnerNet_GameCode_IntToGameName(gameListing.GameId, NULL));
-    int LobbyTime = (std::max)(0, int(gameListing.Age));
+    int lobbyTimeRaw = (std::max)(0, int(gameListing.Age));
 
     std::string ageCol = getHexCodeFromImVec4(State.AgeColor);
     std::string daterCol = getHexCodeFromImVec4(State.DaterNamesColor);
@@ -207,7 +207,17 @@ void dGameContainer_SetupGameInfo(GameContainer* __this, MethodInfo* method) {
     std::string platformCol = getHexCodeFromImVec4(State.PlatformColor);
     std::string hostCol = getHexCodeFromImVec4(State.HostColor);
 
-    std::string lobbyTimeDisplay = std::format("\n{}Age: {}:{}{}</color>", ageCol, int(LobbyTime / 60), LobbyTime % 60 < 10 ? "0" : "", LobbyTime % 60);
+    int lobbyTimeSeconds = lobbyTimeRaw % 60;
+    int lobbyTimeMinutesRaw = lobbyTimeRaw / 60;
+    int lobbyTimeHours = lobbyTimeMinutesRaw / 60;
+    int lobbyTimeMinutes = lobbyTimeMinutesRaw - lobbyTimeHours * 60;
+
+    std::string lobbyTimeHoursDisplay = lobbyTimeHours < 1 ? "" :
+        std::format("{}:{}", lobbyTimeHours, lobbyTimeMinutes < 10 ? "0" : "");
+    // don't show a zero in the minutes for lobbies less than an hour old
+
+    std::string lobbyTimeDisplay = std::format("{}(Age: {}{}:{}{})</color>", ageCol,
+        lobbyTimeHoursDisplay, lobbyTimeMinutes, lobbyTimeSeconds < 10 ? "0" : "", lobbyTimeSeconds);
     std::string playerCountCol = "<#0f0>";
     if (gameListing.PlayerCount == 4) playerCountCol = "<#ff0>";
     if (gameListing.PlayerCount < 4) playerCountCol = "<#f00>";
@@ -216,13 +226,47 @@ void dGameContainer_SetupGameInfo(GameContainer* __this, MethodInfo* method) {
     if (IsDater(trueHostName, gameListing.MaxPlayers)) trueHostName = daterCol + trueHostName + "</color>"; // Color for daters
     const std::unordered_set<std::string> BannedNamesSet(State.LockedNames.begin(), State.LockedNames.end());
     if (BannedNamesSet.find(trueHostName) != BannedNamesSet.end()) trueHostName = nameCheckerCol + trueHostName + "</color>"; // Yellow color for banned names
-    std::string separator = "<#0000>000000000000000</color>"; // The crewmate icon gets aligned properly with this
+    std::string separator = "<#0000>\u2E3B\u2E3B\u2E3B\u2E3B\u2E3B\u2E3B\u2E3B\u2E3B\u2E3B\u2E3B</color>"; // The crewmate icon gets aligned properly with this
 
-    std::string size = State.UseCustomServer ? "<size=35%>" : "<size=40%>";
+    std::string size = State.UseCustomServer ? "<size=42%>" : "<size=48%>";
+    std::string lobbyInfoSize = State.UseCustomServer ? "<size=52.5%>" : "<size=60%>";
+    std::string hostNameSize = State.UseCustomServer ? "<size=63%>" : "<size=72%>";
 
-    std::string playerCountDisplay = std::format("{}{}\n{}{}</color>\n{}\n{}{}</color>\n{}{}</color>{}{}\n{}</size>",
-        size, separator, hostCol, trueHostName, playerCount, lobbyCodeCol, lobbyCode, platformCol, platformId, ipPortDisplay, lobbyTimeDisplay, separator);
+    std::string hostPlatformName = convert_from_string(gameListing.HostPlatformName);
+    if (hostPlatformName == "TESTNAME") hostPlatformName = "";
+
+    std::string hostNameDisplay = std::format("{}{}{}</color></size>", hostNameSize, hostCol, trueHostName);
+    std::string lobbyCodeDisplay = std::format("{}{}</color> {}", lobbyCodeCol, lobbyCode, playerCount);
+    std::string platformDisplay = std::format("{}{}{}</color>", platformCol, platformId,
+        hostPlatformName.empty() ? "" : " \u2022 " + hostPlatformName);
+    std::string separatorDisplay = std::format("{}{}</size>", hostNameSize, separator);
+
+    /*std::string playerCountDisplay = std::format("{}{}\n{}{}</color>\n{}\n{}{}</color>\n{}{}</color>{}{}\n{}</size>",
+        size, separator, hostCol, trueHostName, playerCount, lobbyCodeCol, lobbyCode, platformCol, platformId, ipPortDisplay, lobbyTimeDisplay, separator);*/
+    
+    std::string playerCountDisplay = std::format("{}\n{}{}\n{}{} {}</size>\n{}{}{}</size>\n{}",
+        separatorDisplay,
+        hostNameSize, hostNameDisplay,
+        lobbyInfoSize, lobbyCodeDisplay, lobbyTimeDisplay,
+        size, platformDisplay, ipPortDisplay,
+        separatorDisplay);
+    
     TMP_Text_set_text((TMP_Text*)__this->fields.capacity, convert_to_string(playerCountDisplay), NULL);
+    TMP_Text_set_alignment((TMP_Text*)__this->fields.capacity, TextAlignmentOptions__Enum::Left, NULL);
+
+    auto gcTransform = Component_get_transform((Component_1*)__this, NULL);
+    if (gcTransform == NULL) return;
+
+    auto verticalLayout = (Component_1*)Transform_FindChild(gcTransform, convert_to_string("Container/VerticalLayout"), NULL);
+    auto container = (Component_1*)Transform_FindChild(gcTransform, convert_to_string("Container/Container"), NULL);
+    
+    static std::string aspectPositionTypeName = translate_type_name("AspectPosition, Assembly-CSharp");
+    Type* aspectPositionType = app::Type_GetType(convert_to_string(aspectPositionTypeName), NULL);
+
+    auto vlAspectPosition = (AspectPosition*)Component_GetComponent(verticalLayout, aspectPositionType, NULL);
+    vlAspectPosition->fields.DistanceFromEdge.x = State.UseCustomServer ? -1.25f : -1.5f;
+    auto contAspectPosition = (AspectPosition*)Component_GetComponent(container, aspectPositionType, NULL);
+    contAspectPosition->fields.DistanceFromEdge.x = 0.5f;
 }
 
 void dGameStartManager_Update(GameStartManager* __this, MethodInfo* method) {

@@ -388,7 +388,7 @@ void dPingTracker_Update(PingTracker* __this, MethodInfo* method) {
                 oldDistFromEdge.y *= camHeight;
                 __this->fields.aspectPosition->fields.DistanceFromEdge = oldDistFromEdge;
             }
-            std::string sep = State.OldStylePingText ? "\n" : " • ";
+            std::string sep = State.OldStylePingText ? "\n" : " \u2022 ";
             std::string ping = convert_from_string(app::TMP_Text_get_text((app::TMP_Text*)__this->fields.text, nullptr));
             static int fps = GetFps();
             static int fpsDelay = 0;
