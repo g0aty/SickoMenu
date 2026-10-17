@@ -601,7 +601,7 @@ public:
     ImVec4 JudgeColor = ImVec4(0.0f, 0.588f, 0.204f, 1.f);
     ImVec4 InfluencerColor = ImVec4(0.486f, 0.f, 0.596f, 0.5f);
 
-    ImVec4 HostColor = ImVec4(1.f, 0.73f, 0.f, 1.f);
+    ImVec4 HostColor = ImVec4(0.475f, 1.f, 1.f, 1.f);
     ImVec4 PlayerIdColor = ImVec4(1.f, 0.f, 0.f, 1.f);
     ImVec4 LevelColor = ImVec4(0.f, 1.f, 0.f, 1.f);
     ImVec4 PlatformColor = ImVec4(0.73f, 0.f, 1.f, 1.f);
@@ -610,7 +610,7 @@ public:
     ImVec4 FriendCodeColor = ImVec4(0.2f, 0.6f, 1.f, 1.f);
     ImVec4 DaterNamesColor = ImVec4(1.f, 0.f, 0.f, 1.f);
     ImVec4 LobbyCodeColor = ImVec4(1.f, 0.73f, 0.f, 1.f);
-    ImVec4 AgeColor = ImVec4(0.f, 1.f, 0.f, 1.f);
+    ImVec4 AgeColor = ImVec4(0.f, 0.774f, 0.446f, 1.f);
 
     Game::ColorId SelectedColorId = 0; // Red
     Game::ColorId RandomColorId = 0; // Red

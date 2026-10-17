@@ -761,7 +761,7 @@ namespace SettingsTab {
 				ImGui::ColorEdit4("Lobby Age", (float*)&State.AgeColor, ImGuiColorEditFlags__OptionsDefault | ImGuiColorEditFlags_NoInputs | ImGuiColorEditFlags_AlphaBar | ImGuiColorEditFlags_AlphaPreview);
 
 				if (AnimatedButton("Reset Other Colors")) {
-					State.HostColor = ImVec4(1.f, 0.73f, 0.f, 1.f);
+					State.HostColor = ImVec4(0.475f, 1.f, 1.f, 1.f);
 					State.PlayerIdColor = ImVec4(1.f, 0.f, 0.f, 1.f);
 					State.LevelColor = ImVec4(0.f, 1.f, 0.f, 1.f);
 					State.PlatformColor = ImVec4(0.73f, 0.f, 1.f, 1.f);
@@ -770,7 +770,7 @@ namespace SettingsTab {
 					State.FriendCodeColor = ImVec4(0.2f, 0.6f, 1.f, 1.f);
 					State.DaterNamesColor = ImVec4(1.f, 0.f, 0.f, 1.f);
 					State.LobbyCodeColor = ImVec4(1.f, 0.73f, 0.f, 1.f);
-					State.AgeColor = ImVec4(0.f, 1.f, 0.f, 1.f);
+					State.AgeColor = ImVec4(0.f, 0.774f, 0.446f, 1.f);
 					State.Save();
 				}
 			}
