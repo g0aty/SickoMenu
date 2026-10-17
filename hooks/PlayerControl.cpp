@@ -1933,12 +1933,6 @@ void dPlayerControl_CmdCheckUseZipline(PlayerControl* __this, PlayerControl* tar
         State.AntiExploit_IsClimbingZipline = true;
 }
 
-void dPlayerControl_MixUpOutfit(PlayerControl* __this, NetworkedPlayerInfo_PlayerOutfit* playerOutfit, MethodInfo* method) {
-    if (State.ShowHookLogs) Log.HookDebug("Hook dPlayerControl_MixUpOutfit executed", false);
-    PlayerControl_MixUpOutfit(__this, playerOutfit, method);
-    UpdateDisguiseOutfit(__this);
-}
-
 void dPlayerControl_RawSetOutfit(PlayerControl* __this, NetworkedPlayerInfo_PlayerOutfit* newOutfit, PlayerOutfitType__Enum type, MethodInfo* method) {
     if (State.ShowHookLogs) Log.HookDebug("Hook dPlayerControl_RawSetOutfit executed", false);
     PlayerControl_RawSetOutfit(__this, newOutfit, type, method);
