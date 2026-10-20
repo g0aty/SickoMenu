@@ -44,6 +44,7 @@ DO_APP_FUNC(float, Camera_get_aspect, (Camera* __this, MethodInfo* method), "Uni
 DO_APP_FUNC(Color, SpriteRenderer_get_color, (SpriteRenderer* __this, MethodInfo* method), "UnityEngine.CoreModule, UnityEngine.Color UnityEngine.SpriteRenderer::get_color()");
 DO_APP_FUNC(void, SpriteRenderer_set_color, (SpriteRenderer* __this, Color value, MethodInfo* method), "UnityEngine.CoreModule, System.Void UnityEngine.SpriteRenderer::set_color(UnityEngine.Color)");
 DO_APP_FUNC(Sprite*, SpriteRenderer_get_sprite, (SpriteRenderer* __this, MethodInfo* method), "UnityEngine.CoreModule, UnityEngine.Sprite UnityEngine.SpriteRenderer::get_sprite()");
+DO_APP_FUNC(void, SpriteRenderer_set_sprite, (SpriteRenderer* __this, Sprite* sprite, MethodInfo* method), "UnityEngine.CoreModule, System.Void UnityEngine.SpriteRenderer::set_sprite(UnityEngine.Sprite)");
 DO_APP_FUNC(void, SpriteRenderer_set_flipX, (SpriteRenderer* __this, bool value, MethodInfo* method), "UnityEngine.CoreModule, System.Void UnityEngine.SpriteRenderer::set_flipX(System.Boolean)");
 DO_APP_FUNC(float, Time_get_deltaTime, (MethodInfo* method), "UnityEngine.CoreModule, System.Single UnityEngine.Time::get_deltaTime()");
 DO_APP_FUNC(float, Time_get_fixedDeltaTime, (MethodInfo* method), "UnityEngine.CoreModule, System.Single UnityEngine.Time::get_fixedDeltaTime()");
@@ -455,7 +456,6 @@ DO_APP_FUNC(void, GameContainer_SetupGameInfo, (GameContainer* __this, MethodInf
 DO_APP_FUNC(void, ChatNotification_SetUp, (ChatNotification* __this, PlayerControl* sender, String* text, MethodInfo* method), "Assembly-CSharp, System.Void ChatNotification::SetUp(PlayerControl, System.String)");
 DO_APP_FUNC(void, ChatNotification_SetCosmetics, (ChatNotification* __this, NetworkedPlayerInfo* playerInfo, MethodInfo* method), "Assembly-CSharp, System.Void ChatNotification::SetCosmetics(NetworkedPlayerInfo)");
 DO_APP_FUNC(String*, PoolablePlayer_get_ColorBlindName, (PoolablePlayer* __this, MethodInfo* method), "Assembly-CSharp, System.String PoolablePlayer::get_ColorBlindName()");
-DO_APP_FUNC(void, FindAGameManager_Update, (FindAGameManager* __this, MethodInfo* method), "Assembly-CSharp, System.Void FindAGameManager::Update()");
 DO_APP_FUNC(void, AmongUsClient_ExitGame, (AmongUsClient* __this, DisconnectReasons__Enum reason, MethodInfo* method), "Assembly-CSharp, System.Void AmongUsClient::ExitGame(DisconnectReasons)");
 DO_APP_FUNC(bool, PlayerControl_AllTasksCompleted, (PlayerControl* __this, MethodInfo* method), "Assembly-CSharp, System.Boolean PlayerControl::AllTasksCompleted()");
 DO_APP_FUNC(void, ObjectPoolBehavior_InitPool, (ObjectPoolBehavior* __this, PoolableBehavior* prefab, MethodInfo* method), "Assembly-CSharp, System.Void ObjectPoolBehavior::InitPool(PoolableBehavior)");
@@ -551,3 +551,8 @@ DO_APP_FUNC(void, PlayerControl_RawSetHat, (PlayerControl* __this, String* hatId
 DO_APP_FUNC(void, PlayerControl_RawSetVisor, (PlayerControl* __this, String* visorId, int32_t colorId, MethodInfo* method), "Assembly-CSharp, System.Void PlayerControl::RawSetVisor(System.String, System.Int32)");
 DO_APP_FUNC(void, PlayerControl_RawSetSkin, (PlayerControl* __this, String* skinId, int32_t color, MethodInfo* method), "Assembly-CSharp, System.Void PlayerControl::RawSetSkin(System.String, System.Int32)");
 DO_APP_FUNC(void, PlayerControl_RawSetPet, (PlayerControl* __this, String* petId, int32_t colorId, MethodInfo* method), "Assembly-CSharp, System.Void PlayerControl::RawSetPet(System.String, System.Int32)");
+
+DO_APP_FUNC(void, FindAGameManager_Start, (FindAGameManager* __this, MethodInfo* method), "Assembly-CSharp, System.Void FindAGameManager::Start()");
+DO_APP_FUNC(void, FindAGameManager_Update, (FindAGameManager* __this, MethodInfo* method), "Assembly-CSharp, System.Void FindAGameManager::Update()");
+DO_APP_FUNC(void, FindAGameManager_RefreshList, (FindAGameManager* __this, MethodInfo* method), "Assembly-CSharp, System.Void FindAGameManager::RefreshList()");
+DO_APP_FUNC(void, FindAGameManager_HandleList, (FindAGameManager* __this, InnerNetClient_TotalGameData* totalGames, HttpMatchmakerManager_FindGamesListFilteredResponse* response, MethodInfo* method), "Assembly-CSharp, System.Void FindAGameManager::HandleList(InnerNet.InnerNetClient.TotalGameData, HttpMatchmakerManager.FindGamesListFilteredResponse)");

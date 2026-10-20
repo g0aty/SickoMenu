@@ -759,6 +759,8 @@ namespace SettingsTab {
 				ImGui::ColorEdit4("Lobby Code", (float*)&State.LobbyCodeColor, ImGuiColorEditFlags__OptionsDefault | ImGuiColorEditFlags_NoInputs | ImGuiColorEditFlags_AlphaBar | ImGuiColorEditFlags_AlphaPreview);
 				
 				ImGui::ColorEdit4("Lobby Age", (float*)&State.AgeColor, ImGuiColorEditFlags__OptionsDefault | ImGuiColorEditFlags_NoInputs | ImGuiColorEditFlags_AlphaBar | ImGuiColorEditFlags_AlphaPreview);
+				ImGui::SameLine(150.f * State.dpiScale);
+				ImGui::ColorEdit4("Server IP", (float*)&State.IpColor, ImGuiColorEditFlags__OptionsDefault | ImGuiColorEditFlags_NoInputs | ImGuiColorEditFlags_AlphaBar | ImGuiColorEditFlags_AlphaPreview);
 
 				if (AnimatedButton("Reset Other Colors")) {
 					State.HostColor = ImVec4(0.475f, 1.f, 1.f, 1.f);
@@ -771,6 +773,7 @@ namespace SettingsTab {
 					State.DaterNamesColor = ImVec4(1.f, 0.f, 0.f, 1.f);
 					State.LobbyCodeColor = ImVec4(1.f, 0.73f, 0.f, 1.f);
 					State.AgeColor = ImVec4(0.f, 0.774f, 0.446f, 1.f);
+					State.IpColor = ImVec4(0.f, 1.f, 0.733f, 1.f);
 					State.Save();
 				}
 			}

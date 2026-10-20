@@ -10908,6 +10908,9 @@ namespace app {
 #pragma endregion
 
 #pragma region GameContainer
+    WRAPPER_IL2CPP_ARRAY(GameContainer, struct GameContainer*);
+    WRAPPER_IL2CPP_ARRAY(Sprite, struct Sprite*);
+
     struct GameContainer__Fields {
         struct MonoBehaviour__Fields _;
         struct TextMeshPro* tag1;
@@ -11093,8 +11096,6 @@ namespace app {
         Il2CppClass_1 _1;
         struct FindAGameManager__VTable vtable;
     };
-
-    WRAPPER_IL2CPP_ARRAY(GameContainer__Array, GameContainer);
 #pragma endregion
 
 #pragma region ObjectPoolBehavior
@@ -11952,6 +11953,71 @@ namespace app {
     WRAPPER_IL2CPP_LIST(SpiritGuideImageButton, struct SpiritGuideImageButton*);
 #pragma endregion
 
+#pragma region HttpMatchmakerManager_FindGamesListFilteredResponse
+    struct __declspec(align(8)) HttpMatchmakerManager_FindGamesListFilteredResponse__Fields {
+        struct List_1_InnerNet_GameListing_* Games;
+        struct HttpMatchmakerManager_GamesListMetadata* Metadata;
+    };
+
+    struct HttpMatchmakerManager_FindGamesListFilteredResponse {
+        struct HttpMatchmakerManager_FindGamesListFilteredResponse__Class* klass;
+        MonitorData* monitor;
+        struct HttpMatchmakerManager_FindGamesListFilteredResponse__Fields fields;
+    };
+
+    struct HttpMatchmakerManager_FindGamesListFilteredResponse__VTable {
+        VirtualInvokeData Equals;
+        VirtualInvokeData Finalize;
+        VirtualInvokeData GetHashCode;
+        VirtualInvokeData ToString;
+    };
+
+    struct HttpMatchmakerManager_FindGamesListFilteredResponse__StaticFields {
+    };
+
+    struct HttpMatchmakerManager_FindGamesListFilteredResponse__Class {
+        Il2CppClass_0 _0;
+        struct HttpMatchmakerManager_FindGamesListFilteredResponse__StaticFields* static_fields;
+        const Il2CppRGCTXData* rgctx_data;
+        Il2CppClass_1 _1;
+        struct HttpMatchmakerManager_FindGamesListFilteredResponse__VTable vtable;
+    };
+
+    WRAPPER_IL2CPP_LIST_2(InnerNet_GameListing, GameListing, GameListing);
+#pragma endregion
+
+#pragma region HttpMatchmakerManager_GamesListMetadata
+    struct __declspec(align(8)) HttpMatchmakerManager_GamesListMetadata__Fields {
+        int32_t AllGamesCount;
+        int32_t MatchingGamesCount;
+    };
+
+    struct HttpMatchmakerManager_GamesListMetadata {
+        struct HttpMatchmakerManager_GamesListMetadata__Class* klass;
+        MonitorData* monitor;
+        struct HttpMatchmakerManager_GamesListMetadata__Fields fields;
+    };
+
+    struct HttpMatchmakerManager_GamesListMetadata__VTable {
+        VirtualInvokeData Equals;
+        VirtualInvokeData Finalize;
+        VirtualInvokeData GetHashCode;
+        VirtualInvokeData ToString;
+    };
+
+    struct HttpMatchmakerManager_GamesListMetadata__StaticFields {
+    };
+
+    struct HttpMatchmakerManager_GamesListMetadata__Class {
+        Il2CppClass_0 _0;
+        Il2CppRuntimeInterfaceOffsetPair* interfaceOffsets;
+        struct HttpMatchmakerManager_GamesListMetadata__StaticFields* static_fields;
+        const Il2CppRGCTXData* rgctx_data;
+        Il2CppClass_1 _1;
+        struct HttpMatchmakerManager_GamesListMetadata__VTable vtable;
+    };
+#pragma endregion
+
     typedef Il2CppReflectionMethod MonoMethod;
 
     typedef Il2CppObject ImpostorRole;
@@ -11981,4 +12047,5 @@ namespace app {
     typedef Il2CppObject JudgeRole;
     typedef Il2CppObject VentilationSystem;
     typedef Il2CppObject PlayerPettingHand;
+    typedef Il2CppObject InnerNetClient_TotalGameData;
 }

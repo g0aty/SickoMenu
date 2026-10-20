@@ -506,12 +506,17 @@ namespace SelfTab {
                 State.Save();
             }
             ImGui::SameLine();
-            if (ToggleButton("Show Lobby Info", &State.ShowLobbyInfo))
+            if (ToggleButton("Hide Whitelisted Players' Info", &State.HideWhitelistedPlayerInfo))
             {
                 State.Save();
             }
 
-            if (ToggleButton("Hide Whitelisted Players' Info", &State.HideWhitelistedPlayerInfo))
+            if (ToggleButton("Show Lobby Info", &State.ShowLobbyInfo))
+            {
+                State.Save();
+            }
+            ImGui::SameLine();
+            if (ToggleButton("Scrollable Lobby List", &State.ScrollLobbyList))
             {
                 State.Save();
             }
@@ -546,7 +551,7 @@ namespace SelfTab {
                 State.Save();
             }
             ImGui::SameLine();
-            if (ToggleButton("Ignore Disguises (SS/Mixup)", &State.NoDisguises)) {
+            if (ToggleButton("See Through Disguises", &State.NoDisguises)) {
                 State.noDisguisesUpdateFlag = true;
                 State.Save();
             }

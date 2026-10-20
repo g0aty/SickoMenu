@@ -79,6 +79,9 @@
     <ClCompile Include="hooks\KeyboardJoystick.cpp">
       <Filter>hooks</Filter>
     </ClCompile>
+    <ClCompile Include="hooks\FindAGameManager.cpp">
+      <Filter>hooks</Filter>
+    </ClCompile>
     <ClCompile Include="hooks\LobbyBehaviour.cpp">
       <Filter>hooks</Filter>
     </ClCompile>

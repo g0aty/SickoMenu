@@ -318,6 +318,7 @@ void Settings::Load() {
         JSON_TRYGET("ShowPlayerInfo", this->ShowPlayerInfo);
         JSON_TRYGET("HideWhitelistedPlayerInfo", this->HideWhitelistedPlayerInfo);
         JSON_TRYGET("ShowLobbyInfo", this->ShowLobbyInfo);
+        JSON_TRYGET("ScrollLobbyList", this->ScrollLobbyList);
         JSON_TRYGET("ChatAlwaysActive", this->ChatAlwaysActive);
         JSON_TRYGET("ReadGhostMessages", this->ReadGhostMessages);
         JSON_TRYGET("ReadAndSendSickoChat", this->ReadAndSendSickoChat);
@@ -1032,6 +1033,7 @@ void Settings::Save() {
                 { "ShowPlayerInfo", this->ShowPlayerInfo },
                 { "HideWhitelistedPlayerInfo", this->HideWhitelistedPlayerInfo },
                 { "ShowLobbyInfo", this->ShowLobbyInfo },
+                { "ScrollLobbyList", this->ScrollLobbyList },
                 { "ChatAlwaysActive", this->ChatAlwaysActive },
                 { "ReadGhostMessages", this->ReadGhostMessages },
                 { "ReadAndSendSickoChat", this->ReadAndSendSickoChat },

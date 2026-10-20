@@ -250,7 +250,6 @@ void DetourInitilization() {
 	HOOKFUNC(LogicOptionsHnS_GetCrewmateLeadTime);
 	HOOKFUNC(GameContainer_SetupGameInfo);
 	HOOKFUNC(ChatNotification_SetUp);
-	HOOKFUNC(FindAGameManager_Update);
 	HOOKFUNC(PlayerControl_RpcPlayAnimation);
 	HOOKFUNC(PlayerControl_RpcSetScanner);
 	HOOKFUNC(FreeChatInputField_UpdateCharCount);
@@ -314,6 +313,10 @@ void DetourInitilization() {
 	HOOKFUNC(SpiritGuideRole_FixedUpdate);
 	HOOKFUNC(AmongUsClient_CoStartGameHost);
 	HOOKFUNC(PlayerControl_RawSetOutfit);
+	HOOKFUNC(FindAGameManager_Start);
+	HOOKFUNC(FindAGameManager_Update);
+	HOOKFUNC(FindAGameManager_RefreshList);
+	HOOKFUNC(FindAGameManager_HandleList);
 
 	if (!HookFunction(&(PVOID&)oPresent, dPresent, "D3D_PRESENT_FUNCTION")) return;
 
@@ -478,7 +481,6 @@ void DetourUninitialization()
 	UNHOOKFUNC(LogicOptionsHnS_GetCrewmateLeadTime);
 	UNHOOKFUNC(GameContainer_SetupGameInfo);
 	UNHOOKFUNC(ChatNotification_SetUp);
-	UNHOOKFUNC(FindAGameManager_Update);
 	UNHOOKFUNC(PlayerControl_RpcPlayAnimation);
 	UNHOOKFUNC(PlayerControl_RpcSetScanner);
 	UNHOOKFUNC(FreeChatInputField_UpdateCharCount);
@@ -539,6 +541,10 @@ void DetourUninitialization()
 	UNHOOKFUNC(SpiritGuideRole_FixedUpdate);
 	UNHOOKFUNC(AmongUsClient_CoStartGameHost);
 	UNHOOKFUNC(PlayerControl_RawSetOutfit);
+	UNHOOKFUNC(FindAGameManager_Start);
+	UNHOOKFUNC(FindAGameManager_Update);
+	UNHOOKFUNC(FindAGameManager_RefreshList);
+	UNHOOKFUNC(FindAGameManager_HandleList);
 
 	if (DetourDetach(&(PVOID&)oPresent, dPresent) != 0) return;
 

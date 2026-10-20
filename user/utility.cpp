@@ -2853,7 +2853,10 @@ int32_t GameOptions::GetInt(app::Int32OptionNames__Enum option, int32_t defaultV
 app::GameModes__Enum GameOptions::GetGameMode() const {
     if (!_options) return app::GameModes__Enum::None;
     auto& func = GET_VIRTUAL_INVOKE_IFACE(_options, get_GameMode);
-    return ((app::GameModes__Enum(*)(void*, const void*))(func.methodPtr))(_options, func.method);
+    app::GameModes__Enum ret = ((app::GameModes__Enum(*)(void*, const void*))(func.methodPtr))(_options, func.method);
+    if (ret == GameModes__Enum::NormalFools) ret = GameModes__Enum::Normal;
+    if (ret == GameModes__Enum::SeekFools) ret = GameModes__Enum::HideNSeek;
+    return ret;
 }
 
 int32_t GameOptions::GetMaxPlayers() const {

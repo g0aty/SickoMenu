@@ -164,7 +164,6 @@ void* dIntroCutscene_ShowTeam(IntroCutscene* __this, List_1_PlayerControl_* team
 int32_t dLogicOptionsHnS_GetCrewmateLeadTime(LogicOptionsHnS* __this, MethodInfo* method);
 void dGameContainer_SetupGameInfo(GameContainer* __this, MethodInfo* method);
 void dChatNotification_SetUp(ChatNotification* __this, PlayerControl* sender, String* text, MethodInfo* method);
-void dFindAGameManager_Update(FindAGameManager* __this, MethodInfo* method);
 void dPlayerControl_RpcPlayAnimation(PlayerControl* __this, uint8_t animType, MethodInfo* method);
 void dPlayerControl_RpcSetScanner(PlayerControl* __this, bool value, MethodInfo* method);
 void dFreeChatInputField_UpdateCharCount(FreeChatInputField* __this, MethodInfo* method);
@@ -227,6 +226,10 @@ void dPlayerControl_CmdCheckUseZipline(PlayerControl* __this, PlayerControl* tar
 void dSpiritGuideRole_FixedUpdate(SpiritGuideRole* __this, MethodInfo* method);
 void* dAmongUsClient_CoStartGameHost(InnerNetClient* __this, MethodInfo* method);
 void dPlayerControl_RawSetOutfit(PlayerControl* __this, NetworkedPlayerInfo_PlayerOutfit* newOutfit, PlayerOutfitType__Enum type, MethodInfo* method);
+void dFindAGameManager_Start(FindAGameManager* __this, MethodInfo* method);
+void dFindAGameManager_Update(FindAGameManager* __this, MethodInfo* method);
+void dFindAGameManager_RefreshList(FindAGameManager* __this, MethodInfo* method);
+void dFindAGameManager_HandleList(FindAGameManager* __this, InnerNetClient_TotalGameData* totalGames, HttpMatchmakerManager_FindGamesListFilteredResponse* response, MethodInfo* method);
 
 // defined in LobbyBehaviour.cpp
 void ApplyHostPreset(const Settings::HostPreset& p);

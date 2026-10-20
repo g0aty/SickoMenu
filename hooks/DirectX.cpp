@@ -173,17 +173,19 @@ LRESULT __stdcall dWndProc(const HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lPa
         bool isScrollModifierAllowed = !chatOpen && !State.InMeeting && State.EnableZoom_ScrollZoom && !State.HoveringOverAnyWindowButRadar;
         bool isShifted = ImGui::IsKeyDown(VK_SHIFT) || ImGui::IsKeyDown(VK_LSHIFT) || ImGui::IsKeyDown(VK_RSHIFT);
 
+        float mouseWheel = Input_GetAxis(convert_to_string("Mouse ScrollWheel"), NULL);
+
         if (!isShifted && isScrollModifierAllowed && State.EnableZoom && (IsInGame() || IsInLobby())) {
-            if (ImGui::GetIO().MouseWheel < 0.f)  State.CameraHeight += 0.5f;
-            if (ImGui::GetIO().MouseWheel > 0.f) {
+            if (mouseWheel < 0.f) State.CameraHeight += 0.5f;
+            if (mouseWheel > 0.f) {
                 State.CameraHeight -= 0.5f;
                 if (State.CameraHeight < 1.f) State.CameraHeight = 1.f;
             }
         }
         if (isShifted &&
             isScrollModifierAllowed && State.FreeCam && (IsInGame() || IsInLobby())) {
-            if (ImGui::GetIO().MouseWheel < 0.f) State.FreeCamSpeed += 0.1f;
-            if (ImGui::GetIO().MouseWheel > 0.f) {
+            if (mouseWheel < 0.f) State.FreeCamSpeed += 0.1f;
+            if (mouseWheel > 0.f) {
                 State.FreeCamSpeed -= 0.1f;
                 if (State.FreeCamSpeed <= 0.f) State.FreeCamSpeed = 0.1f;
             }

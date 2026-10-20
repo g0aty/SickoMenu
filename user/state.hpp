@@ -257,6 +257,7 @@ public:
     bool ShowPlayerInfo = false;
     bool HideWhitelistedPlayerInfo = true;
     bool ShowLobbyInfo = false;
+    bool ScrollLobbyList = false;
     float PrevKillDistance = 0.f;
     float KillDistance = 0.f;
     float GameKillDistance = 0.f;
@@ -611,6 +612,7 @@ public:
     ImVec4 DaterNamesColor = ImVec4(1.f, 0.f, 0.f, 1.f);
     ImVec4 LobbyCodeColor = ImVec4(1.f, 0.73f, 0.f, 1.f);
     ImVec4 AgeColor = ImVec4(0.f, 0.774f, 0.446f, 1.f);
+    ImVec4 IpColor = ImVec4(0.f, 1.f, 0.733f, 1.f);
 
     Game::ColorId SelectedColorId = 0; // Red
     Game::ColorId RandomColorId = 0; // Red
