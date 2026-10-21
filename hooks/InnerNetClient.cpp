@@ -1470,7 +1470,7 @@ void dInnerNetClient_Update(InnerNetClient* __this, MethodInfo* method) {
             }
             std::string watermarkText = /*State.AprilFoolsMode ? std::format(" • {} <#fb0>{}</color> <#ca08ff>[{} Mode]</color> by {}", sickoText,
                 State.SickoVersion, State.DiddyPartyMode ? "Diddy Party" : (IsChatCensored() || IsStreamerMode() ? "F***son" : "Fuckson"), goatText) :*/
-                std::format(" \u2022 {} {} by {}", sickoText, versionText, goatText);
+                std::format(" \u2022 <b>{} {}</b> by <b>{}</b>", sickoText, versionText, goatText);
             std::string vsText = std::format("<size={}%>{}{}{}{}</color></size>",
                 watermarkSize, !State.PanicMode && State.DarkMode ? "<#666>" : "<#fff>", State.versionShowerDefaultText, spoofVersionText,
                 State.PanicMode || State.HideWatermark ? "" : watermarkText);
