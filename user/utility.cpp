@@ -2579,6 +2579,7 @@ std::string GetTimeString(bool useLeadingZeroForHours, bool showSeconds) {
 }
 
 void ReloadCurrentSceneIfNeeded() {
+    return; // not necessary since we update VersionShower ourselves in InnerNetClient.cpp
     if (State.CurrentScene == "MainMenu" || State.CurrentScene == "MatchMaking") {
         SceneManager_LoadScene(convert_to_string(State.CurrentScene), NULL);
     }

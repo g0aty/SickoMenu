@@ -563,8 +563,8 @@ public:
 
     bool MIG_ThemeChanged = true;
 
-    VersionShower* versionShower = nullptr;
     std::string versionShowerDefaultText = "";
+    TMP_Text* versionShowerTMP = nullptr;
 
     bool DisableHud = false;
     bool GodMode = false;

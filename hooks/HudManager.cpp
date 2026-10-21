@@ -284,7 +284,7 @@ void dHudManager_Update(HudManager* __this, MethodInfo* method) {
 
 void dVersionShower_Start(VersionShower* __this, MethodInfo* method) {
     if (State.ShowHookLogs) Log.HookDebug("Hook dVersionShower_Start executed", false);
-    State.versionShower = __this;
+    State.versionShowerTMP = (TMP_Text*)__this->fields.text;
     VersionShower_Start(__this, method);
     State.versionShowerDefaultText = convert_from_string(app::TMP_Text_get_text((app::TMP_Text*)__this->fields.text, nullptr));
 
@@ -307,44 +307,6 @@ void dVersionShower_Start(VersionShower* __this, MethodInfo* method) {
         if (!State.TempPanicMode) State.PanicMode = false;
         State.HideWatermark = false;
     }
-
-    if (State.PanicMode) return;
-
-    int watermarkSize = 100;
-    if (!State.HideWatermark) {
-        if (State.CurrentScene == "FindAGame") watermarkSize = 60;
-        else if (State.CurrentScene == "MainMenu") watermarkSize = 75;
-    }
-    std::string spoofVersionText = "";
-    if (State.SpoofAUVersion && !State.HideWatermark) {
-        switch (State.FakeAUVersion) {
-        case 0: // AU v16.0.0 / v16.0.2
-            spoofVersionText = " <#fb0>[Spoofing v16.0.2]</color>";
-            break;
-        case 1: // AU v16.0.5 / v16.1.0
-            spoofVersionText = " <#fb0>[Spoofing v16.1.0]</color>";
-            break;
-        }
-    }
-    std::string disableHostAnticheatText = State.CurrentScene == "FindAGame" && State.DisableHostAnticheat ? " • <#f00>+25 Mode is ON</color>" : "";
-    std::string watermarkOffset = State.CurrentScene == "MMOnline" ? "<#0000>00000</color>" : "";
-    std::string sickoText = "<#ff006c>SickoMenu</color>";
-    std::string goatText = "<#ef0143>g0aty</color>";
-    std::string sickoVersionText = "<#fb0>" + State.SickoVersion + "</color>";
-    if (State.SickoVersion.find("pr") != std::string::npos || State.SickoVersion.find("rc") != std::string::npos) {
-        sickoVersionText = "<#a700ff>" + State.SickoVersion + "</color>";
-    }
-    /*if (!State.HideWatermark) {
-        sickoText = GetGradientUsername("SickoMenu", ImVec4(1.f, 0.f, 0.424f, 1.f), ImVec4(0.502f, 0.075f, 0.256f, 1.f));
-        goatText = GetGradientUsername("g0aty", ImVec4(0.937f, 0.004f, 0.263f, 1.f), ImVec4(0.529f, 0.008f, 0.157f, 1.f));
-    }*/
-    std::string watermarkText = /*State.AprilFoolsMode ? std::format(" • {} <#fb0>{}</color> <#ca08ff>[{} Mode]</color> by {}", sickoText,
-        State.SickoVersion, State.DiddyPartyMode ? "Diddy Party" : (IsChatCensored() || IsStreamerMode() ? "F***son" : "Fuckson"), goatText) :*/
-        std::format(" • {} <#fb0>{}</color> by {}", sickoText, sickoVersionText, goatText);
-    const auto& versionText = std::format("<size={}%>{}{}{}{}{}{}</color></size>",
-        watermarkSize, State.DarkMode ? "<#666>" : "<#fff>", State.versionShowerDefaultText, spoofVersionText,
-        State.HideWatermark ? "" : watermarkText, disableHostAnticheatText, watermarkOffset);
-    TMP_Text_set_text((TMP_Text*)State.versionShower->fields.text, convert_to_string(versionText), nullptr);
 }
 
 void dPingTracker_Update(PingTracker* __this, MethodInfo* method) {

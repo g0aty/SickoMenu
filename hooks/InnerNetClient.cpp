@@ -288,7 +288,6 @@ void dInnerNetClient_Update(InnerNetClient* __this, MethodInfo* method) {
 
             if ((IsInGame() || IsInLobby()) &&
                 *Game::pLocalPlayer != nullptr && (*Game::pLocalPlayer)->fields.MyPhysics != nullptr) {
-                State.versionShower = nullptr;
                 auto local = *Game::pLocalPlayer;
                 auto pData = GetPlayerData(local);
 
@@ -1411,6 +1410,71 @@ void dInnerNetClient_Update(InnerNetClient* __this, MethodInfo* method) {
                     UpdateDisguiseOutfit(pc);
                 }
             }
+        }
+
+        if (State.versionShowerTMP != nullptr && 
+            (State.CurrentScene == "MainMenu" || State.CurrentScene == "MatchMaking")) {
+
+            int watermarkSize = 100;
+            if (!State.PanicMode && !State.HideWatermark) {
+                if (State.CurrentScene == "FindAGame") watermarkSize = 60;
+                else if (State.CurrentScene == "MainMenu") watermarkSize = 75;
+            }
+            std::string spoofVersionText = "";
+            if (State.SpoofAUVersion && !State.HideWatermark) {
+                switch (State.FakeAUVersion) {
+                case 0: // AU v16.0.0 / v16.0.2
+                    spoofVersionText = " <#fb0>[Spoofing v16.0.2]</color>";
+                    break;
+                case 1: // AU v16.0.5 / v16.1.0
+                    spoofVersionText = " <#fb0>[Spoofing v16.1.0]</color>";
+                    break;
+                }
+            }
+            // std::string watermarkOffset = State.CurrentScene == "MMOnline" ? "<#0000>00000</color>" : "";
+            /*std::string sickoText = "<#ff006c>SickoMenu</color>";
+            std::string goatText = "<#ef0143>g0aty</color>";
+            std::string sickoVersionText = "<#fb0>" + State.SickoVersion + "</color>";
+            if (State.SickoVersion.find("pr") != std::string::npos || State.SickoVersion.find("rc") != std::string::npos) {
+                sickoVersionText = "<#a700ff>" + State.SickoVersion + "</color>";
+            }*/
+            std::string sickoText = "";
+            std::string versionText = "";
+            std::string goatText = "";
+            if (!State.HideWatermark) {
+                static uint8_t gradientOffset = 0;
+                static int gradientDelay = 0;
+                sickoText = GetGradientUsername("SickoMenu", ImVec4(1.f, 0.f, 0.424f, 1.f),
+                    State.CurrentScene == "MainMenu" ? ImVec4(0.751f, 0.037f, 0.34f, 1.f) : ImVec4(0.502f, 0.075f, 0.256f, 1.f),
+                    gradientOffset);
+
+                if (State.SickoVersion.find("pr") != std::string::npos || State.SickoVersion.find("rc") != std::string::npos) {
+                    versionText = GetGradientUsername(State.SickoVersion, ImVec4(0.656f, 0.f, 1.f, 1.f),
+                        State.CurrentScene == "MainMenu" ? ImVec4(0.495f, 0.f, 0.812f, 1.f) : ImVec4(0.334f, 0.f, 0.624f, 1.f),
+                        gradientOffset);
+                }
+                else {
+                    // versionText = "<#fb0>" + State.SickoVersion + "</color>";
+                    versionText = GetGradientUsername(State.SickoVersion, ImVec4(1.f, 0.733f, 0.f, 1.f), ImVec4(0.733f, 0.533f, 0.f, 1.f), gradientOffset);
+                }
+
+                goatText = GetGradientUsername("g0aty", ImVec4(0.937f, 0.004f, 0.263f, 1.f),
+                    State.CurrentScene == "MainMenu" ? ImVec4(0.733f, 0.006f, 0.21f, 1.f) : ImVec4(0.529f, 0.008f, 0.157f, 1.f),
+                    gradientOffset);
+
+                if (gradientDelay <= 0) {
+                    gradientOffset++;
+                    gradientDelay = (int)(0.1 * GetFps());
+                }
+                else gradientDelay--;
+            }
+            std::string watermarkText = /*State.AprilFoolsMode ? std::format(" • {} <#fb0>{}</color> <#ca08ff>[{} Mode]</color> by {}", sickoText,
+                State.SickoVersion, State.DiddyPartyMode ? "Diddy Party" : (IsChatCensored() || IsStreamerMode() ? "F***son" : "Fuckson"), goatText) :*/
+                std::format(" \u2022 {} {} by {}", sickoText, versionText, goatText);
+            std::string vsText = std::format("<size={}%>{}{}{}{}</color></size>",
+                watermarkSize, !State.PanicMode && State.DarkMode ? "<#666>" : "<#fff>", State.versionShowerDefaultText, spoofVersionText,
+                State.PanicMode || State.HideWatermark ? "" : watermarkText);
+            TMP_Text_set_text(State.versionShowerTMP, convert_to_string(vsText), nullptr);
         }
     }
     catch (Exception* ex) {
