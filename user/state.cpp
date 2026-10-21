@@ -84,6 +84,7 @@ void Settings::Load() {
         JSON_TRYGET("MenuGradientColor2_B", this->MenuGradientColor2.z);
         JSON_TRYGET("MenuGradientColor2_A", this->MenuGradientColor2.w);
         JSON_TRYGET("UnlockCosmetics", this->UnlockCosmetics);
+        JSON_TRYGET("AllowActivatingCompletedCosmicubes", this->AllowActivatingCompletedCosmicubes);
         JSON_TRYGET("GameFPS", this->GameFPS);
         JSON_TRYGET("KeybindsWhileChatting", this->KeybindsWhileChatting);
         JSON_TRYGET("SpoofLevel", this->SpoofLevel);
@@ -802,6 +803,7 @@ void Settings::Save() {
                 { "MenuGradientColor2_B", this->MenuGradientColor2.z },
                 { "MenuGradientColor2_A", this->MenuGradientColor2.w },
                 { "UnlockCosmetics", this->UnlockCosmetics },
+                { "AllowActivatingCompletedCosmicubes", this->AllowActivatingCompletedCosmicubes },
                 { "GameFPS", this->GameFPS },
                 { "KeybindsWhileChatting", this->KeybindsWhileChatting },
                 { "SpoofLevel", this->SpoofLevel },

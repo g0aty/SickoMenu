@@ -259,27 +259,8 @@ namespace SettingsTab {
 			ImGui::Separator();
 			ImGui::Dummy(ImVec2(7, 7) * State.dpiScale);
 
-			static float timer = 0.0f;
-			static bool CosmeticsNotification = false;
-
 			if (ToggleButton("Unlock Cosmetics", &State.UnlockCosmetics)) {
 				State.Save();
-				CosmeticsNotification = true;
-				timer = static_cast<float>(ImGui::GetTime());
-			}
-
-			if (CosmeticsNotification) {
-				float currentTime = static_cast<float>(ImGui::GetTime());
-				if (currentTime - timer < 5.0f) {
-					ImGui::SameLine();
-					if (State.UnlockCosmetics)
-						ImGui::TextColored(ImVec4(0.0f, 1.0f, 0.0f, 1.0f), "Cosmetics Are Unlocked!");
-					else
-						ImGui::TextColored(ImVec4(1.0f, 0.0f, 0.0f, 1.0f), "Cosmetics Are Locked!");
-				}
-				else {
-					CosmeticsNotification = false;
-				}
 			}
 
 			if (Achievements::IsSupported())
@@ -287,6 +268,10 @@ namespace SettingsTab {
 				ImGui::SameLine();
 				if (AnimatedButton("Unlock All Achievements"))
 					State.unlockAllAchievements = true;
+			}
+
+			if (ToggleButton("Allow Activating Completed Cosmicubes", &State.AllowActivatingCompletedCosmicubes)) {
+				State.Save();
 			}
 
 			if (ToggleButton("Allow other mod users to see you're using SickoMenu", &State.ModDetection)) State.Save();

@@ -11228,6 +11228,8 @@ namespace app {
 #pragma endregion
 
 #pragma region MainMenuManager
+    typedef Il2CppObject CosmicubeManager;
+
     struct MainMenuManager__Fields {
         struct MonoBehaviour__Fields _;
         struct AdDataCollectScreen* AdsPolicy;

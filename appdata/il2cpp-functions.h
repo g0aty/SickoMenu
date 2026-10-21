@@ -556,3 +556,5 @@ DO_APP_FUNC(void, FindAGameManager_Start, (FindAGameManager* __this, MethodInfo*
 DO_APP_FUNC(void, FindAGameManager_Update, (FindAGameManager* __this, MethodInfo* method), "Assembly-CSharp, System.Void FindAGameManager::Update()");
 DO_APP_FUNC(void, FindAGameManager_RefreshList, (FindAGameManager* __this, MethodInfo* method), "Assembly-CSharp, System.Void FindAGameManager::RefreshList()");
 DO_APP_FUNC(void, FindAGameManager_HandleList, (FindAGameManager* __this, InnerNetClient_TotalGameData* totalGames, HttpMatchmakerManager_FindGamesListFilteredResponse* response, MethodInfo* method), "Assembly-CSharp, System.Void FindAGameManager::HandleList(InnerNet.InnerNetClient.TotalGameData, HttpMatchmakerManager.FindGamesListFilteredResponse)");
+
+DO_APP_FUNC(bool, CosmicubeManager_IsCompleted, (CosmicubeManager* __this, void* cube, MethodInfo* method), "Assembly-CSharp, System.Boolean CosmicubeManager::IsCompleted(CosmicubeData)");

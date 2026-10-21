@@ -56,6 +56,7 @@ public:
     bool SetName = false;
     bool SafeMode = true;
     bool UnlockCosmetics = true;
+    bool AllowActivatingCompletedCosmicubes = false;
     int GameFPS = 60;
     bool SpoofLevel = false;
     int FakeLevel = 1;

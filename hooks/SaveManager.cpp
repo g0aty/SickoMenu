@@ -18,3 +18,11 @@ bool dPlayerPurchasesData_GetPurchase(PlayerPurchasesData* __this, String* itemK
 	}
 	return PlayerPurchasesData_GetPurchase(__this, itemKey, bundleKey, method);
 }
+
+bool dCosmicubeManager_IsCompleted(CosmicubeManager* __this, void* cube, MethodInfo* method) {
+	if (State.ShowHookLogs) Log.HookDebug("Hook dCosmicubeManager_IsCompleted executed", false);
+	if (!State.PanicMode && State.AllowActivatingCompletedCosmicubes) {
+		return false;
+	}
+	return CosmicubeManager_IsCompleted(__this, cube, method);
+}
