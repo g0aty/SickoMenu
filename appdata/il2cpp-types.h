@@ -7440,6 +7440,8 @@ namespace app {
 
 #endif
 
+    WRAPPER_IL2CPP_ARRAY(InnerNetObject, struct InnerNetObject*);
+
     struct InnerNetClient__Fields {
         struct MonoBehaviour__Fields _;
         struct Logger* serverLogger;

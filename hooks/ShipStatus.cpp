@@ -15,9 +15,15 @@ float dShipStatus_CalculateLightRadius(ShipStatus* __this, NetworkedPlayerInfo* 
         State.SpeedrunTimer += Time_get_deltaTime(NULL);
     CosmeticsCache_PopulateFromPlayers((CosmeticsCache*)__this->fields._CosmeticsCache_k__BackingField, NULL);
     switch (__this->fields.Type) {
-    case ShipStatus_MapType__Enum::Ship:
-        if (State.mapType != Settings::MapType::Airship) State.mapType = Settings::MapType::Ship;
+    case ShipStatus_MapType__Enum::Ship: {
+        // for airship, the map scale is 8.1125
+        if (__this->fields.MapScale > 8) {
+            State.mapType = Settings::MapType::Airship;
+            break;
+        }
+        State.mapType = Settings::MapType::Ship;
         break;
+    }
     case ShipStatus_MapType__Enum::Hq:
         State.mapType = Settings::MapType::Hq;
         break;
@@ -27,6 +33,10 @@ float dShipStatus_CalculateLightRadius(ShipStatus* __this, NetworkedPlayerInfo* 
     case ShipStatus_MapType__Enum::Fungle:
         State.mapType = Settings::MapType::Fungle;
         break;
+    }
+
+    if (*Game::pShipStatus == nullptr) {
+        *Game::pShipStatus = __this;
     }
 
     if (!State.PanicMode && State.MaxVision)

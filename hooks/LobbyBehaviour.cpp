@@ -74,6 +74,10 @@ void dLobbyBehaviour_Update(LobbyBehaviour* __this, MethodInfo* method) {
             }
         }
     }*/
+
+    if (*Game::pLobbyBehaviour == nullptr) {
+        *Game::pLobbyBehaviour = __this;
+    }
 }
 
 void dGameStartManager_Update(GameStartManager* __this, MethodInfo* method) {

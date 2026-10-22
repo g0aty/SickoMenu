@@ -414,17 +414,125 @@ void EndMeeting::Process()
     }
 }
 
-DestroyMap::DestroyMap() {
+DespawnLobby::DespawnLobby(bool all) {
+    this->all = all;
+}
+
+void DespawnLobby::Process()
+{
+    static std::string lbTypeName = translate_type_name("LobbyBehaviour, Assembly-CSharp");
+    Type* lbType = app::Type_GetType(convert_to_string(lbTypeName), NULL);
+
+    il2cpp::Array lobbyArr = Object_1_FindObjectsOfType(lbType, NULL);
+
+    for (size_t i = 0; i < lobbyArr.size(); ++i) {
+        auto lobby = (InnerNetObject*)lobbyArr[i];
+        if (lobby == NULL) continue;
+        
+        InnerNetObject_Despawn(lobby, NULL);
+        if (!all) break;
+    }
+}
+
+DespawnMap::DespawnMap(uint8_t mapId, bool all) {
+    this->mapId = mapId;
+    this->all = all;
+}
+
+void DespawnMap::Process()
+{
+    static std::string ssTypeName = translate_type_name("ShipStatus, Assembly-CSharp");
+    Type* ssType = app::Type_GetType(convert_to_string(ssTypeName), NULL);
+
+    il2cpp::Array shipArr = Object_1_FindObjectsOfType(ssType, NULL);
+
+    for (size_t i = 0; i < shipArr.size(); ++i) {
+        auto ship = (ShipStatus*)shipArr[i];
+        if (ship == NULL) continue;
+
+        // for airship (map ID 4), map scale = 8.1125
+        // for dleks (map ID 3), the local scale's x value is less than zero (-1.2)
+        // since both of these also use ShipStatus_MapType__Enum::Ship along with skeld (map ID 0),
+        // we have to check them individually
+        uint8_t shipMapId = 0;
+        switch (ship->fields.Type) {
+        case ShipStatus_MapType__Enum::Ship: {
+            if (ship->fields.MapScale > 8) {
+                shipMapId = 4;
+                break;
+            }
+
+            auto transform = Component_get_transform((Component_1*)ship, NULL);
+            auto localScale = transform == NULL ? Vector3(0.f, 0.f, 0.f) : Transform_get_localScale(transform, NULL);
+            shipMapId = localScale.x < 0 ? 3 : 0;
+            break;
+        }
+        case ShipStatus_MapType__Enum::Hq:
+            shipMapId = 1;
+            break;
+        case ShipStatus_MapType__Enum::Pb:
+            shipMapId = 2;
+            break;
+        case ShipStatus_MapType__Enum::Fungle:
+            shipMapId = 5;
+            break;
+        }
+
+        if (mapId != shipMapId) continue;
+
+        InnerNetObject_Despawn((InnerNetObject*)ship, NULL);
+        if (!all) break;
+    }
+}
+
+SpawnLobby::SpawnLobby() {
 
 }
 
-void DestroyMap::Process()
+void SpawnLobby::Process()
 {
-    InnerNetObject* netObj = NULL;
-    if (IsInLobby() && LobbyBehaviour__TypeInfo->static_fields->Instance) netObj = (InnerNetObject*)(LobbyBehaviour__TypeInfo->static_fields->Instance);
-    else if (IsInGame() && ShipStatus__TypeInfo->static_fields->Instance)netObj = (InnerNetObject*)(ShipStatus__TypeInfo->static_fields->Instance);
-    if (netObj == NULL) return;
-    InnerNetObject_Despawn(netObj, NULL);
+    auto inc = (InnerNetClient*)(*Game::pAmongUsClient);
+    il2cpp::Array spawnableObjects = inc->fields.NonAddressableSpawnableObjects;
+
+    InnerNetObject* lobbyPrefab = NULL;
+    for (size_t i = 0; i < spawnableObjects.size(); ++i) {
+        auto obj = spawnableObjects[i];
+        if (obj->fields.SpawnId == 2) {
+            lobbyPrefab = obj;
+            break;
+        }
+    }
+
+    if (lobbyPrefab == NULL) return;
+
+    auto lobbyInstance = app::Object_1_Instantiate((app::Object*)lobbyPrefab, NULL);
+
+    if (lobbyInstance != nullptr)
+    {
+        app::InnerNetClient_Spawn((app::InnerNetClient*)(*Game::pAmongUsClient),
+            (app::InnerNetObject*)(app::LobbyBehaviour*)lobbyInstance, -2, app::SpawnFlags__Enum::None, NULL);
+    }
+}
+
+SpawnMap::SpawnMap(uint8_t mapId) {
+    this->mapId = mapId;
+}
+
+void SpawnMap::Process()
+{
+    auto amongUsClient = *Game::pAmongUsClient;
+    if (!amongUsClient || !amongUsClient->fields.ShipPrefabs) return;
+
+    auto shipPrefabsList = amongUsClient->fields.ShipPrefabs;
+    if (mapId < 0 || mapId >= shipPrefabsList->fields._size) return;
+
+    auto assetRef = shipPrefabsList->fields._items->vector[mapId];
+    if (!assetRef) return;
+
+    AsyncOperationHandle_1_UnityEngine_GameObject_ asyncHandle =
+        AssetReference_InstantiateAsync_1((AssetReference*)assetRef, nullptr, false, NULL);
+
+    amongUsClient->fields.ShipLoadingAsyncHandle = asyncHandle;
 }
 
 RpcRevive::RpcRevive(PlayerControl* Player)

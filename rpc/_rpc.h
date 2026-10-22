@@ -332,9 +332,31 @@ public:
 	virtual void Process() override;
 };
 
-class DestroyMap : public RPCInterface {
+class DespawnLobby : public RPCInterface {
+	bool all;
 public:
-	DestroyMap();
+	DespawnLobby(bool all = false);
+	virtual void Process() override;
+};
+
+class DespawnMap : public RPCInterface {
+	uint8_t mapId;
+	bool all;
+public:
+	DespawnMap(uint8_t mapId, bool all = false);
+	virtual void Process() override;
+};
+
+class SpawnLobby : public RPCInterface {
+public:
+	SpawnLobby();
+	virtual void Process() override;
+};
+
+class SpawnMap : public RPCInterface {
+	uint8_t mapId;
+public:
+	SpawnMap(uint8_t mapId);
 	virtual void Process() override;
 };
 

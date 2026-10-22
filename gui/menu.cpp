@@ -228,6 +228,9 @@ namespace Menu {
 			{"Unlock Kill Button", "Utils"}, {"Allow Killing in Lobbies", "Utils"}, {"Kill While Vanished", "Utils"},
 			{"Disable Sabotages", "Settings"}, {"Host Presets", "Settings"}, {"Kill While Vanished", "Settings"},
 			{"Game Options", "Settings"},
+			{"Spawn Lobby", "Spawn/Despawn"}, {"Despawn Lobby", "Spawn/Despawn"},
+			{"Spawn Map", "Spawn/Despawn"}, {"Despawn Map", "Spawn/Despawn"}, {"Despawn All of Map", "Spawn/Despawn"},
+			{"Despawn All Lobbies", "Spawn/Despawn"}, {"Despawn All Maps", "Spawn/Despawn"},
 			{"Roles", "Moderation"}, {"Ranks", "Moderation"},
 		}},
 #ifdef _DEBUG

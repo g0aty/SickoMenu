@@ -13,12 +13,14 @@ namespace HostTab {
     enum Groups {
         Utils,
         Settings,
+        SpawnDespawn,
         Tournaments,
         Moderation
     };
 
     static bool openUtils = true; //default to utils tab group
     static bool openSettings = false;
+    static bool openSpawnDespawn = false;
     static bool openTournaments = false;
     static bool openModeration = false;
 
@@ -27,6 +29,7 @@ namespace HostTab {
     void CloseOtherGroups(Groups group) {
         openUtils = group == Groups::Utils;
         openSettings = group == Groups::Settings;
+        openSpawnDespawn = group == Groups::SpawnDespawn;
         openTournaments = group == Groups::Tournaments;
         openModeration = group == Groups::Moderation;
     }
@@ -34,6 +37,7 @@ namespace HostTab {
     void OpenSubGroup(const std::string& name) {
         if (name == "Utils") CloseOtherGroups(Groups::Utils);
         else if (name == "Settings") CloseOtherGroups(Groups::Settings);
+        else if (name == "Spawn/Despawn") CloseOtherGroups(Groups::SpawnDespawn);
         else if (name == "Tournaments" && State.TournamentMode) CloseOtherGroups(Groups::Tournaments);
         else if (name == "Moderation" && State.Mod_EnableModeration) CloseOtherGroups(Groups::Moderation);
     }
@@ -178,6 +182,12 @@ namespace HostTab {
                 ImGui::SameLine();
                 if (TabGroup("Settings", openSettings)) {
                     CloseOtherGroups(Groups::Settings);
+                }
+            }
+            if (IsInGame() || IsInLobby()) {
+                ImGui::SameLine();
+                if (TabGroup("Spawn/Despawn", openSpawnDespawn)) {
+                    CloseOtherGroups(Groups::SpawnDespawn);
                 }
             }
             if (State.TournamentMode) {
@@ -620,7 +630,7 @@ namespace HostTab {
                     State.Save();
                 }
 
-                if (IsInLobby()) {
+                /*if (IsInLobby()) {
                     static int banMinutes = 240;
 
                     if (ImGui::Button("Give Disconnect Penalty for Everyone")) {
@@ -631,7 +641,7 @@ namespace HostTab {
                     if (ImGui::InputInt("Penalty Time", &banMinutes, 5, 60)) {
                         banMinutes = std::clamp((int)(banMinutes / 5) * 5, 5, 1380);
                     }
-                }
+                }*/
 
                 int maxPackedRpcs = 10 + GameOptions().GetInt(Int32OptionNames__Enum::MaxPlayers) * 2;
 
@@ -670,500 +680,579 @@ namespace HostTab {
             }
 
             if (openSettings) {
-                ImGui::Dummy(ImVec2(4, 4) * State.dpiScale);
-                if (ImGui::CollapsingHeader("Disable Sabotages", ImGuiTreeNodeFlags_DefaultOpen)) {
-                    SabotageTab::RenderDisableSabotages();
+                if (!GameOptions().HasOptions()) {
+                    CloseOtherGroups(Groups::Utils);
                 }
-                ImGui::Dummy(ImVec2(4, 4) * State.dpiScale);
-                if (ImGui::CollapsingHeader("Host Presets", ImGuiTreeNodeFlags_DefaultOpen)) {
+                else {
                     ImGui::Dummy(ImVec2(4, 4) * State.dpiScale);
-                    if (ToggleButton("Auto Apply on Host", &State.AutoApplyHostPreset))
-                        State.Save();
-
+                    if (ImGui::CollapsingHeader("Disable Sabotages", ImGuiTreeNodeFlags_DefaultOpen)) {
+                        SabotageTab::RenderDisableSabotages();
+                    }
                     ImGui::Dummy(ImVec2(4, 4) * State.dpiScale);
+                    if (ImGui::CollapsingHeader("Host Presets", ImGuiTreeNodeFlags_DefaultOpen)) {
+                        ImGui::Dummy(ImVec2(4, 4) * State.dpiScale);
+                        if (ToggleButton("Auto Apply on Host", &State.AutoApplyHostPreset))
+                            State.Save();
 
-                    // Preset list
-                    if (!State.HostPresets.empty()) {
-                        std::vector<const char*> presetNames;
-                        for (auto& p : State.HostPresets) presetNames.push_back(p.Name.c_str());
-                        CustomListBoxInt("##presetselect", &State.SelectedHostPreset, presetNames, 200.0f * State.dpiScale, ImVec4(0, 0, 0, 0), 0);
-                        ImGui::SameLine();
-                        if (AnimatedButton("Apply")) {
-                            int idx = std::clamp(State.SelectedHostPreset, 0, (int)State.HostPresets.size() - 1);
-                            RequestApplyHostPreset(idx);
-                        }
-                        ImGui::SameLine();
-                        if (AnimatedButton("Update##preset")) {
-                            int idx = std::clamp(State.SelectedHostPreset, 0, (int)State.HostPresets.size() - 1);
-                            if (CaptureHostPreset(State.HostPresets[idx])) {
+                        ImGui::Dummy(ImVec2(4, 4) * State.dpiScale);
+
+                        // Preset list
+                        if (!State.HostPresets.empty()) {
+                            std::vector<const char*> presetNames;
+                            for (auto& p : State.HostPresets) presetNames.push_back(p.Name.c_str());
+                            CustomListBoxInt("##presetselect", &State.SelectedHostPreset, presetNames, 200.0f * State.dpiScale, ImVec4(0, 0, 0, 0), 0);
+                            ImGui::SameLine();
+                            if (AnimatedButton("Apply")) {
+                                int idx = std::clamp(State.SelectedHostPreset, 0, (int)State.HostPresets.size() - 1);
+                                RequestApplyHostPreset(idx);
+                            }
+                            ImGui::SameLine();
+                            if (AnimatedButton("Update##preset")) {
+                                int idx = std::clamp(State.SelectedHostPreset, 0, (int)State.HostPresets.size() - 1);
+                                if (CaptureHostPreset(State.HostPresets[idx])) {
+                                    State.Save();
+                                }
+                            }
+                            ImGui::SameLine();
+                            if (AnimatedButton("Delete##preset")) {
+                                int idx = std::clamp(State.SelectedHostPreset, 0, (int)State.HostPresets.size() - 1);
+                                State.HostPresets.erase(State.HostPresets.begin() + idx);
+                                if (State.HostPresets.size() != 0)
+                                    State.SelectedHostPreset = std::clamp(State.SelectedHostPreset, 0, (int)State.HostPresets.size() - 1);
                                 State.Save();
                             }
                         }
+                        else {
+                            ImGui::TextDisabled("No presets saved.");
+                        }
+
+                        ImGui::Dummy(ImVec2(4, 4) * State.dpiScale);
+
+                        // Save new preset
+                        static std::string newPresetName = "My Preset";
+                        ImGui::SetNextItemWidth(160 * State.dpiScale);
+                        InputString("Preset Name", &newPresetName);
                         ImGui::SameLine();
-                        if (AnimatedButton("Delete##preset")) {
-                            int idx = std::clamp(State.SelectedHostPreset, 0, (int)State.HostPresets.size() - 1);
-                            State.HostPresets.erase(State.HostPresets.begin() + idx);
-                            if (State.HostPresets.size() != 0)
-                                State.SelectedHostPreset = std::clamp(State.SelectedHostPreset, 0, (int)State.HostPresets.size() - 1);
-                            State.Save();
+                        if (AnimatedButton("Save Current##preset")) {
+                            Settings::HostPreset p;
+                            p.Name = newPresetName.empty() ? "Preset" : newPresetName;
+                            if (CaptureHostPreset(p)) {
+                                State.HostPresets.push_back(p);
+                                State.SelectedHostPreset = (int)State.HostPresets.size() - 1;
+                                State.Save();
+                            }
                         }
                     }
-                    else {
-                        ImGui::TextDisabled("No presets saved.");
+                    ImGui::Dummy(ImVec2(4, 4) * State.dpiScale);
+                    // AU v2022.8.24 has been able to change maps in lobby.
+                    // AU v2022.8.24 has been able to change maps in lobby.
+                    State.mapHostChoice = State.FlipSkeld ? 3 : options.GetByte(app::ByteOptionNames__Enum::MapId);
+                    /*if (State.mapHostChoice > 3)
+                        State.mapHostChoice--;*/
+                    State.mapHostChoice = std::clamp(State.mapHostChoice, 0, (int)MAP_NAMES.size() - 1);
+                    if (IsInLobby() && CustomListBoxIntColored("Map", &State.mapHostChoice, MAP_NAMES, 75 * State.dpiScale, ImVec4(0.f, 0.f, 0.f, 0.f), 0, "", MAP_NAMES_COLOR, IM_ARRAYSIZE(MAP_NAMES_COLOR))) {
+                        //if (!IsInGame()) {
+                            // disable flip
+                        if (State.mapHostChoice == 3) {
+                            options.SetByte(app::ByteOptionNames__Enum::MapId, 0);
+                            State.FlipSkeld = true;
+                            SyncAllSettings();
+                        }
+                        else {
+                            options.SetByte(app::ByteOptionNames__Enum::MapId, State.mapHostChoice);
+                            State.FlipSkeld = false;
+                            SyncAllSettings();
+                        }
+                        /*auto id = State.mapHostChoice;
+                        if (id >= 3) id++;
+                        options.SetByte(app::ByteOptionNames__Enum::MapId, id);
+                        SyncAllSettings();*/
+                        //}
+                    }
+                    auto gamemode = options.GetGameMode();
+
+                    auto MakeBool = [&](const char* str, bool& v, BoolOptionNames__Enum opt) {
+                        if (ToggleButton(str, &v)) {
+                            options.SetBool(opt, v);
+                            SyncAllSettings();
+                        }
+                        else v = options.GetBool(opt);
+                        };
+
+                    auto MakeInt = [&](const char* str, int& v, Int32OptionNames__Enum opt) {
+                        if (ImGui::InputInt(str, &v)) {
+                            options.SetInt(opt, v);
+                            SyncAllSettings();
+                        }
+                        else v = options.GetInt(opt);
+                        };
+
+                    auto MakeFloat = [&](const char* str, float& v, FloatOptionNames__Enum opt) {
+                        if (ImGui::InputFloat(str, &v)) {
+                            options.SetFloat(opt, v);
+                            SyncAllSettings();
+                        }
+                        else v = options.GetFloat(opt);
+                        };
+
+                    if (gamemode == GameModes__Enum::Normal || gamemode == GameModes__Enum::NormalFools) {
+                        static int emergencyMeetings = 1, emergencyCooldown = 1, discussionTime = 1,
+                            votingTime = 1, killDistance = 1, commonTasks = 1, shortTasks = 1, longTasks = 1, taskBarMode = 1;
+
+                        static float playerSpeed = 1.f, crewVision = 1.f, impVision = 1.f, killCooldown = 1.f;
+
+                        static bool ejects = false, anonVotes = false, visualTasks = false;
+
+#pragma region General
+                        MakeBool("Confirm Ejects", ejects, BoolOptionNames__Enum::ConfirmImpostor);
+                        MakeInt("# Emergency Meetings", emergencyMeetings, Int32OptionNames__Enum::NumEmergencyMeetings);
+                        MakeBool("Anonymous Votes", anonVotes, BoolOptionNames__Enum::AnonymousVotes);
+                        MakeInt("Emergency Cooldown", emergencyCooldown, Int32OptionNames__Enum::EmergencyCooldown);
+                        MakeInt("Discussion Time", discussionTime, Int32OptionNames__Enum::DiscussionTime);
+                        MakeInt("Voting Time", votingTime, Int32OptionNames__Enum::VotingTime);
+                        // MakeFloat("Player Speed", playerSpeed, FloatOptionNames__Enum::PlayerSpeedMod);
+                        // player speed can be between 0 (not included) and 3 (included) in classic mode due to the anticheat, so we separate this float input
+                        if (ImGui::InputFloat("Player Speed", &playerSpeed)) {
+                            if (State.SafeMode) {
+                                if (playerSpeed <= 0.f) playerSpeed = 0.000001f;
+                                if (playerSpeed > 3.f) playerSpeed = 3.f;
+                            }
+                            options.SetFloat(FloatOptionNames__Enum::PlayerSpeedMod, playerSpeed);
+                            SyncAllSettings();
+                        }
+                        else playerSpeed = options.GetFloat(FloatOptionNames__Enum::PlayerSpeedMod);
+
+                        std::string taskBarInfo = "";
+                        if (taskBarMode >= 0 && taskBarMode <= 2) {
+                            switch (taskBarMode) {
+                            case 0:
+                                taskBarInfo = " (Always)";
+                                break;
+                            case 1:
+                                taskBarInfo = " (Meetings)";
+                                break;
+                            case 2:
+                                taskBarInfo = " (Never)";
+                                break;
+                            }
+                        }
+                        MakeInt(("Task Bar Updates" + taskBarInfo).c_str(), taskBarMode, Int32OptionNames__Enum::TaskBarMode);
+                        MakeBool("Visual Tasks", visualTasks, BoolOptionNames__Enum::VisualTasks);
+                        MakeFloat("Crewmate Vision", crewVision, FloatOptionNames__Enum::CrewLightMod);
+                        MakeFloat("Impostor Vision", impVision, FloatOptionNames__Enum::ImpostorLightMod);
+                        // MakeFloat("Kill Cooldown", killCooldown, FloatOptionNames__Enum::KillCooldown);
+                        // 0 or lesser kill cooldown leads to the impostors not being able to kill
+                        if (ImGui::InputFloat("Kill Cooldown", &killCooldown)) {
+                            if (killCooldown <= 0.f) killCooldown = 0.000001f;
+                            options.SetFloat(FloatOptionNames__Enum::KillCooldown, killCooldown);
+                            SyncAllSettings();
+                        }
+                        else killCooldown = options.GetFloat(FloatOptionNames__Enum::KillCooldown);
+                        std::string killDistInfo = "";
+                        if (killDistance >= 0 && killDistance <= 2) {
+                            switch (killDistance) {
+                            case 0:
+                                killDistInfo = " (Short)";
+                                break;
+                            case 1:
+                                killDistInfo = " (Medium)";
+                                break;
+                            case 2:
+                                killDistInfo = " (Long)";
+                                break;
+                            }
+                        }
+
+                        if (ImGui::InputInt(("Kill Distance" + killDistInfo).c_str(), &killDistance)) {
+                            if (State.SafeMode) killDistance = std::clamp(killDistance, 0, 2);
+                            options.SetInt(Int32OptionNames__Enum::KillDistance, killDistance);
+                            SyncAllSettings();
+                        }
+                        else killDistance = options.GetInt(Int32OptionNames__Enum::KillDistance);
+
+                        // MakeInt(("Kill Distance" + killDistInfo).c_str(), killDistance, Int32OptionNames__Enum::KillDistance);
+                        MakeInt("# Common Tasks", commonTasks, Int32OptionNames__Enum::NumCommonTasks);
+                        MakeInt("# Short Tasks", shortTasks, Int32OptionNames__Enum::NumShortTasks);
+                        MakeInt("# Long Tasks", longTasks, Int32OptionNames__Enum::NumLongTasks);
+#pragma endregion
+#pragma region Scientist
+                        ImGui::Text("Scientist");
+                        static float vitalsCooldown = 1.f, batteryDuration = 1.f;
+
+                        MakeFloat("Vitals Display Cooldown", vitalsCooldown, FloatOptionNames__Enum::ScientistCooldown);
+                        MakeFloat("Battery Duration", batteryDuration, FloatOptionNames__Enum::ScientistBatteryCharge);
+#pragma endregion
+#pragma region Engineer
+                        ImGui::Text("Engineer");
+                        static float ventCooldown = 1.f, ventDuration = 1.f;
+
+                        MakeFloat("Vent Use Cooldown", ventCooldown, FloatOptionNames__Enum::EngineerCooldown);
+                        MakeFloat("Max Time in Vents", ventDuration, FloatOptionNames__Enum::EngineerInVentMaxTime);
+#pragma endregion
+#pragma region Guardian Angel
+                        ImGui::Text("Guardian Angel");
+                        static float protectCooldown = 1.f, protectDuration = 1.f;
+                        static bool protectVisible = false;
+
+                        MakeFloat("Protect Cooldown", protectCooldown, FloatOptionNames__Enum::GuardianAngelCooldown);
+                        MakeFloat("Protection Duration", protectDuration, FloatOptionNames__Enum::ProtectionDurationSeconds);
+                        MakeBool("Protect Visible to Impostors", protectVisible, BoolOptionNames__Enum::ImpostorsCanSeeProtect);
+#pragma endregion
+#pragma region Shapeshifter
+                        ImGui::Text("Shapeshifter");
+                        static float shapeshiftDuration = 1.f, shapeshiftCooldown = 1.f;
+                        static bool shapeshiftEvidence = false;
+
+                        MakeFloat("Shapeshift Duration", shapeshiftDuration, FloatOptionNames__Enum::ShapeshifterDuration);
+                        MakeFloat("Shapeshift Cooldown", shapeshiftCooldown, FloatOptionNames__Enum::ShapeshifterCooldown);
+                        MakeBool("Leave Shapeshifting Evidence", shapeshiftEvidence, BoolOptionNames__Enum::ShapeshifterLeaveSkin);
+#pragma endregion
+#pragma region Noisemaker
+                        ImGui::Text("Noisemaker");
+                        static float alertDuration = 1.f;
+                        static bool alertImps = false;
+
+                        MakeFloat("Alert Duration", alertDuration, FloatOptionNames__Enum::NoisemakerAlertDuration);
+                        MakeBool("Noisemakers Alert Impostors", alertImps, BoolOptionNames__Enum::NoisemakerImpostorAlert);
+#pragma endregion
+#pragma region Tracker
+                        ImGui::Text("Tracker");
+                        static float trackerDuration = 1.f, trackerCooldown = 1.f, trackerDelay = 1.f;
+
+                        MakeFloat("Tracker Duration", trackerDuration, FloatOptionNames__Enum::TrackerDuration);
+                        MakeFloat("Tracker Cooldown", trackerCooldown, FloatOptionNames__Enum::TrackerCooldown);
+                        MakeFloat("Tracker Delay", trackerDelay, FloatOptionNames__Enum::TrackerDelay);
+#pragma endregion
+#pragma region Phantom
+                        ImGui::Text("Phantom");
+                        static float phantomDuration = 1.f, phantomCooldown = 1.f;
+
+                        MakeFloat("Phantom Duration", phantomDuration, FloatOptionNames__Enum::PhantomDuration);
+                        MakeFloat("Phantom Cooldown", phantomCooldown, FloatOptionNames__Enum::PhantomCooldown);
+#pragma endregion
+#pragma region Detective
+                        ImGui::Text("Detective");
+                        static float detectiveSuspectLimit = 1.f;
+
+                        MakeFloat("Detective Suspect Limit", detectiveSuspectLimit, FloatOptionNames__Enum::DetectiveSuspectLimit);
+#pragma endregion
+#pragma region Viper
+                        ImGui::Text("Viper");
+                        static float viperDissolveTime = 1.f;
+
+                        MakeFloat("Viper Dissolve Time", viperDissolveTime, FloatOptionNames__Enum::ViperDissolveTime);
+#pragma endregion
+#pragma region Judge
+                        ImGui::Text("Judge");
+                        static float judgeTaskRequirement = 50.f;
+
+                        MakeFloat("Tasks Required %", judgeTaskRequirement, FloatOptionNames__Enum::JudgeTaskRequirementPercentage);
+#pragma endregion
+#pragma region SpiritGuide
+                        ImGui::Text("Influencer");
+                        static float influencerMessageCooldown = 50.f;
+
+                        MakeFloat("Influencer Message Cooldown", influencerMessageCooldown, FloatOptionNames__Enum::SpiritGuideCooldownSeconds);
+#pragma endregion
+                    }
+#pragma region Hide and Seek
+                    if (gamemode == GameModes__Enum::HideNSeek || gamemode == GameModes__Enum::SeekFools) {
+                        static int killDistance = 1, commonTasks = 1, shortTasks = 1, longTasks = 1, maxVents = 1;
+
+                        static float playerSpeed = 1.f, crewVision = 1.f, impVision = 1.f, killCooldown = 1.f,
+                            hidingTime = 1.f, finalHideTime = 1.f, ventTime = 1.f, crewLight = 1.f, impLight = 1.f,
+                            finalImpSpeed = 1.f, pingInterval = 1.f;
+
+                        static bool flashlight = false, seekMap = false, hidePings = false, showNames = false;
+
+                        MakeFloat("Hider Vision", crewVision, FloatOptionNames__Enum::CrewLightMod);
+                        MakeFloat("Seeker Vision", impVision, FloatOptionNames__Enum::ImpostorLightMod);
+                        if (ImGui::InputFloat("Kill Cooldown", &killCooldown)) {
+                            if (killCooldown <= 0.f) killCooldown = 0.000001f;
+                            options.SetFloat(FloatOptionNames__Enum::KillCooldown, killCooldown);
+                            SyncAllSettings();
+                        }
+                        else killCooldown = options.GetFloat(FloatOptionNames__Enum::KillCooldown);
+
+                        std::string killDistInfo = "";
+                        if (killDistance >= 0 && killDistance <= 2) {
+                            switch (killDistance) {
+                            case 0:
+                                killDistInfo = " (Short)";
+                                break;
+                            case 1:
+                                killDistInfo = " (Medium)";
+                                break;
+                            case 2:
+                                killDistInfo = " (Long)";
+                                break;
+                            }
+                        }
+
+                        MakeInt(("Kill Distance" + killDistInfo).c_str(), killDistance, Int32OptionNames__Enum::KillDistance);
+                        MakeInt("# Short Tasks", shortTasks, Int32OptionNames__Enum::NumShortTasks);
+                        MakeInt("# Common Tasks", commonTasks, Int32OptionNames__Enum::NumCommonTasks);
+                        MakeInt("# Long Tasks", longTasks, Int32OptionNames__Enum::NumLongTasks);
+                        MakeFloat("Player Speed", playerSpeed, FloatOptionNames__Enum::PlayerSpeedMod);
+                        MakeFloat("Hiding Time", hidingTime, FloatOptionNames__Enum::EscapeTime);
+                        MakeFloat("Final Hide Time", finalHideTime, FloatOptionNames__Enum::FinalEscapeTime);
+                        MakeInt("Max Vent Uses", maxVents, Int32OptionNames__Enum::CrewmateVentUses);
+                        MakeFloat("Max Time in Vent", ventTime, FloatOptionNames__Enum::CrewmateTimeInVent);
+                        MakeBool("Flashlight Mode", flashlight, BoolOptionNames__Enum::UseFlashlight);
+                        MakeFloat("Hider Flashlight Size", crewLight, FloatOptionNames__Enum::CrewmateFlashlightSize);
+                        MakeFloat("Seeker Flashlight Size", impLight, FloatOptionNames__Enum::ImpostorFlashlightSize);
+                        MakeFloat("Final Hide Seeker Speed", finalImpSpeed, FloatOptionNames__Enum::SeekerFinalSpeed);
+                        MakeBool("Final Hide Seeker Map", seekMap, BoolOptionNames__Enum::SeekerFinalMap);
+                        MakeBool("Final Hide Pings", hidePings, BoolOptionNames__Enum::SeekerPings);
+                        MakeFloat("Ping Interval", pingInterval, FloatOptionNames__Enum::MaxPingTime);
+                        MakeBool("Show Names", showNames, BoolOptionNames__Enum::ShowCrewmateNames);
+                    }
+#pragma endregion
+                }
+            }
+            if (openSpawnDespawn) {
+                if (!IsInGame() && !IsInLobby()) {
+                    CloseOtherGroups(Groups::Utils);
+                }
+                else {
+
+                    std::queue<RPCInterface*>* queue = nullptr;
+                    if (IsInGame())
+                        queue = &State.rpcQueue;
+                    else if (IsInLobby())
+                        queue = &State.lobbyRpcQueue;
+
+                    if (AnimatedButton("Spawn Lobby")) {
+                        queue->push(new SpawnLobby());
+                    }
+                    ImGui::SameLine(100.f * State.dpiScale);
+                    if (AnimatedButton("Despawn Lobby")) {
+                        queue->push(new DespawnLobby());
                     }
 
                     ImGui::Dummy(ImVec2(4, 4) * State.dpiScale);
 
-                    // Save new preset
-                    static std::string newPresetName = "My Preset";
-                    ImGui::SetNextItemWidth(160 * State.dpiScale);
-                    InputString("Preset Name", &newPresetName);
+                    static int mapId = 0;
+
+                    if (AnimatedButton("Spawn Map")) {
+                        queue->push(new SpawnMap((uint8_t)mapId));
+                    }
+                    ImGui::SameLine(100.f * State.dpiScale);
+                    if (AnimatedButton("Despawn Map")) {
+                        queue->push(new DespawnMap((uint8_t)mapId));
+                    }
+                    ImGui::SameLine(200.f * State.dpiScale);
+                    if (AnimatedButton("Despawn All of Map")) {
+                        queue->push(new DespawnMap((uint8_t)mapId, true));
+                    }
                     ImGui::SameLine();
-                    if (AnimatedButton("Save Current##preset")) {
-                        Settings::HostPreset p;
-                        p.Name = newPresetName.empty() ? "Preset" : newPresetName;
-                        if (CaptureHostPreset(p)) {
-                            State.HostPresets.push_back(p);
-                            State.SelectedHostPreset = (int)State.HostPresets.size() - 1;
-                            State.Save();
+                    CustomListBoxIntColored("Map", &mapId, MAP_NAMES, 75 * State.dpiScale, ImVec4(0.f, 0.f, 0.f, 0.f), 0, "", MAP_NAMES_COLOR, IM_ARRAYSIZE(MAP_NAMES_COLOR));
+
+                    ImGui::Dummy(ImVec2(4, 4) * State.dpiScale);
+
+                    static std::string lbTypeName = translate_type_name("LobbyBehaviour, Assembly-CSharp");
+                    Type* lbType = app::Type_GetType(convert_to_string(lbTypeName), NULL);
+
+                    static std::string ssTypeName = translate_type_name("ShipStatus, Assembly-CSharp");
+                    Type* ssType = app::Type_GetType(convert_to_string(ssTypeName), NULL);
+
+                    il2cpp::Array lobbyArr = app::Object_1_FindObjectsOfType(lbType, NULL);
+                    il2cpp::Array shipArr = app::Object_1_FindObjectsOfType(ssType, NULL);
+
+                    ImGui::Text("Lobby Count: %d", lobbyArr.size());
+                    ImGui::SameLine(100.f * State.dpiScale);
+                    if (AnimatedButton("Despawn All Lobbies")) {
+                        queue->push(new DespawnLobby(true));
+                    }
+
+                    ImGui::Text("Map Count: %d", shipArr.size());
+                    ImGui::SameLine(100.f * State.dpiScale);
+                    if (AnimatedButton("Despawn All Maps")) {
+                        for (size_t i = 0; i < MAP_NAMES.size(); ++i) {
+                            queue->push(new DespawnMap((uint8_t)i, true));
                         }
                     }
                 }
-                ImGui::Dummy(ImVec2(4, 4)* State.dpiScale);
-                // AU v2022.8.24 has been able to change maps in lobby.
-                // AU v2022.8.24 has been able to change maps in lobby.
-                State.mapHostChoice = State.FlipSkeld ? 3 : options.GetByte(app::ByteOptionNames__Enum::MapId);
-                /*if (State.mapHostChoice > 3)
-                    State.mapHostChoice--;*/
-                State.mapHostChoice = std::clamp(State.mapHostChoice, 0, (int)MAP_NAMES.size() - 1);
-                if (IsInLobby() && CustomListBoxIntColored("Map", &State.mapHostChoice, MAP_NAMES, 75 * State.dpiScale, ImVec4(0.f, 0.f, 0.f, 0.f), 0, "", MAP_NAMES_COLOR, IM_ARRAYSIZE(MAP_NAMES_COLOR))) {
-                    //if (!IsInGame()) {
-                        // disable flip
-                    if (State.mapHostChoice == 3) {
-                        options.SetByte(app::ByteOptionNames__Enum::MapId, 0);
-                        State.FlipSkeld = true;
-                        SyncAllSettings();
-                    }
-                    else {
-                        options.SetByte(app::ByteOptionNames__Enum::MapId, State.mapHostChoice);
-                        State.FlipSkeld = false;
-                        SyncAllSettings();
-                    }
-                    /*auto id = State.mapHostChoice;
-                    if (id >= 3) id++;
-                    options.SetByte(app::ByteOptionNames__Enum::MapId, id);
-                    SyncAllSettings();*/
-                    //}
-                }
-                auto gamemode = options.GetGameMode();
-
-                auto MakeBool = [&](const char* str, bool& v, BoolOptionNames__Enum opt) {
-                    if (ToggleButton(str, &v)) {
-                        options.SetBool(opt, v);
-                        SyncAllSettings();
-                    }
-                    else v = options.GetBool(opt);
-                    };
-
-                auto MakeInt = [&](const char* str, int& v, Int32OptionNames__Enum opt) {
-                    if (ImGui::InputInt(str, &v)) {
-                        options.SetInt(opt, v);
-                        SyncAllSettings();
-                    }
-                    else v = options.GetInt(opt);
-                    };
-
-                auto MakeFloat = [&](const char* str, float& v, FloatOptionNames__Enum opt) {
-                    if (ImGui::InputFloat(str, &v)) {
-                        options.SetFloat(opt, v);
-                        SyncAllSettings();
-                    }
-                    else v = options.GetFloat(opt);
-                    };
-
-                if (gamemode == GameModes__Enum::Normal || gamemode == GameModes__Enum::NormalFools) {
-                    static int emergencyMeetings = 1, emergencyCooldown = 1, discussionTime = 1,
-                        votingTime = 1, killDistance = 1, commonTasks = 1, shortTasks = 1, longTasks = 1, taskBarMode = 1;
-
-                    static float playerSpeed = 1.f, crewVision = 1.f, impVision = 1.f, killCooldown = 1.f;
-
-                    static bool ejects = false, anonVotes = false, visualTasks = false;
-
-#pragma region General
-                    MakeBool("Confirm Ejects", ejects, BoolOptionNames__Enum::ConfirmImpostor);
-                    MakeInt("# Emergency Meetings", emergencyMeetings, Int32OptionNames__Enum::NumEmergencyMeetings);
-                    MakeBool("Anonymous Votes", anonVotes, BoolOptionNames__Enum::AnonymousVotes);
-                    MakeInt("Emergency Cooldown", emergencyCooldown, Int32OptionNames__Enum::EmergencyCooldown);
-                    MakeInt("Discussion Time", discussionTime, Int32OptionNames__Enum::DiscussionTime);
-                    MakeInt("Voting Time", votingTime, Int32OptionNames__Enum::VotingTime);
-                    // MakeFloat("Player Speed", playerSpeed, FloatOptionNames__Enum::PlayerSpeedMod);
-                    // player speed can be between 0 (not included) and 3 (included) in classic mode due to the anticheat, so we separate this float input
-                    if (ImGui::InputFloat("Player Speed", &playerSpeed)) {
-                        if (State.SafeMode) {
-                            if (playerSpeed <= 0.f) playerSpeed = 0.000001f;
-                            if (playerSpeed > 3.f) playerSpeed = 3.f;
-                        }
-                        options.SetFloat(FloatOptionNames__Enum::PlayerSpeedMod, playerSpeed);
-                        SyncAllSettings();
-                    }
-                    else playerSpeed = options.GetFloat(FloatOptionNames__Enum::PlayerSpeedMod);
-
-                    std::string taskBarInfo = "";
-                    if (taskBarMode >= 0 && taskBarMode <= 2) {
-                        switch (taskBarMode) {
-                        case 0:
-                            taskBarInfo = " (Always)";
-                            break;
-                        case 1:
-                            taskBarInfo = " (Meetings)";
-                            break;
-                        case 2:
-                            taskBarInfo = " (Never)";
-                            break;
-                        }
-                    }
-                    MakeInt(("Task Bar Updates" + taskBarInfo).c_str(), taskBarMode, Int32OptionNames__Enum::TaskBarMode);
-                    MakeBool("Visual Tasks", visualTasks, BoolOptionNames__Enum::VisualTasks);
-                    MakeFloat("Crewmate Vision", crewVision, FloatOptionNames__Enum::CrewLightMod);
-                    MakeFloat("Impostor Vision", impVision, FloatOptionNames__Enum::ImpostorLightMod);
-                    // MakeFloat("Kill Cooldown", killCooldown, FloatOptionNames__Enum::KillCooldown);
-                    // 0 or lesser kill cooldown leads to the impostors not being able to kill
-                    if (ImGui::InputFloat("Kill Cooldown", &killCooldown)) {
-                        if (killCooldown <= 0.f) killCooldown = 0.000001f;
-                        options.SetFloat(FloatOptionNames__Enum::KillCooldown, killCooldown);
-                        SyncAllSettings();
-                    }
-                    else killCooldown = options.GetFloat(FloatOptionNames__Enum::KillCooldown);
-                    std::string killDistInfo = "";
-                    if (killDistance >= 0 && killDistance <= 2) {
-                        switch (killDistance) {
-                        case 0:
-                            killDistInfo = " (Short)";
-                            break;
-                        case 1:
-                            killDistInfo = " (Medium)";
-                            break;
-                        case 2:
-                            killDistInfo = " (Long)";
-                            break;
-                        }
-                    }
-
-                    if (ImGui::InputInt(("Kill Distance" + killDistInfo).c_str(), &killDistance)) {
-                        if (State.SafeMode) killDistance = std::clamp(killDistance, 0, 2);
-                        options.SetInt(Int32OptionNames__Enum::KillDistance, killDistance);
-                        SyncAllSettings();
-                    }
-                    else killDistance = options.GetInt(Int32OptionNames__Enum::KillDistance);
-
-                    // MakeInt(("Kill Distance" + killDistInfo).c_str(), killDistance, Int32OptionNames__Enum::KillDistance);
-                    MakeInt("# Common Tasks", commonTasks, Int32OptionNames__Enum::NumCommonTasks);
-                    MakeInt("# Short Tasks", shortTasks, Int32OptionNames__Enum::NumShortTasks);
-                    MakeInt("# Long Tasks", longTasks, Int32OptionNames__Enum::NumLongTasks);
-#pragma endregion
-#pragma region Scientist
-                    ImGui::Text("Scientist");
-                    static float vitalsCooldown = 1.f, batteryDuration = 1.f;
-
-                    MakeFloat("Vitals Display Cooldown", vitalsCooldown, FloatOptionNames__Enum::ScientistCooldown);
-                    MakeFloat("Battery Duration", batteryDuration, FloatOptionNames__Enum::ScientistBatteryCharge);
-#pragma endregion
-#pragma region Engineer
-                    ImGui::Text("Engineer");
-                    static float ventCooldown = 1.f, ventDuration = 1.f;
-
-                    MakeFloat("Vent Use Cooldown", ventCooldown, FloatOptionNames__Enum::EngineerCooldown);
-                    MakeFloat("Max Time in Vents", ventDuration, FloatOptionNames__Enum::EngineerInVentMaxTime);
-#pragma endregion
-#pragma region Guardian Angel
-                    ImGui::Text("Guardian Angel");
-                    static float protectCooldown = 1.f, protectDuration = 1.f;
-                    static bool protectVisible = false;
-
-                    MakeFloat("Protect Cooldown", protectCooldown, FloatOptionNames__Enum::GuardianAngelCooldown);
-                    MakeFloat("Protection Duration", protectDuration, FloatOptionNames__Enum::ProtectionDurationSeconds);
-                    MakeBool("Protect Visible to Impostors", protectVisible, BoolOptionNames__Enum::ImpostorsCanSeeProtect);
-#pragma endregion
-#pragma region Shapeshifter
-                    ImGui::Text("Shapeshifter");
-                    static float shapeshiftDuration = 1.f, shapeshiftCooldown = 1.f;
-                    static bool shapeshiftEvidence = false;
-
-                    MakeFloat("Shapeshift Duration", shapeshiftDuration, FloatOptionNames__Enum::ShapeshifterDuration);
-                    MakeFloat("Shapeshift Cooldown", shapeshiftCooldown, FloatOptionNames__Enum::ShapeshifterCooldown);
-                    MakeBool("Leave Shapeshifting Evidence", shapeshiftEvidence, BoolOptionNames__Enum::ShapeshifterLeaveSkin);
-#pragma endregion
-#pragma region Noisemaker
-                    ImGui::Text("Noisemaker");
-                    static float alertDuration = 1.f;
-                    static bool alertImps = false;
-
-                    MakeFloat("Alert Duration", alertDuration, FloatOptionNames__Enum::NoisemakerAlertDuration);
-                    MakeBool("Noisemakers Alert Impostors", alertImps, BoolOptionNames__Enum::NoisemakerImpostorAlert);
-#pragma endregion
-#pragma region Tracker
-                    ImGui::Text("Tracker");
-                    static float trackerDuration = 1.f, trackerCooldown = 1.f, trackerDelay = 1.f;
-
-                    MakeFloat("Tracker Duration", trackerDuration, FloatOptionNames__Enum::TrackerDuration);
-                    MakeFloat("Tracker Cooldown", trackerCooldown, FloatOptionNames__Enum::TrackerCooldown);
-                    MakeFloat("Tracker Delay", trackerDelay, FloatOptionNames__Enum::TrackerDelay);
-#pragma endregion
-#pragma region Phantom
-                    ImGui::Text("Phantom");
-                    static float phantomDuration = 1.f, phantomCooldown = 1.f;
-
-                    MakeFloat("Phantom Duration", phantomDuration, FloatOptionNames__Enum::PhantomDuration);
-                    MakeFloat("Phantom Cooldown", phantomCooldown, FloatOptionNames__Enum::PhantomCooldown);
-#pragma endregion
-#pragma region Detective
-                    ImGui::Text("Detective");
-                    static float detectiveSuspectLimit = 1.f;
-
-                    MakeFloat("Detective Suspect Limit", detectiveSuspectLimit, FloatOptionNames__Enum::DetectiveSuspectLimit);
-#pragma endregion
-#pragma region Viper
-                    ImGui::Text("Viper");
-                    static float viperDissolveTime = 1.f;
-
-                    MakeFloat("Viper Dissolve Time", viperDissolveTime, FloatOptionNames__Enum::ViperDissolveTime);
-#pragma endregion
-#pragma region Judge
-                    ImGui::Text("Judge");
-                    static float judgeTaskRequirement = 50.f;
-
-                    MakeFloat("Tasks Required %", judgeTaskRequirement, FloatOptionNames__Enum::JudgeTaskRequirementPercentage);
-#pragma endregion
-#pragma region SpiritGuide
-                    ImGui::Text("Influencer");
-                    static float influencerMessageCooldown = 50.f;
-
-                    MakeFloat("Influencer Message Cooldown", influencerMessageCooldown, FloatOptionNames__Enum::SpiritGuideCooldownSeconds);
-#pragma endregion
-                }
-#pragma region Hide and Seek
-                if (gamemode == GameModes__Enum::HideNSeek || gamemode == GameModes__Enum::SeekFools) {
-                    static int killDistance = 1, commonTasks = 1, shortTasks = 1, longTasks = 1, maxVents = 1;
-
-                    static float playerSpeed = 1.f, crewVision = 1.f, impVision = 1.f, killCooldown = 1.f,
-                        hidingTime = 1.f, finalHideTime = 1.f, ventTime = 1.f, crewLight = 1.f, impLight = 1.f,
-                        finalImpSpeed = 1.f, pingInterval = 1.f;
-
-                    static bool flashlight = false, seekMap = false, hidePings = false, showNames = false;
-
-                    MakeFloat("Hider Vision", crewVision, FloatOptionNames__Enum::CrewLightMod);
-                    MakeFloat("Seeker Vision", impVision, FloatOptionNames__Enum::ImpostorLightMod);
-                    if (ImGui::InputFloat("Kill Cooldown", &killCooldown)) {
-                        if (killCooldown <= 0.f) killCooldown = 0.000001f;
-                        options.SetFloat(FloatOptionNames__Enum::KillCooldown, killCooldown);
-                        SyncAllSettings();
-                    }
-                    else killCooldown = options.GetFloat(FloatOptionNames__Enum::KillCooldown);
-
-                    std::string killDistInfo = "";
-                    if (killDistance >= 0 && killDistance <= 2) {
-                        switch (killDistance) {
-                        case 0:
-                            killDistInfo = " (Short)";
-                            break;
-                        case 1:
-                            killDistInfo = " (Medium)";
-                            break;
-                        case 2:
-                            killDistInfo = " (Long)";
-                            break;
-                        }
-                    }
-
-                    MakeInt(("Kill Distance" + killDistInfo).c_str(), killDistance, Int32OptionNames__Enum::KillDistance);
-                    MakeInt("# Short Tasks", shortTasks, Int32OptionNames__Enum::NumShortTasks);
-                    MakeInt("# Common Tasks", commonTasks, Int32OptionNames__Enum::NumCommonTasks);
-                    MakeInt("# Long Tasks", longTasks, Int32OptionNames__Enum::NumLongTasks);
-                    MakeFloat("Player Speed", playerSpeed, FloatOptionNames__Enum::PlayerSpeedMod);
-                    MakeFloat("Hiding Time", hidingTime, FloatOptionNames__Enum::EscapeTime);
-                    MakeFloat("Final Hide Time", finalHideTime, FloatOptionNames__Enum::FinalEscapeTime);
-                    MakeInt("Max Vent Uses", maxVents, Int32OptionNames__Enum::CrewmateVentUses);
-                    MakeFloat("Max Time in Vent", ventTime, FloatOptionNames__Enum::CrewmateTimeInVent);
-                    MakeBool("Flashlight Mode", flashlight, BoolOptionNames__Enum::UseFlashlight);
-                    MakeFloat("Hider Flashlight Size", crewLight, FloatOptionNames__Enum::CrewmateFlashlightSize);
-                    MakeFloat("Seeker Flashlight Size", impLight, FloatOptionNames__Enum::ImpostorFlashlightSize);
-                    MakeFloat("Final Hide Seeker Speed", finalImpSpeed, FloatOptionNames__Enum::SeekerFinalSpeed);
-                    MakeBool("Final Hide Seeker Map", seekMap, BoolOptionNames__Enum::SeekerFinalMap);
-                    MakeBool("Final Hide Pings", hidePings, BoolOptionNames__Enum::SeekerPings);
-                    MakeFloat("Ping Interval", pingInterval, FloatOptionNames__Enum::MaxPingTime);
-                    MakeBool("Show Names", showNames, BoolOptionNames__Enum::ShowCrewmateNames);
-                }
-#pragma endregion
             }
-            if (openTournaments && State.TournamentMode) {
-                if (AnimatedButton("Copy All Data") && State.tournamentFriendCodes.size() != 0) {
-                    std::string data = "";
+            if (openTournaments) {
+                if (!State.TournamentMode) {
+                    CloseOtherGroups(Groups::Utils);
+                }
+                else {
+                    if (AnimatedButton("Copy All Data") && State.tournamentFriendCodes.size() != 0) {
+                        std::string data = "";
+                        for (auto i : State.tournamentFriendCodes) {
+                            float points = State.tournamentPoints[i], win = State.tournamentWinPoints[i],
+                                callout = State.tournamentCalloutPoints[i], death = State.tournamentEarlyDeathPoints[i];
+                            std::string text = std::format("\n{}: {} Normal, {} +SV", i, DisplayScore(points), DisplayScore(callout)/*,
+                                DisplayScore(win), DisplayScore(death)).c_str()*/); // +W, +D are not required anymore
+                            data += text;
+                        }
+                        ClipboardHelper_PutClipboardString(convert_to_string(data.substr(1)), NULL);
+                    }
+                    ImGui::SameLine();
+                    if (ColoredButton(ImVec4(1.f, 0.f, 0.f, 1.f), "Clear All Data")) {
+                        State.tournamentPoints.clear();
+                        State.tournamentKillCaps.clear();
+                        State.tournamentWinPoints.clear();
+                        State.tournamentCalloutPoints.clear();
+                        State.tournamentEarlyDeathPoints.clear();
+                    }
+
                     for (auto i : State.tournamentFriendCodes) {
                         float points = State.tournamentPoints[i], win = State.tournamentWinPoints[i],
                             callout = State.tournamentCalloutPoints[i], death = State.tournamentEarlyDeathPoints[i];
-                        std::string text = std::format("\n{}: {} Normal, {} +SV", i, DisplayScore(points), DisplayScore(callout)/*,
-                            DisplayScore(win), DisplayScore(death)).c_str()*/); // +W, +D are not required anymore
-                        data += text;
+                        std::string text = std::format("{}: {} Normal, {} +SV", i, DisplayScore(points), DisplayScore(callout)/*,
+                                DisplayScore(win), DisplayScore(death)).c_str()*/); // +W, +D are not required anymore
+                        if (IsInLobby() && State.ChatCooldown >= 3.f && text.size() <= 120 && AnimatedButton("Send")) {
+                            //in ideal conditions a message longer than 120 characters should not be possible
+                            State.lobbyRpcQueue.push(new RpcSendChat(*Game::pLocalPlayer, text));
+                            State.MessageSent = true;
+                        }
+                        if (IsInLobby() && State.ChatCooldown >= 3.f && text.size() <= 120) ImGui::SameLine();
+                        ImGui::Text(text.c_str());
                     }
-                    ClipboardHelper_PutClipboardString(convert_to_string(data.substr(1)), NULL);
-                }
-                ImGui::SameLine();
-                if (ColoredButton(ImVec4(1.f, 0.f, 0.f, 1.f), "Clear All Data")) {
-                    State.tournamentPoints.clear();
-                    State.tournamentKillCaps.clear();
-                    State.tournamentWinPoints.clear();
-                    State.tournamentCalloutPoints.clear();
-                    State.tournamentEarlyDeathPoints.clear();
-                }
-
-                for (auto i : State.tournamentFriendCodes) {
-                    float points = State.tournamentPoints[i], win = State.tournamentWinPoints[i],
-                        callout = State.tournamentCalloutPoints[i], death = State.tournamentEarlyDeathPoints[i];
-                    std::string text = std::format("{}: {} Normal, {} +SV", i, DisplayScore(points), DisplayScore(callout)/*,
-                            DisplayScore(win), DisplayScore(death)).c_str()*/); // +W, +D are not required anymore
-                    if (IsInLobby() && State.ChatCooldown >= 3.f && text.size() <= 120 && AnimatedButton("Send")) {
-                        //in ideal conditions a message longer than 120 characters should not be possible
-                        State.lobbyRpcQueue.push(new RpcSendChat(*Game::pLocalPlayer, text));
-                        State.MessageSent = true;
-                    }
-                    if (IsInLobby() && State.ChatCooldown >= 3.f && text.size() <= 120) ImGui::SameLine();
-                    ImGui::Text(text.c_str());
                 }
             }
             if (openModeration) {
-                ImGui::Dummy(ImVec2(0, 2) * State.dpiScale);
-                if (ImGui::CollapsingHeader("Roles", ImGuiTreeNodeFlags_DefaultOpen)) {
+                if (!State.Mod_EnableModeration) {
+                    CloseOtherGroups(Groups::Utils);
+                }
+                else {
                     ImGui::Dummy(ImVec2(0, 2) * State.dpiScale);
-                    static const std::vector<std::pair<const char*, const char*>> ROLE_COMMANDS = {
-        { "/color", "color" }, { "/preset", "preset" },
-    { "/sicko", "sicko" }, { "/warn & /unwarn", "warn" },
-    { "/kick & /kickc", "kick" }, { "/ban & /banc", "ban" },
-    { "/callmeeting", "callmeeting" }, { "/endmeeting", "endmeeting" }, { "/start", "start" }, { "/end", "end" },
-                    };
-                    static int selectedRole = 0;
-                    static std::string newRoleName = "";
-                    static std::string renameBuf = "";
-                    static std::string newMemberCode = "";
-                    static int selectedMemberIndex = 0;
-                    static bool isRoleDeleted = false;
+                    if (ImGui::CollapsingHeader("Roles", ImGuiTreeNodeFlags_DefaultOpen)) {
+                        ImGui::Dummy(ImVec2(0, 2) * State.dpiScale);
+                        static const std::vector<std::pair<const char*, const char*>> ROLE_COMMANDS = {
+            { "/color", "color" }, { "/preset", "preset" },
+        { "/sicko", "sicko" }, { "/warn & /unwarn", "warn" },
+        { "/kick & /kickc", "kick" }, { "/ban & /banc", "ban" },
+        { "/callmeeting", "callmeeting" }, { "/endmeeting", "endmeeting" }, { "/start", "start" }, { "/end", "end" },
+                        };
+                        static int selectedRole = 0;
+                        static std::string newRoleName = "";
+                        static std::string renameBuf = "";
+                        static std::string newMemberCode = "";
+                        static int selectedMemberIndex = 0;
+                        static bool isRoleDeleted = false;
 
-                    if (isRoleDeleted) isRoleDeleted = false;
-                    ImGui::Text("Create Role:");
-                    ImGui::SameLine();
-                    ImGui::SetNextItemWidth(140.0f * State.dpiScale);
-                    InputString("##NewRoleName", &newRoleName, ImGuiInputTextFlags_EnterReturnsTrue);
-                    ImGui::SameLine();
-                    if (AnimatedButton("Add Role")) {
-                        if (!newRoleName.empty()) {
-                            State.Mod_RoleNames.push_back(newRoleName);
-                            State.Mod_RoleMembers.push_back({});
-                            State.Mod_RolePermissions.push_back({});
-                            State.Mod_RoleRank.push_back(1); 
-                            selectedRole = (int)State.Mod_RoleNames.size() - 1;
-                            newRoleName = "";
-                            State.Save();
-                        }
-                    }
-
-                    ImGui::Dummy(ImVec2(0, 4) * State.dpiScale);
-
-                    if (State.Mod_RoleRank.size() < State.Mod_RoleNames.size()) State.Mod_RoleRank.resize(State.Mod_RoleNames.size(), 0);
-                    if (State.Mod_RoleMembers.size() < State.Mod_RoleNames.size()) State.Mod_RoleMembers.resize(State.Mod_RoleNames.size());
-                    if (State.Mod_RolePermissions.size() < State.Mod_RoleNames.size()) State.Mod_RolePermissions.resize(State.Mod_RoleNames.size());
-
-                    if (!State.Mod_RoleNames.empty()) {
-                        selectedRole = std::clamp(selectedRole, 0, (int)State.Mod_RoleNames.size() - 1);
-                        std::vector<const char*> roleVector(State.Mod_RoleNames.size(), nullptr);
-                        for (size_t i = 0; i < State.Mod_RoleNames.size(); i++) roleVector[i] = State.Mod_RoleNames[i].c_str();
-                        ImGui::Text("Select Role:");
+                        if (isRoleDeleted) isRoleDeleted = false;
+                        ImGui::Text("Create Role:");
                         ImGui::SameLine();
-                        CustomListBoxInt(" ", &selectedRole, roleVector, 150.0f * State.dpiScale, ImVec4(0, 0, 0, 0), ImGuiComboFlags_None);
-                        if (selectedRole != 0) {
-                            ImGui::SameLine();
-                            ImGui::SetNextItemWidth(60.0f * State.dpiScale);
-                            if (ImGui::InputInt("##EditRoleRank", &State.Mod_RoleRank[selectedRole])) {
-                                if (State.Mod_RoleRank[selectedRole] < 0) State.Mod_RoleRank[selectedRole] = 0;
-                            }
-                            ImGui::SameLine();
-                            if (AnimatedButton("Set Rank")) {
+                        ImGui::SetNextItemWidth(140.0f * State.dpiScale);
+                        InputString("##NewRoleName", &newRoleName, ImGuiInputTextFlags_EnterReturnsTrue);
+                        ImGui::SameLine();
+                        if (AnimatedButton("Add Role")) {
+                            if (!newRoleName.empty()) {
+                                State.Mod_RoleNames.push_back(newRoleName);
+                                State.Mod_RoleMembers.push_back({});
+                                State.Mod_RolePermissions.push_back({});
+                                State.Mod_RoleRank.push_back(1);
+                                selectedRole = (int)State.Mod_RoleNames.size() - 1;
+                                newRoleName = "";
                                 State.Save();
                             }
                         }
-                    }
-                    else {
-                        ImGui::TextColored(ImVec4(1.0f, 0.0f, 0.0f, 1.0f), "No roles created yet.");
-                    }
 
-                    if (!State.Mod_RoleNames.empty()) {
                         ImGui::Dummy(ImVec2(0, 4) * State.dpiScale);
-                        ImGui::SetNextItemWidth(150.0f * State.dpiScale);
-                        InputString("##RenameRole", &renameBuf, ImGuiInputTextFlags_EnterReturnsTrue);
-                        ImGui::SameLine();
-                        if (AnimatedButton("Rename Role")) {
-                            if (!renameBuf.empty()) {
-                                State.Mod_RoleNames[selectedRole] = renameBuf;
-                                renameBuf = "";
-                                State.Save();
-                            }
-                        }
-                        if (selectedRole != 0) {
-                            ImGui::SameLine();
-                            if (AnimatedButton("Delete Role")) {
-                                State.Mod_RoleNames.erase(State.Mod_RoleNames.begin() + selectedRole);
-                                State.Mod_RoleMembers.erase(State.Mod_RoleMembers.begin() + selectedRole);
-                                State.Mod_RolePermissions.erase(State.Mod_RolePermissions.begin() + selectedRole);
-                                State.Mod_RoleRank.erase(State.Mod_RoleRank.begin() + selectedRole);
-                                State.Save();
-                                isRoleDeleted = true;
-                            }
-                        }
 
-                        if (!isRoleDeleted) {
-                            ImGui::Dummy(ImVec2(0, 6) * State.dpiScale);
-                            ImGui::Text("Permissions for %s:", State.Mod_RoleNames[selectedRole].c_str());
-                            ImVec4 themeCol = State.RgbMenuTheme ? State.RgbColor : (State.GradientMenuTheme ? State.MenuGradientColor : State.MenuThemeColor);
-                            ImVec4 themeColDark = ImVec4(themeCol.x * 0.7f, themeCol.y * 0.7f, themeCol.z * 0.7f, themeCol.w);
-                            ImVec4 themeColDarker = ImVec4(themeCol.x * 0.5f, themeCol.y * 0.5f, themeCol.z * 0.5f, themeCol.w);
-                            ImGui::Columns(2, "rolePermCols", false);
-                            for (auto& cmd : ROLE_COMMANDS) {
-                                bool granted = State.Mod_RolePermissions[selectedRole].count(cmd.second) && State.Mod_RolePermissions[selectedRole][cmd.second];
-                                ImGui::PushStyleColor(ImGuiCol_Button, granted ? themeCol : ImVec4(0.f, 0.f, 0.f, 0.f));
-                                ImGui::PushStyleColor(ImGuiCol_ButtonHovered, granted ? themeColDarker : themeColDark);
-                                ImGui::PushStyleColor(ImGuiCol_ButtonActive, themeCol);
-                                if (AnimatedButton((std::string(cmd.first) + "##roleperm" + std::to_string(selectedRole)).c_str())) {
-                                    State.Mod_RolePermissions[selectedRole][cmd.second] = !granted;
+                        if (State.Mod_RoleRank.size() < State.Mod_RoleNames.size()) State.Mod_RoleRank.resize(State.Mod_RoleNames.size(), 0);
+                        if (State.Mod_RoleMembers.size() < State.Mod_RoleNames.size()) State.Mod_RoleMembers.resize(State.Mod_RoleNames.size());
+                        if (State.Mod_RolePermissions.size() < State.Mod_RoleNames.size()) State.Mod_RolePermissions.resize(State.Mod_RoleNames.size());
+
+                        if (!State.Mod_RoleNames.empty()) {
+                            selectedRole = std::clamp(selectedRole, 0, (int)State.Mod_RoleNames.size() - 1);
+                            std::vector<const char*> roleVector(State.Mod_RoleNames.size(), nullptr);
+                            for (size_t i = 0; i < State.Mod_RoleNames.size(); i++) roleVector[i] = State.Mod_RoleNames[i].c_str();
+                            ImGui::Text("Select Role:");
+                            ImGui::SameLine();
+                            CustomListBoxInt(" ", &selectedRole, roleVector, 150.0f * State.dpiScale, ImVec4(0, 0, 0, 0), ImGuiComboFlags_None);
+                            if (selectedRole != 0) {
+                                ImGui::SameLine();
+                                ImGui::SetNextItemWidth(60.0f * State.dpiScale);
+                                if (ImGui::InputInt("##EditRoleRank", &State.Mod_RoleRank[selectedRole])) {
+                                    if (State.Mod_RoleRank[selectedRole] < 0) State.Mod_RoleRank[selectedRole] = 0;
+                                }
+                                ImGui::SameLine();
+                                if (AnimatedButton("Set Rank")) {
                                     State.Save();
                                 }
-                                ImGui::PopStyleColor(3);
-                                ImGui::NextColumn();
                             }
-                            ImGui::Columns(1);
-                            ImGui::Dummy(ImVec2(0, 6) * State.dpiScale);
-                            if (selectedRole == 0) {
-                                ImGui::Text("These permissions apply to everyone, regardless of their role!");
+                        }
+                        else {
+                            ImGui::TextColored(ImVec4(1.0f, 0.0f, 0.0f, 1.0f), "No roles created yet.");
+                        }
+
+                        if (!State.Mod_RoleNames.empty()) {
+                            ImGui::Dummy(ImVec2(0, 4) * State.dpiScale);
+                            ImGui::SetNextItemWidth(150.0f * State.dpiScale);
+                            InputString("##RenameRole", &renameBuf, ImGuiInputTextFlags_EnterReturnsTrue);
+                            ImGui::SameLine();
+                            if (AnimatedButton("Rename Role")) {
+                                if (!renameBuf.empty()) {
+                                    State.Mod_RoleNames[selectedRole] = renameBuf;
+                                    renameBuf = "";
+                                    State.Save();
+                                }
                             }
-                            else {
-                                ImGui::Text("Members:");
-                                ImGui::SetNextItemWidth(150.0f * State.dpiScale);
-                                InputString("##NewMemberCode", &newMemberCode, ImGuiInputTextFlags_EnterReturnsTrue);
+                            if (selectedRole != 0) {
                                 ImGui::SameLine();
-                                if (AnimatedButton("Add (friendcode)##RoleMember")) {
-                                    if (!newMemberCode.empty()) {
-                                        SetFriendCodeInRole(newMemberCode, selectedRole, true); 
-                                        newMemberCode = "";
+                                if (AnimatedButton("Delete Role")) {
+                                    State.Mod_RoleNames.erase(State.Mod_RoleNames.begin() + selectedRole);
+                                    State.Mod_RoleMembers.erase(State.Mod_RoleMembers.begin() + selectedRole);
+                                    State.Mod_RolePermissions.erase(State.Mod_RolePermissions.begin() + selectedRole);
+                                    State.Mod_RoleRank.erase(State.Mod_RoleRank.begin() + selectedRole);
+                                    State.Save();
+                                    isRoleDeleted = true;
+                                }
+                            }
+
+                            if (!isRoleDeleted) {
+                                ImGui::Dummy(ImVec2(0, 6) * State.dpiScale);
+                                ImGui::Text("Permissions for %s:", State.Mod_RoleNames[selectedRole].c_str());
+                                ImVec4 themeCol = State.RgbMenuTheme ? State.RgbColor : (State.GradientMenuTheme ? State.MenuGradientColor : State.MenuThemeColor);
+                                ImVec4 themeColDark = ImVec4(themeCol.x * 0.7f, themeCol.y * 0.7f, themeCol.z * 0.7f, themeCol.w);
+                                ImVec4 themeColDarker = ImVec4(themeCol.x * 0.5f, themeCol.y * 0.5f, themeCol.z * 0.5f, themeCol.w);
+                                ImGui::Columns(2, "rolePermCols", false);
+                                for (auto& cmd : ROLE_COMMANDS) {
+                                    bool granted = State.Mod_RolePermissions[selectedRole].count(cmd.second) && State.Mod_RolePermissions[selectedRole][cmd.second];
+                                    ImGui::PushStyleColor(ImGuiCol_Button, granted ? themeCol : ImVec4(0.f, 0.f, 0.f, 0.f));
+                                    ImGui::PushStyleColor(ImGuiCol_ButtonHovered, granted ? themeColDarker : themeColDark);
+                                    ImGui::PushStyleColor(ImGuiCol_ButtonActive, themeCol);
+                                    if (AnimatedButton((std::string(cmd.first) + "##roleperm" + std::to_string(selectedRole)).c_str())) {
+                                        State.Mod_RolePermissions[selectedRole][cmd.second] = !granted;
+                                        State.Save();
+                                    }
+                                    ImGui::PopStyleColor(3);
+                                    ImGui::NextColumn();
+                                }
+                                ImGui::Columns(1);
+                                ImGui::Dummy(ImVec2(0, 6) * State.dpiScale);
+                                if (selectedRole == 0) {
+                                    ImGui::Text("These permissions apply to everyone, regardless of their role!");
+                                }
+                                else {
+                                    ImGui::Text("Members:");
+                                    ImGui::SetNextItemWidth(150.0f * State.dpiScale);
+                                    InputString("##NewMemberCode", &newMemberCode, ImGuiInputTextFlags_EnterReturnsTrue);
+                                    ImGui::SameLine();
+                                    if (AnimatedButton("Add (friendcode)##RoleMember")) {
+                                        if (!newMemberCode.empty()) {
+                                            SetFriendCodeInRole(newMemberCode, selectedRole, true);
+                                            newMemberCode = "";
+                                        }
                                     }
                                 }
-                            }
-                            auto& members = State.Mod_RoleMembers[selectedRole];
-                            if (!members.empty()) {
-                                selectedMemberIndex = std::clamp(selectedMemberIndex, 0, (int)members.size() - 1);
-                                std::vector<const char*> memberVector(members.size(), nullptr);
-                                for (size_t i = 0; i < members.size(); i++) memberVector[i] = members[i].c_str();
-                                CustomListBoxInt("  ", &selectedMemberIndex, memberVector, 150.0f * State.dpiScale, ImVec4(0, 0, 0, 0), ImGuiComboFlags_None);
-                                ImGui::SameLine();
-                                if (AnimatedButton("Remove##RoleMember")) {
-                                    members.erase(members.begin() + selectedMemberIndex);
-                                    State.Save();
+                                auto& members = State.Mod_RoleMembers[selectedRole];
+                                if (!members.empty()) {
+                                    selectedMemberIndex = std::clamp(selectedMemberIndex, 0, (int)members.size() - 1);
+                                    std::vector<const char*> memberVector(members.size(), nullptr);
+                                    for (size_t i = 0; i < members.size(); i++) memberVector[i] = members[i].c_str();
+                                    CustomListBoxInt("  ", &selectedMemberIndex, memberVector, 150.0f * State.dpiScale, ImVec4(0, 0, 0, 0), ImGuiComboFlags_None);
+                                    ImGui::SameLine();
+                                    if (AnimatedButton("Remove##RoleMember")) {
+                                        members.erase(members.begin() + selectedMemberIndex);
+                                        State.Save();
+                                    }
                                 }
                             }
                         }

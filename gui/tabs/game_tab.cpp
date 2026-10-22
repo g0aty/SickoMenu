@@ -951,11 +951,6 @@ namespace GameTab {
                 }
             }
             if (IsHost()) {
-                ImGui::Dummy(ImVec2(5, 5) * State.dpiScale);
-                if (((IsInGame() && Object_1_IsNotNull((Object_1*)*Game::pShipStatus)) || (IsInLobby() && Object_1_IsNotNull((Object_1*)*Game::pLobbyBehaviour)))
-                    && AnimatedButton(IsInLobby() ? "Remove Lobby" : "Remove Map")) {
-                    State.taskRpcQueue.push(new DestroyMap());
-                }
                 ImGui::Dummy(ImVec2(7, 7) * State.dpiScale);
                 if (ToggleButton("Ban Everyone", &State.BanEveryone)) {
                     State.Save();
