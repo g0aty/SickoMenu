@@ -11,6 +11,13 @@
 
 float dShipStatus_CalculateLightRadius(ShipStatus* __this, NetworkedPlayerInfo* player, MethodInfo* method) {
     if (State.ShowHookLogs) Log.HookDebug("Hook dShipStatus_CalculateLightRadius executed", false);
+
+    if (State.ShouldSendMapSpawn) {
+        State.ShouldSendMapSpawn = false;
+        app::InnerNetClient_Spawn((app::InnerNetClient*)(*Game::pAmongUsClient),
+            (app::InnerNetObject*)__this, -2, app::SpawnFlags__Enum::None, NULL);
+    }
+
     if (IsHost() && State.TaskSpeedrun && State.GameLoaded && State.mapType != Settings::MapType::Airship)
         State.SpeedrunTimer += Time_get_deltaTime(NULL);
     CosmeticsCache_PopulateFromPlayers((CosmeticsCache*)__this->fields._CosmeticsCache_k__BackingField, NULL);

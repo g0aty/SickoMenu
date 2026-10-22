@@ -520,6 +520,8 @@ SpawnMap::SpawnMap(uint8_t mapId) {
 
 void SpawnMap::Process()
 {
+    if (State.ShouldSendMapSpawn) return;
+
     auto amongUsClient = *Game::pAmongUsClient;
     if (!amongUsClient || !amongUsClient->fields.ShipPrefabs) return;
 
@@ -533,6 +535,7 @@ void SpawnMap::Process()
         AssetReference_InstantiateAsync_1((AssetReference*)assetRef, nullptr, false, NULL);
 
     amongUsClient->fields.ShipLoadingAsyncHandle = asyncHandle;
+    State.ShouldSendMapSpawn = true;
 }
 
 RpcRevive::RpcRevive(PlayerControl* Player)
