@@ -12,10 +12,14 @@
 float dShipStatus_CalculateLightRadius(ShipStatus* __this, NetworkedPlayerInfo* player, MethodInfo* method) {
     if (State.ShowHookLogs) Log.HookDebug("Hook dShipStatus_CalculateLightRadius executed", false);
 
-    if (State.ShouldSendMapSpawn) {
+    bool hasSpawnedMapId = State.spawnedMapIds.count(__this->fields._.NetId) > 0;
+    if (!hasSpawnedMapId && State.ShouldSendMapSpawn) {
+        Log.HookDebug(std::format("Sending spawn message for map"));
         State.ShouldSendMapSpawn = false;
         app::InnerNetClient_Spawn((app::InnerNetClient*)(*Game::pAmongUsClient),
             (app::InnerNetObject*)__this, -2, app::SpawnFlags__Enum::None, NULL);
+        Log.HookDebug(std::format("Adding {} to spawned map net IDs", __this->fields._.NetId));
+        State.spawnedMapIds.insert(__this->fields._.NetId);
     }
 
     if (IsHost() && State.TaskSpeedrun && State.GameLoaded && State.mapType != Settings::MapType::Airship)

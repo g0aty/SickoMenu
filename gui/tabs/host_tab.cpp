@@ -1034,8 +1034,17 @@ namespace HostTab {
 
                     static int mapId = 0;
 
+                    if (State.ShouldSendMapSpawn) {
+                        ImGui::PushItemFlag(ImGuiItemFlags_Disabled, true);
+                        auto disabledCol = State.LightMode ? ImVec4(0.2f, 0.2f, 0.2f, 0.4f * State.MenuThemeColor.w) : ImVec4(1.f, 1.f, 1.f, 0.4f * State.MenuThemeColor.w);
+                        ImGui::PushStyleColor(ImGuiCol_Text, disabledCol);
+                    }
                     if (AnimatedButton("Spawn Map")) {
                         queue->push(new SpawnMap((uint8_t)mapId));
+                    }
+                    if (State.ShouldSendMapSpawn) {
+                        ImGui::PopItemFlag();
+                        ImGui::PopStyleColor();
                     }
                     ImGui::SameLine(100.f * State.dpiScale);
                     if (AnimatedButton("Despawn Map")) {

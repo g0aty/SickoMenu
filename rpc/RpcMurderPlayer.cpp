@@ -521,21 +521,27 @@ SpawnMap::SpawnMap(uint8_t mapId) {
 void SpawnMap::Process()
 {
     if (State.ShouldSendMapSpawn) return;
-
-    auto amongUsClient = *Game::pAmongUsClient;
-    if (!amongUsClient || !amongUsClient->fields.ShipPrefabs) return;
-
-    auto shipPrefabsList = amongUsClient->fields.ShipPrefabs;
-    if (mapId < 0 || mapId >= shipPrefabsList->fields._size) return;
-
-    auto assetRef = shipPrefabsList->fields._items->vector[mapId];
-    if (!assetRef) return;
-
-    AsyncOperationHandle_1_UnityEngine_GameObject_ asyncHandle =
-        AssetReference_InstantiateAsync_1((AssetReference*)assetRef, nullptr, false, NULL);
-
-    amongUsClient->fields.ShipLoadingAsyncHandle = asyncHandle;
     State.ShouldSendMapSpawn = true;
+
+    try {
+        auto amongUsClient = *Game::pAmongUsClient;
+        if (!amongUsClient || !amongUsClient->fields.ShipPrefabs) return;
+
+        auto shipPrefabsList = amongUsClient->fields.ShipPrefabs;
+        if (mapId < 0 || mapId >= shipPrefabsList->fields._size) return;
+
+        auto assetRef = shipPrefabsList->fields._items->vector[mapId];
+        if (!assetRef) return;
+
+        AsyncOperationHandle_1_UnityEngine_GameObject_ asyncHandle =
+            AssetReference_InstantiateAsync_1((AssetReference*)assetRef, nullptr, false, NULL);
+
+        amongUsClient->fields.ShipLoadingAsyncHandle = asyncHandle;
+    }
+    catch (...) {
+        LOG_ERROR(std::format("Failed to spawn map with ID {}", mapId));
+        State.ShouldSendMapSpawn = false;
+    }
 }
 
 RpcRevive::RpcRevive(PlayerControl* Player)

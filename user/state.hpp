@@ -156,6 +156,7 @@ public:
     bool AutoJoinLobby = false;
     bool AutoRejoinOnKick = false;
     bool ShouldSendMapSpawn = false;
+    std::unordered_set<uint32_t> spawnedMapIds = {};
     std::string PendingRejoinTargetFC = "";
     bool PendingRejoinReady = false;
     std::unordered_map<int32_t, int> VotekickRejoinCount;

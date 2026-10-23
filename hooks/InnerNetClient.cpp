@@ -99,8 +99,11 @@ static void onGameEnd() {
         State.DisableControlPetHand = false;
         State.ChatSpamMode = 0;
         State.HasSpawnedIn = false;
-
+        
         State.VoteOffPlayerId = Game::HasNotVoted;
+
+        State.ShouldSendMapSpawn = false;
+        State.spawnedMapIds.clear();
 
         if (State.PanicMode && State.TempPanicMode) {
             State.PanicMode = false;
@@ -2290,4 +2293,13 @@ void* dAmongUsClient_CoStartGameHost(InnerNetClient* __this, MethodInfo* method)
     }*/
 
     return AmongUsClient_CoStartGameHost(__this, method);
+}
+
+void dInnerNetClient_Spawn(InnerNetClient* __this, InnerNetObject* netObjParent, int32_t ownerId, SpawnFlags__Enum flags, MethodInfo* method) {
+    if (State.ShowHookLogs) Log.HookDebug("Hook dAmongUsClient_CoStartGame executed", false);
+    InnerNetClient_Spawn(__this, netObjParent, ownerId, flags, method);
+
+    if ((InnerNetObject*)(*Game::pShipStatus) == netObjParent) {
+        State.spawnedMapIds.insert((*Game::pShipStatus)->fields._.NetId);
+    }
 }

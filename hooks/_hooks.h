@@ -231,6 +231,7 @@ void dFindAGameManager_Update(FindAGameManager* __this, MethodInfo* method);
 void dFindAGameManager_RefreshList(FindAGameManager* __this, MethodInfo* method);
 void dFindAGameManager_HandleList(FindAGameManager* __this, InnerNetClient_TotalGameData* totalGames, HttpMatchmakerManager_FindGamesListFilteredResponse* response, MethodInfo* method);
 bool dCosmicubeManager_IsCompleted(CosmicubeManager* __this, void* cube, MethodInfo* method);
+void dInnerNetClient_Spawn(InnerNetClient* __this, InnerNetObject* netObjParent, int32_t ownerId, SpawnFlags__Enum flags, MethodInfo* method);
 
 // defined in LobbyBehaviour.cpp
 void ApplyHostPreset(const Settings::HostPreset& p);
