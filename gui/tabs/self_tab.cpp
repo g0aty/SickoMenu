@@ -293,7 +293,7 @@ namespace SelfTab {
                 State.Save();
             }
 
-            ImGui::SameLine(130.f * State.dpiScale);
+            ImGui::SameLine(120.f * State.dpiScale);
             SteppedSliderFloat("Speed", &State.FreeCamSpeed, 0.f, 10.f, 0.1f, "%.2fx", ImGuiSliderFlags_Logarithmic | ImGuiSliderFlags_NoInput);
 
             if (ToggleButton("Zoom", &State.EnableZoom)) {
@@ -308,7 +308,7 @@ namespace SelfTab {
                 State.HasRefreshedUI = false;
             }
 
-            ImGui::SameLine(130.f * State.dpiScale);
+            ImGui::SameLine(120.f * State.dpiScale);
             SteppedSliderFloat("Scale", &State.CameraHeight, 0.5f, 10.0f, 0.5f, "%.2fx", ImGuiSliderFlags_Logarithmic | ImGuiSliderFlags_NoInput);
 
             if (ToggleButton("Scroll to Zoom / Shift + Scroll to Change Freecam Speed", &State.EnableZoom_ScrollZoom)) {

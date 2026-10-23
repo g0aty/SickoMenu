@@ -173,7 +173,7 @@ LRESULT __stdcall dWndProc(const HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lPa
         bool isScrollModifierAllowed = !chatOpen && !State.InMeeting && State.EnableZoom_ScrollZoom && !State.HoveringOverAnyWindowButRadar;
         bool isShifted = ImGui::IsKeyDown(VK_SHIFT) || ImGui::IsKeyDown(VK_LSHIFT) || ImGui::IsKeyDown(VK_RSHIFT);
 
-        float mouseWheel = Input_GetAxis(convert_to_string("Mouse ScrollWheel"), NULL);
+        float mouseWheel = ImGui::GetIO().MouseWheel;
 
         if (!isShifted && isScrollModifierAllowed && State.EnableZoom && (IsInGame() || IsInLobby())) {
             if (mouseWheel < 0.f) State.CameraHeight += 0.5f;
