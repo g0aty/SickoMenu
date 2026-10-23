@@ -218,16 +218,12 @@ void SetupInfoFromListing(GameContainer* gameC, Listing listing) {
             separatorDisplay,
             hostNameSize, hostNameDisplay,
             lobbyInfoSize, lobbyCodeDisplay, lobbyTimeDisplay,
-            size, platformDisplay,
-            ipPortDisplay,
+            size, ipPortDisplay,
+            platformDisplay,
             separatorDisplay);
 
         TMP_Text_set_text((TMP_Text*)gameC->fields.capacity, convert_to_string(playerCountDisplay), NULL);
     }
-
-    TMP_Text_set_alignment((TMP_Text*)gameC->fields.capacity,
-        (State.PanicMode || !State.ShowLobbyInfo) ? TextAlignmentOptions__Enum::Center : TextAlignmentOptions__Enum::Left,
-        NULL);
 
     auto gcTransform = Component_get_transform((Component_1*)gameC, NULL);
 
@@ -239,9 +235,13 @@ void SetupInfoFromListing(GameContainer* gameC, Listing listing) {
         Type* aspectPositionType = app::Type_GetType(convert_to_string(aspectPositionTypeName), NULL);
 
         auto vlAspectPosition = (AspectPosition*)Component_GetComponent(verticalLayout, aspectPositionType, NULL);
-        vlAspectPosition->fields.DistanceFromEdge.x = (State.PanicMode || !State.ShowLobbyInfo) ? 0.f : -1.25f;
+        vlAspectPosition->fields.DistanceFromEdge.x = (State.PanicMode || !State.ShowLobbyInfo) ? 0.f : -1.35f;
         auto contAspectPosition = (AspectPosition*)Component_GetComponent(container, aspectPositionType, NULL);
-        contAspectPosition->fields.DistanceFromEdge.x = (State.PanicMode || !State.ShowLobbyInfo) ? 0.f : 0.5f;
+        contAspectPosition->fields.DistanceFromEdge.x = (State.PanicMode || !State.ShowLobbyInfo) ? 0.f : -0.3f;
+
+        auto crewIconComp = (Component_1*)Transform_FindChild(gcTransform, convert_to_string("Container/Container/CrewmateIcon"), NULL);
+        auto crewIconObj = Component_get_gameObject(crewIconComp, NULL);
+        GameObject_SetActive(crewIconObj, (State.PanicMode || !State.ShowLobbyInfo), NULL);
     }
 }
 
