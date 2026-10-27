@@ -559,6 +559,14 @@ namespace SettingsTab {
 				State.MIG_ThemeChanged = true;
 			}
 
+			if (ToggleButton("Clean Main Menu", &State.CleanMainMenu)) {
+				State.Save();
+			}
+			ImGui::SameLine();
+			if (ToggleButton("Starry Create Game Menu", &State.StarryCreateGame)) {
+				State.Save();
+			}
+
 			if (State.CustomGameTheme) {
 				if (ImGui::ColorEdit3("Background Color", (float*)&State.GameBgColor, ImGuiColorEditFlags__OptionsDefault | ImGuiColorEditFlags_NoInputs | ImGuiColorEditFlags_AlphaBar | ImGuiColorEditFlags_AlphaPreview)) {
 					State.Save();
