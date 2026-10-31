@@ -125,15 +125,23 @@ void dMainMenuManager_LateUpdate(MainMenuManager* __this, MethodInfo* method) {
     // (yes this code is adapted from GNC, everything apart from the DATING US logo has been added)
 
     bool shouldShow = State.PanicMode || !State.CleanMainMenu;
+    auto cgs = Component_get_gameObject((Component_1*)__this->fields.createGameScreen, NULL);
+    bool isCgsActive = GameObject_GetActive(cgs, NULL);
+
+    bool shouldNotCleanCreateGame = State.PanicMode || !State.StarryCreateGame;
 
     auto screenTintGO = Component_get_gameObject((Component_1*)__this->fields.screenTint, NULL);
-    GameObject_SetActive(screenTintGO, shouldShow, NULL);
+    GameObject_SetActive(screenTintGO, shouldShow && (!isCgsActive || shouldNotCleanCreateGame), NULL);
 
     auto mainMenuGO = Component_get_gameObject((Component_1*)__this, NULL);
 
     std::vector<std::string> cleanUpGameObjects = { "BackgroundTexture", "RightPanel/WindowShine", "RightPanel/ScreenCover", "LeftPanel/Main Buttons/Divider" };
     for (std::string objName : cleanUpGameObjects) {
         auto obj = findChildObjFromParent(mainMenuGO, "MainUI/AspectScaler/" + objName);
+        if (objName != "LeftPanel/Main Buttons/Divider") {
+            GameObject_SetActive(obj, shouldShow && (!isCgsActive || shouldNotCleanCreateGame), NULL);
+            continue;
+        }
         GameObject_SetActive(obj, shouldShow, NULL);
     }
 
@@ -151,8 +159,8 @@ void dMainMenuManager_LateUpdate(MainMenuManager* __this, MethodInfo* method) {
     auto mbsComp = Component_GetComponent(maskedBlackScreen, spriteRendererType, NULL);
 
     Behaviour_set_enabled((Behaviour*)leftPanelComp, shouldShow, NULL);
-    Behaviour_set_enabled((Behaviour*)rightPanelComp, shouldShow, NULL);
-    Behaviour_set_enabled((Behaviour*)mbsComp, shouldShow, NULL);
+    Behaviour_set_enabled((Behaviour*)rightPanelComp, shouldShow && (!isCgsActive || shouldNotCleanCreateGame), NULL);
+    Behaviour_set_enabled((Behaviour*)mbsComp, shouldShow && (!isCgsActive || shouldNotCleanCreateGame), NULL);
 
     GameObject_SetActive(findChildObjFromParent(__this->fields.gameModeButtons, "Divider"), shouldShow, NULL);
     GameObject_SetActive(findChildObjFromParent(__this->fields.enterCodeButtons, "Divider"), shouldShow, NULL);
@@ -170,11 +178,6 @@ void dMainMenuManager_LateUpdate(MainMenuManager* __this, MethodInfo* method) {
     // center the Among Us logo accordingly, these are fixed y-values
 
     // clean up the create game screen as well for a starry background
-    auto cgs = Component_get_gameObject((Component_1*)__this->fields.createGameScreen, NULL);
-    bool isCgsActive = GameObject_GetActive(cgs, NULL);
-
-    bool shouldNotCleanCreateGame = State.PanicMode || !State.StarryCreateGame;
-
     auto mainBgGO = findChildObjFromParent(cgs, "ParentContent/Background");
     auto mainBgSprite = (SpriteRenderer*)GameObject_GetComponent(mainBgGO, spriteRendererType, NULL);
     SpriteRenderer_set_color(mainBgSprite, Color(0.f, 0.f, 0.f, shouldNotCleanCreateGame ? 1.f : 0.f), NULL);
