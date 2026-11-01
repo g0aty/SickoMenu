@@ -1454,12 +1454,14 @@ void dInnerNetClient_Update(InnerNetClient* __this, MethodInfo* method) {
                 static uint8_t gradientOffset = 0;
                 static int gradientDelay = 0;
                 sickoText = GetGradientUsername("SickoMenu", ImVec4(1.f, 0.f, 0.424f, 1.f),
-                    State.CurrentScene == "MainMenu" ? ImVec4(0.751f, 0.037f, 0.34f, 1.f) : ImVec4(0.502f, 0.075f, 0.256f, 1.f),
+                    State.CurrentScene == "MainMenu" && !State.CleanMainMenu ? ImVec4(0.751f, 0.037f, 0.34f, 1.f) :
+                    ImVec4(0.502f, 0.075f, 0.256f, 1.f),
                     gradientOffset);
 
                 if (State.SickoVersion.find("pr") != std::string::npos || State.SickoVersion.find("rc") != std::string::npos) {
                     versionText = GetGradientUsername(State.SickoVersion, ImVec4(0.656f, 0.f, 1.f, 1.f),
-                        State.CurrentScene == "MainMenu" ? ImVec4(0.495f, 0.f, 0.812f, 1.f) : ImVec4(0.334f, 0.f, 0.624f, 1.f),
+                        State.CurrentScene == "MainMenu" && !State.CleanMainMenu ? ImVec4(0.495f, 0.f, 0.812f, 1.f) :
+                        ImVec4(0.334f, 0.f, 0.624f, 1.f),
                         gradientOffset);
                 }
                 else {
@@ -1468,7 +1470,8 @@ void dInnerNetClient_Update(InnerNetClient* __this, MethodInfo* method) {
                 }
 
                 goatText = GetGradientUsername("g0aty", ImVec4(0.937f, 0.004f, 0.263f, 1.f),
-                    State.CurrentScene == "MainMenu" ? ImVec4(0.733f, 0.006f, 0.21f, 1.f) : ImVec4(0.529f, 0.008f, 0.157f, 1.f),
+                    State.CurrentScene == "MainMenu" && !State.CleanMainMenu ? ImVec4(0.733f, 0.006f, 0.21f, 1.f) :
+                    ImVec4(0.529f, 0.008f, 0.157f, 1.f),
                     gradientOffset);
 
                 if (gradientDelay <= 0) {

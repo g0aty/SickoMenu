@@ -1056,6 +1056,7 @@ void Settings::Save() {
                 { "ChatFont", this->ChatFont },
                 { "ChatFontType", this->ChatFontType },
                 { "CleanMainMenu", this->CleanMainMenu },
+                { "ShowMoreStars", this->ShowMoreStars },
                 { "StarryCreateGame", this->StarryCreateGame },
                 { "StarryFindGame", this->StarryFindGame },
                 //{ "Material", this->Material },
