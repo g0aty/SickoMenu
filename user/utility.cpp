@@ -9,7 +9,6 @@
 #include <random>
 #include <regex>
 #include <shellapi.h> //open links
-#include "main.h" //hModule
 
 using namespace std::string_view_literals;
 
@@ -1930,7 +1929,7 @@ std::vector<std::string> GetAllConfigs() {
 }
 
 bool CheckConfigExists(std::string configName) {
-    auto path = getModulePath(hModule);
+    auto path = getModulePath(NULL);
     auto settingsPath = path.parent_path() / "SickoMenu" / "sicko-config" / std::format("{}.json", State.selectedConfig);
     return std::filesystem::exists(settingsPath);
 }
