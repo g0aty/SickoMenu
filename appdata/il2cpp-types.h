@@ -12022,6 +12022,61 @@ namespace app {
     };
 #pragma endregion
 
+#pragma region StarGen
+    struct __declspec(align(8)) FloatRange__Fields {
+        float min;
+        float max;
+        float _Last_k__BackingField;
+    };
+
+    struct FloatRange {
+        struct FloatRange__Class* klass;
+        MonitorData* monitor;
+        struct FloatRange__Fields fields;
+    };
+
+    struct StarGen__Fields {
+        struct MonoBehaviour__Fields _;
+        int32_t NumStars;
+        float Length;
+        float Width;
+        float MaxStarRadius;
+        struct Vector2 Direction;
+        struct Vector2 NormDir;
+        struct Vector2 Tangent;
+        float tanLen;
+        struct FloatRange* Rates;
+        struct StarGen_Stars__Array* stars;
+        struct Vector3__Array* verts;
+        struct Mesh* mesh;
+    };
+
+    struct StarGen {
+        struct StarGen__Class* klass;
+        MonitorData* monitor;
+        struct StarGen__Fields fields;
+    };
+
+    struct StarGen__VTable {
+        VirtualInvokeData Equals;
+        VirtualInvokeData Finalize;
+        VirtualInvokeData GetHashCode;
+        VirtualInvokeData ToString;
+    };
+
+    struct StarGen__StaticFields {
+    };
+
+    struct StarGen__Class {
+        Il2CppClass_0 _0;
+        Il2CppRuntimeInterfaceOffsetPair* interfaceOffsets;
+        struct StarGen__StaticFields* static_fields;
+        const Il2CppRGCTXData* rgctx_data;
+        Il2CppClass_1 _1;
+        struct StarGen__VTable vtable;
+    };
+#pragma endregion
+
     typedef Il2CppReflectionMethod MonoMethod;
 
     typedef Il2CppObject ImpostorRole;

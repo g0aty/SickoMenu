@@ -298,6 +298,7 @@ public:
     int ChatFontType = 0;
     bool CleanMainMenu = false;
     bool StarryCreateGame = false;
+    bool StarryFindGame = false;
     //bool Material = false;
     //int MaterialType = 0;
     bool CustomRgbName = false;

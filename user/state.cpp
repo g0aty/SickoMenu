@@ -337,6 +337,7 @@ void Settings::Load() {
         JSON_TRYGET("ChatFontType", this->ChatFontType);
         JSON_TRYGET("CleanMainMenu", this->CleanMainMenu);
         JSON_TRYGET("StarryCreateGame", this->StarryCreateGame);
+        JSON_TRYGET("StarryFindGame", this->StarryFindGame);
         //JSON_TRYGET("Material", this->Material);
         //JSON_TRYGET("MaterialType", this->MaterialType);
         JSON_TRYGET("ResizeName", this->ResizeName);
@@ -1055,6 +1056,7 @@ void Settings::Save() {
                 { "ChatFontType", this->ChatFontType },
                 { "CleanMainMenu", this->CleanMainMenu },
                 { "StarryCreateGame", this->StarryCreateGame },
+                { "StarryFindGame", this->StarryFindGame },
                 //{ "Material", this->Material },
                 //{ "MaterialType", this->MaterialType },
                 { "ResizeName", this->ResizeName },

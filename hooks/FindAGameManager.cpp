@@ -273,6 +273,43 @@ void dFindAGameManager_Start(FindAGameManager* __this, MethodInfo* method) {
     // for some reason, FindAGameManager_RefreshList runs after FindAGameManager_Start
     // this leads to the GameContainers we stored in dFindAGameManager_HandleList getting cleared
     // to prevent that, this flag is set to true in this hook
+
+    // -- Credit to https://github.com/Pietrodjaowjao for this idea --
+    // the lobby prefab has a starfield, which can be instantiated separately
+    // this allows us to show a starry background in FindAGameManager
+    il2cpp::Array spawnableObjects = ((InnerNetClient*)(*Game::pAmongUsClient))->fields.NonAddressableSpawnableObjects;
+    InnerNetObject* lobbyPrefab = NULL;
+    for (size_t i = 0; i < spawnableObjects.size(); ++i) {
+        auto obj = spawnableObjects[i];
+        if (obj->fields.SpawnId == 2) {
+            lobbyPrefab = obj;
+            break;
+        }
+    }
+
+    if (lobbyPrefab != NULL) {
+        auto trans = Component_get_transform((Component_1*)lobbyPrefab, NULL);
+        auto starfieldComp = (Component_1*)Transform_FindChild(trans, convert_to_string("starfield"), NULL);
+        auto starfieldPrefab = Component_get_gameObject(starfieldComp, NULL);
+
+        auto starfield = (GameObject*)Object_1_Instantiate((Object*)starfieldPrefab, NULL);
+
+        auto starfieldTrans = GameObject_get_transform(starfield, NULL);
+        Vector3 starScale = !State.PanicMode && State.StarryFindGame ?
+            Vector3(0.5f, 0.5f, 1.f) : Vector3(0.f, 0.f, 1.f);
+        Transform_set_localScale(starfieldTrans, starScale, NULL);
+
+        static std::string starGenTypeName = translate_type_name("StarGen, Assembly-CSharp");
+        Type* starGenType = app::Type_GetType(convert_to_string(starGenTypeName), NULL);
+        auto starGenComp = (StarGen*)GameObject_GetComponent(starfield, starGenType, NULL);
+
+        // match the direction of this starfield to the one on the main menu
+        starGenComp->fields.Direction = Vector2(1, 0);
+
+        // match the length and width as well
+        starGenComp->fields.Length = 14.f;
+        starGenComp->fields.Width = 14.f;
+    }
 }
 
 void dFindAGameManager_Update(FindAGameManager* __this, MethodInfo* method) {
@@ -330,6 +367,27 @@ void dFindAGameManager_Update(FindAGameManager* __this, MethodInfo* method) {
 
     TMP_Text_set_text(modeTextField, convert_to_string(gameModeText), NULL);
     TMP_Text_set_fontStyle(modeTextField, FontStyles__Enum::Normal, NULL);
+
+    auto starfieldGO = GameObject_Find(convert_to_string("starfield(Clone)"), NULL);
+    if (starfieldGO == nullptr) starfieldGO = GameObject_Find(convert_to_string("starfield"), NULL);
+    if (starfieldGO != nullptr) {
+        auto starfieldTrans = GameObject_get_transform(starfieldGO, NULL);
+        Vector3 starScale = !State.PanicMode && State.StarryFindGame ?
+            Vector3(0.5f, 0.5f, 1.f) : Vector3(0.f, 0.f, 1.f);
+        Transform_set_localScale(starfieldTrans, starScale, NULL);
+    }
+
+    std::vector<std::string> bgObjects = { "Container/Background", "Container/Background/Line" };
+    static std::string spriteRendererTypeName = translate_type_name("UnityEngine.SpriteRenderer, UnityEngine.CoreModule");
+    Type* spriteRendererType = app::Type_GetType(convert_to_string(spriteRendererTypeName), NULL);
+
+    for (std::string objName : bgObjects) {
+        auto obj = GameObject_Find(convert_to_string(objName), NULL);
+        auto sprite = (SpriteRenderer*)GameObject_GetComponent(obj, spriteRendererType, NULL);
+        Color prevCol = SpriteRenderer_get_color(sprite, NULL);
+        prevCol.a = !State.PanicMode && State.StarryFindGame ? 0.f : 1.f;
+        SpriteRenderer_set_color(sprite, prevCol, NULL);
+    }
 }
 
 void dFindAGameManager_RefreshList(FindAGameManager* __this, MethodInfo* method) {

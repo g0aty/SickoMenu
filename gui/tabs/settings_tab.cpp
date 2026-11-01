@@ -559,13 +559,21 @@ namespace SettingsTab {
 				State.MIG_ThemeChanged = true;
 			}
 
+			ImGui::Dummy(ImVec2(3.f, 3.f) * State.dpiScale);
+
 			if (ToggleButton("Clean Main Menu", &State.CleanMainMenu)) {
 				State.Save();
 			}
-			ImGui::SameLine();
+
 			if (ToggleButton("Starry Create Game Menu", &State.StarryCreateGame)) {
 				State.Save();
 			}
+			ImGui::SameLine();
+			if (ToggleButton("Starry Find Game Menu", &State.StarryFindGame)) {
+				State.Save();
+			}
+
+			ImGui::Dummy(ImVec2(3.f, 3.f) * State.dpiScale);
 
 			if (State.CustomGameTheme) {
 				if (ImGui::ColorEdit3("Background Color", (float*)&State.GameBgColor, ImGuiColorEditFlags__OptionsDefault | ImGuiColorEditFlags_NoInputs | ImGuiColorEditFlags_AlphaBar | ImGuiColorEditFlags_AlphaPreview)) {
