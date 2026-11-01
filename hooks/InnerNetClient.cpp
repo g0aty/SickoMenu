@@ -1420,7 +1420,9 @@ void dInnerNetClient_Update(InnerNetClient* __this, MethodInfo* method) {
             auto ambienceGO = GameObject_Find(
                 convert_to_string(State.CurrentScene == "MainMenu" ? "Ambience" : "starfield"), NULL);
             auto ambience = GameObject_get_transform(ambienceGO, NULL);
-            Transform_set_localScale(ambience, State.PanicMode || !State.CleanMainMenu ? Vector3(1.f, 1.f, 1.f) : Vector3(0.5f, 0.5f, 1.f), NULL);
+            Transform_set_localScale(ambience,
+                State.PanicMode || !State.ShowMoreStars ? Vector3(1.f, 1.f, 1.f) : Vector3(0.5f, 0.5f, 1.f),
+                NULL);
 
             int watermarkSize = 100;
             if (!State.PanicMode && !State.HideWatermark) {

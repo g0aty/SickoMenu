@@ -564,6 +564,10 @@ namespace SettingsTab {
 			if (ToggleButton("Clean Main Menu", &State.CleanMainMenu)) {
 				State.Save();
 			}
+			ImGui::SameLine();
+			if (ToggleButton("Show More Stars", &State.ShowMoreStars)) {
+				State.Save();
+			}
 
 			if (ToggleButton("Starry Create Game Menu", &State.StarryCreateGame)) {
 				State.Save();

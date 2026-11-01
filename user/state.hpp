@@ -297,6 +297,7 @@ public:
     bool ChatFont = false;
     int ChatFontType = 0;
     bool CleanMainMenu = false;
+    bool ShowMoreStars = false;
     bool StarryCreateGame = false;
     bool StarryFindGame = false;
     //bool Material = false;

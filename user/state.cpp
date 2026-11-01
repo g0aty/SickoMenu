@@ -336,6 +336,7 @@ void Settings::Load() {
         JSON_TRYGET("ChatFont", this->ChatFont);
         JSON_TRYGET("ChatFontType", this->ChatFontType);
         JSON_TRYGET("CleanMainMenu", this->CleanMainMenu);
+        JSON_TRYGET("ShowMoreStars", this->ShowMoreStars);
         JSON_TRYGET("StarryCreateGame", this->StarryCreateGame);
         JSON_TRYGET("StarryFindGame", this->StarryFindGame);
         //JSON_TRYGET("Material", this->Material);

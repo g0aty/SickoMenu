@@ -294,11 +294,6 @@ void dFindAGameManager_Start(FindAGameManager* __this, MethodInfo* method) {
 
         auto starfield = (GameObject*)Object_1_Instantiate((Object*)starfieldPrefab, NULL);
 
-        auto starfieldTrans = GameObject_get_transform(starfield, NULL);
-        Vector3 starScale = !State.PanicMode && State.StarryFindGame ?
-            Vector3(0.5f, 0.5f, 1.f) : Vector3(0.f, 0.f, 1.f);
-        Transform_set_localScale(starfieldTrans, starScale, NULL);
-
         static std::string starGenTypeName = translate_type_name("StarGen, Assembly-CSharp");
         Type* starGenType = app::Type_GetType(convert_to_string(starGenTypeName), NULL);
         auto starGenComp = (StarGen*)GameObject_GetComponent(starfield, starGenType, NULL);
@@ -373,7 +368,7 @@ void dFindAGameManager_Update(FindAGameManager* __this, MethodInfo* method) {
     if (starfieldGO != nullptr) {
         auto starfieldTrans = GameObject_get_transform(starfieldGO, NULL);
         Vector3 starScale = !State.PanicMode && State.StarryFindGame ?
-            Vector3(0.5f, 0.5f, 1.f) : Vector3(0.f, 0.f, 1.f);
+            Vector3(State.ShowMoreStars ? 0.5f : 1.f, State.ShowMoreStars ? 0.5f : 1.f, 1.f) : Vector3(0.f, 0.f, 1.f);
         Transform_set_localScale(starfieldTrans, starScale, NULL);
     }
 
