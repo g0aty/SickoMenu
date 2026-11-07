@@ -3340,6 +3340,8 @@ namespace app {
 #pragma endregion
 
 #pragma region TextMeshPro garbage
+    typedef Il2CppObject Material;
+
     struct UIBehaviour__Fields {
         struct MonoBehaviour__Fields _;
     };

@@ -339,6 +339,7 @@ void Settings::Load() {
         JSON_TRYGET("ShowMoreStars", this->ShowMoreStars);
         JSON_TRYGET("StarryCreateGame", this->StarryCreateGame);
         JSON_TRYGET("StarryFindGame", this->StarryFindGame);
+        JSON_TRYGET("DarkOverlayAlpha", this->DarkOverlayAlpha);
         //JSON_TRYGET("Material", this->Material);
         //JSON_TRYGET("MaterialType", this->MaterialType);
         JSON_TRYGET("ResizeName", this->ResizeName);
@@ -1059,6 +1060,7 @@ void Settings::Save() {
                 { "ShowMoreStars", this->ShowMoreStars },
                 { "StarryCreateGame", this->StarryCreateGame },
                 { "StarryFindGame", this->StarryFindGame },
+                { "DarkOverlayAlpha", this->DarkOverlayAlpha },
                 //{ "Material", this->Material },
                 //{ "MaterialType", this->MaterialType },
                 { "ResizeName", this->ResizeName },

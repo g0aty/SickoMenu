@@ -59,7 +59,10 @@ namespace Menu {
 			{"Menu Theme Color", "Customization"}, {"Gradient Theme", "Customization"},
 			{"Gradient Theme", "Customization"}, {"Match Background with Theme", "Customization"},
 			{"RGB Menu Theme", "Customization"}, {"Reset Menu Theme", "Customization"},
-			{"Opacity", "Customization"}, {"Dark Game Theme", "Customization"},
+			{"Opacity", "Customization"}, {"Clean Main Menu", "Customization"},
+			{"Show More Stars", "Customization"}, {"Starry Create Game Menu", "Customization"},
+			{"Starry Find Game Menu", "Customization"}, {"In-Game Darkness", "Customization"},
+			{"Dark Game Theme", "Customization"},
 			{"Custom Game Theme", "Customization"}, {"Change Chat Font", "Customization"},
 			{"Show FPS", "Customization"}, {"Show Time", "Customization"},
 			{"Light Mode", "Customization"}, {"Show UI Borders", "Customization"},
@@ -463,7 +466,6 @@ namespace Menu {
 						State.MIG_ThemeChanged = true;
 						if (State.NoDisguises) State.noDisguisesUpdateFlag = true;
 						if (State.ControlPet) State.DisableControlPetHand = true;
-						ReloadCurrentSceneIfNeeded();
 					}
 				}
 				/*if (State.AprilFoolsMode && ColoredButton(DiddyCol,State.DiddyPartyMode ? "Rizz Up Diddy" : 
@@ -490,7 +492,6 @@ namespace Menu {
 					State.PanicMode = true;
 					State.MIG_ThemeChanged = true;
 					if (State.ControlPet) State.DisableControlPetHand = true;
-					ReloadCurrentSceneIfNeeded();
 				}
 				ImGui::SameLine();
 				if (ColoredButton(GreenCol, "No")) {

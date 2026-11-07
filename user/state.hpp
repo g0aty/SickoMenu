@@ -145,8 +145,8 @@ public:
     int GameMode = 0;
     bool UseGameModeDuration = false;
     int GameModeDuration = 240;
-    float GameModeDurationTimer = 0.f; 
-    bool GameModeDurationOver = false; 
+    float GameModeDurationTimer = 0.f;
+    bool GameModeDurationOver = false;
     bool NoGameEnd = false;
     bool ChatSpam = false;
     bool CrashChatSpam = false;
@@ -300,6 +300,7 @@ public:
     bool ShowMoreStars = false;
     bool StarryCreateGame = false;
     bool StarryFindGame = false;
+    float DarkOverlayAlpha = 0.f;
     //bool Material = false;
     //int MaterialType = 0;
     bool CustomRgbName = false;

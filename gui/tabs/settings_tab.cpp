@@ -502,7 +502,6 @@ namespace SettingsTab {
 		if (openCustomization) {
 			if (ToggleButton("Hide Watermark", &State.HideWatermark)) {
 				State.Save();
-				ReloadCurrentSceneIfNeeded();
 			}
 			ImGui::SameLine();
 			if (ToggleButton("Hide Mod Stamp", &State.HideModStamp)) {
@@ -546,20 +545,8 @@ namespace SettingsTab {
 
 			SteppedSliderFloat("Opacity", (float*)&State.MenuThemeColor.w, 0.1f, 1.f, 0.01f, "%.2f", ImGuiSliderFlags_Logarithmic | ImGuiSliderFlags_NoInput);
 
-			ImGui::Dummy(ImVec2(4, 4) * State.dpiScale);
 
-			if (ToggleButton("Dark Game Theme", &State.DarkMode)) {
-				State.Save();
-				State.MIG_ThemeChanged = true;
-				ReloadCurrentSceneIfNeeded();
-			}
-			ImGui::SameLine();
-			if (ToggleButton("Custom Game Theme", &State.CustomGameTheme)) {
-				State.Save();
-				State.MIG_ThemeChanged = true;
-			}
-
-			ImGui::Dummy(ImVec2(3.f, 3.f) * State.dpiScale);
+			ImGui::Dummy(ImVec2(4.f, 4.f) * State.dpiScale);
 
 			if (ToggleButton("Clean Main Menu", &State.CleanMainMenu)) {
 				State.Save();
@@ -577,7 +564,21 @@ namespace SettingsTab {
 				State.Save();
 			}
 
-			ImGui::Dummy(ImVec2(3.f, 3.f) * State.dpiScale);
+			ImGui::Dummy(ImVec2(2.f, 2.f) * State.dpiScale);
+
+			SteppedSliderFloat("In-Game Darkness", &State.DarkOverlayAlpha, 0.f, 0.6f, 0.05f, "%.2f", ImGuiSliderFlags_Logarithmic | ImGuiSliderFlags_NoInput);
+
+			ImGui::Dummy(ImVec2(4.f, 4.f) * State.dpiScale);
+
+			if (ToggleButton("Dark Game Theme", &State.DarkMode)) {
+				State.Save();
+				State.MIG_ThemeChanged = true;
+			}
+			ImGui::SameLine();
+			if (ToggleButton("Custom Game Theme", &State.CustomGameTheme)) {
+				State.Save();
+				State.MIG_ThemeChanged = true;
+			}
 
 			if (State.CustomGameTheme) {
 				if (ImGui::ColorEdit3("Background Color", (float*)&State.GameBgColor, ImGuiColorEditFlags__OptionsDefault | ImGuiColorEditFlags_NoInputs | ImGuiColorEditFlags_AlphaBar | ImGuiColorEditFlags_AlphaPreview)) {

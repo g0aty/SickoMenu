@@ -138,6 +138,47 @@ void dHudManager_Update(HudManager* __this, MethodInfo* method) {
         Color uiCol = (!State.PanicMode && State.DarkMode) ? Color(0.5f, 0.5f, 0.5f, 1.f) :
             Palette__TypeInfo->static_fields->White;
 
+        if (__this->fields.FullScreen != NULL) {
+            auto clonedFullScreen = GameObject_Find(convert_to_string("FullScreen500(Clone)"), NULL);
+            if (clonedFullScreen == NULL) {
+                auto go = Component_get_gameObject((Component_1*)__this->fields.FullScreen, NULL);
+
+                bool wasActive = GameObject_GetActive(go, NULL);
+                Color prevCol = SpriteRenderer_get_color(__this->fields.FullScreen, NULL);
+
+                SpriteRenderer_set_color(__this->fields.FullScreen, Color(0.f, 0.f, 0.f, 0.f), NULL);
+                GameObject_SetActive(go, true, NULL);
+
+                Object_1_Instantiate((Object*)go, NULL);
+
+                SpriteRenderer_set_color(__this->fields.FullScreen, prevCol, NULL);
+                GameObject_SetActive(go, wasActive, NULL);
+                clonedFullScreen = go;
+            }
+
+            if (clonedFullScreen != NULL) {
+                auto fullScreenTrans = Component_get_transform((Component_1*)__this->fields.FullScreen, NULL);
+                auto clonedFullScreenTrans = GameObject_get_transform((GameObject*)clonedFullScreen, NULL);
+
+                auto cameraTrans = Component_get_transform((Component_1*)State.FollowerCam, NULL);
+                Vector3 fullScreenPos = Transform_get_position(cameraTrans, NULL);
+                fullScreenPos.z = 500.f; // to not obscure labels, buttons, etc
+                Transform_set_position(clonedFullScreenTrans, fullScreenPos, NULL);
+
+                float aspectHeight = 6.f * Camera_get_orthographicSize(State.FollowerCam, NULL); // in game value
+                float aspectWidth = Screen_get_width(NULL) * aspectHeight / Screen_get_height(NULL);
+                Transform_set_localScale(clonedFullScreenTrans, Vector3(aspectWidth, aspectHeight, 1), NULL);
+
+                static std::string spriteRendererTypeName = translate_type_name("UnityEngine.SpriteRenderer, UnityEngine.CoreModule");
+                Type* spriteRendererType = app::Type_GetType(convert_to_string(spriteRendererTypeName), NULL);
+                
+                auto clonedSprite = (SpriteRenderer*)GameObject_GetComponent(clonedFullScreen, spriteRendererType, NULL);\
+                float alpha = State.PanicMode ? 0.f : State.DarkOverlayAlpha;
+                Color col = Color(0.f, 0.f, 0.f, alpha);
+                SpriteRenderer_set_color(clonedSprite, col, NULL);\
+            }
+        }
+
         ChangeOtherHudObjectColors(__this, uiCol);
 
         if (IsInGame() || IsInLobby()) {

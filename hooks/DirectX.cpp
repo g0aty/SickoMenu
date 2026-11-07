@@ -161,7 +161,6 @@ LRESULT __stdcall dWndProc(const HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lPa
         State.MIG_ThemeChanged = true;
         if (State.NoDisguises) State.noDisguisesUpdateFlag = true;
         if (State.ControlPet) State.DisableControlPetHand = true;
-        ReloadCurrentSceneIfNeeded();
     }
 
     if (ImGui_ImplWin32_WndProcHandler(hWnd, uMsg, wParam, lParam))
