@@ -637,6 +637,18 @@ void dProgressTracker_FixedUpdate(ProgressTracker* __this, MethodInfo* method) {
     SpriteRenderer_set_color(bgSprite, ptCol, NULL);
 }
 
+void dTaskPanelBehaviour_Update(TaskPanelBehaviour* __this, MethodInfo* method) {
+    if (State.ShowHookLogs) Log.HookDebug("Hook dTaskPanelBehaviour_Update executed", false);
+    TaskPanelBehaviour_Update(__this, method);
+
+    float bg = !State.PanicMode && State.DarkMode ? 0.01f : 0.5189f;
+    float alpha = SpriteRenderer_get_color(__this->fields.background, NULL).a;
+    Color bgCol = Color(bg, bg, bg, alpha);
+
+    SpriteRenderer_set_color(__this->fields.background, bgCol, NULL);
+    SpriteRenderer_set_color(__this->fields.tab, bgCol, NULL);
+}
+
 void dHideAndSeekTimerBar_Update(HideAndSeekTimerBar* __this, MethodInfo* method) {
     if (State.ShowHookLogs) Log.HookDebug("Hook dHideAndSeekTimerBar_Update executed", false);
 

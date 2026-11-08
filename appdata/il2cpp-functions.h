@@ -559,6 +559,4 @@ DO_APP_FUNC(void, FindAGameManager_HandleList, (FindAGameManager* __this, InnerN
 
 DO_APP_FUNC(bool, CosmicubeManager_IsCompleted, (CosmicubeManager* __this, void* cube, MethodInfo* method), "Assembly-CSharp, System.Boolean CosmicubeManager::IsCompleted(CosmicubeData)");
 
-DO_APP_FUNC(Material*, Renderer_get_material, (Renderer* __this, MethodInfo* method), "UnityEngine.CoreModule, UnityEngine.Material UnityEngine.Renderer::get_material()");
-DO_APP_FUNC(Color, Material_get_color, (Material* __this, MethodInfo* method), "UnityEngine.CoreModule, UnityEngine.Color UnityEngine.Material::get_color()");
-DO_APP_FUNC(void, Material_set_color, (Material* __this, Color value, MethodInfo* method), "UnityEngine.CoreModule, System.Void UnityEngine.Material::set_color(UnityEngine.Color)");
+DO_APP_FUNC(void, TaskPanelBehaviour_Update, (TaskPanelBehaviour* __this, MethodInfo* method), "Assembly-CSharp, System.Void TaskPanelBehaviour::Update()");

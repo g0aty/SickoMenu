@@ -318,6 +318,7 @@ void DetourInitilization() {
 	HOOKFUNC(FindAGameManager_RefreshList);
 	HOOKFUNC(FindAGameManager_HandleList);
 	HOOKFUNC(CosmicubeManager_IsCompleted);
+	HOOKFUNC(TaskPanelBehaviour_Update);
 
 	if (!HookFunction(&(PVOID&)oPresent, dPresent, "D3D_PRESENT_FUNCTION")) return;
 
@@ -547,6 +548,7 @@ void DetourUninitialization()
 	UNHOOKFUNC(FindAGameManager_RefreshList);
 	UNHOOKFUNC(FindAGameManager_HandleList);
 	UNHOOKFUNC(CosmicubeManager_IsCompleted);
+	UNHOOKFUNC(TaskPanelBehaviour_Update);
 
 	if (DetourDetach(&(PVOID&)oPresent, dPresent) != 0) return;
 

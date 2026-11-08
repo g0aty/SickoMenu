@@ -12079,6 +12079,26 @@ namespace app {
     };
 #pragma endregion
 
+#pragma region TaskPanelBehaviour
+    struct TaskPanelBehaviour__Fields {
+        struct MonoBehaviour__Fields _;
+        struct Vector3 openPosition;
+        struct Vector3 closedPosition;
+        struct SpriteRenderer* background;
+        struct SpriteRenderer* tab;
+        struct TextMeshPro* taskText;
+        float animationTimeSeconds;
+        bool open;
+        float timer;
+    };
+
+    struct TaskPanelBehaviour {
+        struct TaskPanelBehaviour__Class* klass;
+        MonitorData* monitor;
+        struct TaskPanelBehaviour__Fields fields;
+    };
+#pragma endregion
+
     typedef Il2CppReflectionMethod MonoMethod;
 
     typedef Il2CppObject ImpostorRole;
