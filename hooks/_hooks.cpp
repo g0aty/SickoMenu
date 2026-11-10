@@ -319,6 +319,12 @@ void DetourInitilization() {
 	HOOKFUNC(FindAGameManager_HandleList);
 	HOOKFUNC(CosmicubeManager_IsCompleted);
 	HOOKFUNC(TaskPanelBehaviour_Update);
+	HOOKFUNC(MeetingHud_Select);
+	HOOKFUNC(MeetingHud_Confirm);
+	HOOKFUNC(PlayerVoteArea_Select);
+	HOOKFUNC(PlayerVoteArea_SetDisabled);
+	HOOKFUNC(PlayerVoteArea_SetEnabled);
+	HOOKFUNC(PlayerVoteArea_JudgeOverruleVote);
 
 	if (!HookFunction(&(PVOID&)oPresent, dPresent, "D3D_PRESENT_FUNCTION")) return;
 
@@ -549,6 +555,12 @@ void DetourUninitialization()
 	UNHOOKFUNC(FindAGameManager_HandleList);
 	UNHOOKFUNC(CosmicubeManager_IsCompleted);
 	UNHOOKFUNC(TaskPanelBehaviour_Update);
+	UNHOOKFUNC(MeetingHud_Select);
+	UNHOOKFUNC(MeetingHud_Confirm);
+	UNHOOKFUNC(PlayerVoteArea_Select);
+	UNHOOKFUNC(PlayerVoteArea_SetDisabled);
+	UNHOOKFUNC(PlayerVoteArea_SetEnabled);
+	UNHOOKFUNC(PlayerVoteArea_JudgeOverruleVote);
 
 	if (DetourDetach(&(PVOID&)oPresent, dPresent) != 0) return;
 

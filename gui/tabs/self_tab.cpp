@@ -628,6 +628,10 @@ namespace SelfTab {
                 State.Save();
             }
 
+            if (ToggleButton("No Vote Restrictions", &State.NoVoteRestrictions)) {
+                State.Save();
+            }
+
             /*if (ToggleButton("No Shapeshift Animation", &State.AnimationlessShapeshift)) {
                 State.Save();
             }

@@ -101,6 +101,7 @@ void dMeetingHud_Awake(MeetingHud* __this, MethodInfo* method) {
     try {
         State.BlinkPlayersTab = true;
         State.voteMonitor.clear();
+        State.judgedPlayerId = -1;
         State.validDeadBodyIds.clear(); // since dead bodies are cleared every meeting
         State.InMeeting = true;
         Camera_set_orthographicSize(State.FollowerCam, 3.f, NULL); // reset camera height to show the meeting caller/dead body
@@ -498,7 +499,7 @@ void dMeetingHud_Update(MeetingHud* __this, MethodInfo* method) {
         il2cpp::Array playerStates2(__this->fields.playerStates);
         for (auto voteArea : playerStates2) {
             RecolorVoteArea(voteArea);
-        }
+        }        
     }
     catch (...) {
         LOG_ERROR("Exception occurred in MeetingHud_Update (MeetingHud)");
@@ -558,7 +559,7 @@ bool dLogicOptions_GetAnonymousVotes(LogicOptions* __this, MethodInfo* method) {
 }
 
 void dMeetingHud_CastVote(MeetingHud* __this, PlayerId playerId, PlayerId suspectIdx, MethodInfo* method) {
-    if (State.ShowHookLogs) Log.HookDebug("Hook dMeetingHud_CastVote executed", false);
+    Log.HookDebug("Hook dMeetingHud_CastVote executed", false);
     if (!State.PanicMode && IsHost() && !State.VoteImmunePlayers.empty()) {
         if (std::find(State.VoteImmunePlayers.begin(), State.VoteImmunePlayers.end(), suspectIdx.Value) != State.VoteImmunePlayers.end()) {
             auto it = State.VoteRedirectTargets.find(suspectIdx.Value);
@@ -587,4 +588,106 @@ void dPlayerVoteArea_SetCosmetics(PlayerVoteArea* __this, NetworkedPlayerInfo* p
     PlayerVoteArea_SetCosmetics(__this, playerInfo, method);
 
     RecolorVoteArea(__this, playerInfo);
+}
+
+bool dMeetingHud_Select(MeetingHud* __this, int32_t suspectStateIdx, MethodInfo* method) {
+    if (State.ShowHookLogs) Log.HookDebug("Hook dMeetingHud_Select executed", false);
+    if (State.PanicMode || !State.NoVoteRestrictions) {
+        return MeetingHud_Select(__this, suspectStateIdx, method);
+    }
+    
+    // in freeplay, the discussion time is locked to 15 seconds
+    int discussionTime = (State.CurrentScene == "Tutorial") ? 15 :
+        GameOptions().GetInt(Int32OptionNames__Enum::DiscussionTime, 15);
+
+    // set the discussion timer equal to the in-game discussion time to let you select the button
+    float prevDiscussionTimer = __this->fields.discussionTimer;
+    if (prevDiscussionTimer < discussionTime) __this->fields.discussionTimer = (float)discussionTime;
+
+    // run the necessary button clearing
+    MeetingHud_Select(__this, suspectStateIdx, method);
+    
+    if (prevDiscussionTimer < discussionTime) __this->fields.discussionTimer = prevDiscussionTimer;
+    return true;
+}
+
+void dMeetingHud_Confirm(MeetingHud* __this, uint8_t suspectStateIdx, MethodInfo* method) {
+    if (State.ShowHookLogs) Log.HookDebug("Hook dMeetingHud_Confirm executed", false);
+    if (State.PanicMode || !State.NoVoteRestrictions) {
+        return MeetingHud_Confirm(__this, suspectStateIdx, method);
+    }
+
+    // replicate the original function but without the NotVoted check
+    if (__this->fields.state != MeetingHud_MeetingStates__Enum::NotVoted) {
+        MeetingHud_SetVoteComplete(__this, true, true, NULL);
+        MeetingHud_CmdCastVote(__this, (*Game::pLocalPlayer)->fields.PlayerId, suspectStateIdx, NULL);
+        return;
+    }
+    
+    MeetingHud_Confirm(__this, suspectStateIdx, method);
+}
+
+void dPlayerVoteArea_Select(PlayerVoteArea* __this, MethodInfo* method) {
+    if (State.ShowHookLogs) Log.HookDebug("Hook dPlayerVoteArea_Select executed", false);
+    auto meetingHud = MeetingHud__TypeInfo->static_fields->Instance;
+
+    if (State.PanicMode || !State.NoVoteRestrictions || meetingHud == NULL) {
+        return PlayerVoteArea_Select(__this, method);
+    }
+
+    bool wasDead = __this->fields._AmDead_k__BackingField;
+    __this->fields._AmDead_k__BackingField = false;
+
+    PlayerVoteArea_Select(__this, NULL);
+
+    __this->fields._AmDead_k__BackingField = wasDead;
+}
+
+// the skip button is handled separately, so an unusable skip button doesn't show up when not needed
+void updateSkipButton(PlayerVoteArea* skipArea) {
+    auto go = Component_get_gameObject((Component_1*)skipArea, NULL);
+    if (go != NULL) {
+        GameObject_SetActive(go,
+            !GetPlayerData(*Game::pLocalPlayer)->fields.IsDead &&
+            (!State.voteMonitor.contains((*Game::pLocalPlayer)->fields.PlayerId) && State.judgedPlayerId == -1),
+            NULL);
+    }
+}
+
+// just to make the code look cleaner
+bool shouldUseNormalVoteArea(PlayerVoteArea* voteArea) {
+    auto parent = voteArea->fields._Parent_k__BackingField;
+    return parent == NULL || parent->fields.SkipVoteButton == NULL ||
+        voteArea != parent->fields.SkipVoteButton ||
+        State.PanicMode || !State.NoVoteRestrictions;
+}
+
+void dPlayerVoteArea_SetDisabled(PlayerVoteArea* __this, MethodInfo* method) {
+    if (State.ShowHookLogs) Log.HookDebug("Hook dPlayerVoteArea_SetDisabled executed", false);
+    if (shouldUseNormalVoteArea(__this)) {
+        return PlayerVoteArea_SetDisabled(__this, method);
+    }
+    updateSkipButton(__this);
+}
+
+void dPlayerVoteArea_SetEnabled(PlayerVoteArea* __this, MethodInfo* method) {
+    if (State.ShowHookLogs) Log.HookDebug("Hook dPlayerVoteArea_SetEnabled executed", false);
+    if (shouldUseNormalVoteArea(__this)) {
+        return PlayerVoteArea_SetEnabled(__this, method);
+    }
+    updateSkipButton(__this);
+}
+
+void dPlayerVoteArea_JudgeOverruleVote(PlayerVoteArea* __this, MethodInfo* method) {
+    if (State.ShowHookLogs) Log.HookDebug("Hook dPlayerVoteArea_JudgeOverruleVote executed", false);
+
+    auto role = GetPlayerData(*Game::pLocalPlayer)->fields.Role;
+    if (role == NULL || (JudgeRole*)role == NULL ||
+        (RoleBehaviour_get_CommsSabotaged(role, NULL) &&
+            (State.PanicMode || !State.RolesBypassCommsSabotage) )) {
+        return;
+    }
+
+    State.judgedPlayerId = __this->fields._PlayerId_k__BackingField.Value;
+    PlayerVoteArea_JudgeOverruleVote(__this, method);
 }

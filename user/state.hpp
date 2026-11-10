@@ -117,6 +117,7 @@ public:
     float CycleDuration = CycleTimer * 50;
     bool UnlockVents = false;
     bool RolesBypassCommsSabotage = false;
+    bool NoVoteRestrictions = false;
     bool KillImmunity = false;
     bool UnlockKillButton = false;
     bool ShowGhosts = false;
@@ -528,6 +529,7 @@ public:
     bool Replay_IsLive = true;
 
     std::unordered_map<Game::Voter, Game::VotedFor> voteMonitor;
+    int16_t judgedPlayerId = -1;
 
     //std::vector<Game::PlayerId> aumUsers;
     //std::vector<Game::PlayerId> sickoUsers;

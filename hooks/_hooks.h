@@ -233,6 +233,12 @@ void dFindAGameManager_HandleList(FindAGameManager* __this, InnerNetClient_Total
 bool dCosmicubeManager_IsCompleted(CosmicubeManager* __this, void* cube, MethodInfo* method);
 void dInnerNetClient_Spawn(InnerNetClient* __this, InnerNetObject* netObjParent, int32_t ownerId, SpawnFlags__Enum flags, MethodInfo* method);
 void dTaskPanelBehaviour_Update(TaskPanelBehaviour* __this, MethodInfo* method);
+bool dMeetingHud_Select(MeetingHud* __this, int32_t suspectStateIdx, MethodInfo* method);
+void dMeetingHud_Confirm(MeetingHud* __this, uint8_t suspectStateIdx, MethodInfo* method);
+void dPlayerVoteArea_Select(PlayerVoteArea* __this, MethodInfo* method);
+void dPlayerVoteArea_SetDisabled(PlayerVoteArea* __this, MethodInfo* method);
+void dPlayerVoteArea_SetEnabled(PlayerVoteArea* __this, MethodInfo* method);
+void dPlayerVoteArea_JudgeOverruleVote(PlayerVoteArea* __this, MethodInfo* method);
 
 // defined in LobbyBehaviour.cpp
 void ApplyHostPreset(const Settings::HostPreset& p);

@@ -560,3 +560,11 @@ DO_APP_FUNC(void, FindAGameManager_HandleList, (FindAGameManager* __this, InnerN
 DO_APP_FUNC(bool, CosmicubeManager_IsCompleted, (CosmicubeManager* __this, void* cube, MethodInfo* method), "Assembly-CSharp, System.Boolean CosmicubeManager::IsCompleted(CosmicubeData)");
 
 DO_APP_FUNC(void, TaskPanelBehaviour_Update, (TaskPanelBehaviour* __this, MethodInfo* method), "Assembly-CSharp, System.Void TaskPanelBehaviour::Update()");
+
+DO_APP_FUNC(bool, MeetingHud_Select, (MeetingHud* __this, int32_t suspectStateIdx, MethodInfo* method), "Assembly-CSharp, System.Boolean MeetingHud::Select(System.Int32)");
+DO_APP_FUNC(void, MeetingHud_Confirm, (MeetingHud* __this, uint8_t suspectStateIdx, MethodInfo* method), "Assembly-CSharp, System.Void MeetingHud::Confirm(System.Byte)");
+DO_APP_FUNC(void, MeetingHud_SetVoteComplete, (MeetingHud* __this, bool complete, bool clearButtons, MethodInfo* method), "Assembly-CSharp, System.Void MeetingHud::SetVoteComplete(System.Boolean, System.Boolean)");
+DO_APP_FUNC(void, PlayerVoteArea_Select, (PlayerVoteArea* __this, MethodInfo* method), "Assembly-CSharp, System.Void PlayerVoteArea::Select()");
+DO_APP_FUNC(void, PlayerVoteArea_SetDisabled, (PlayerVoteArea* __this, MethodInfo* method), "Assembly-CSharp, System.Void PlayerVoteArea::SetDisabled()");
+DO_APP_FUNC(void, PlayerVoteArea_SetEnabled, (PlayerVoteArea* __this, MethodInfo* method), "Assembly-CSharp, System.Void PlayerVoteArea::SetEnabled()");
+DO_APP_FUNC(void, PlayerVoteArea_JudgeOverruleVote, (PlayerVoteArea* __this, MethodInfo* method), "Assembly-CSharp, System.Void PlayerVoteArea::JudgeOverruleVote()");

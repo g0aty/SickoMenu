@@ -309,6 +309,7 @@ void Settings::Load() {
         JSON_TRYGET("EnableZoom_ShowShadows", this->EnableZoom_ShowShadows);
         JSON_TRYGET("UnlockVents", this->UnlockVents);
         JSON_TRYGET("RolesBypassCommsSabotage", this->RolesBypassCommsSabotage);
+        JSON_TRYGET("NoVoteRestrictions", this->NoVoteRestrictions);
         JSON_TRYGET("KillImmunity", this->KillImmunity);
         JSON_TRYGET("UnlockKillButton", this->UnlockKillButton);
         JSON_TRYGET("ChatPaste", this->ChatPaste);
@@ -1030,6 +1031,7 @@ void Settings::Save() {
                 { "EnableZoom_ShowShadows", this->EnableZoom_ShowShadows },
                 { "UnlockVents", this->UnlockVents },
                 { "RolesBypassCommsSabotage", this->RolesBypassCommsSabotage },
+                { "NoVoteRestrictions", this->NoVoteRestrictions },
                 { "KillImmunity", this->KillImmunity },
                 { "UnlockKillButton", this->UnlockKillButton },
                 { "ChatPaste", this->ChatPaste },

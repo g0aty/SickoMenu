@@ -110,6 +110,8 @@ static void onGameEnd() {
             State.TempPanicMode = false;
         }
 
+        State.voteMonitor.clear();
+        State.judgedPlayerId = -1;
         State.tournamentFirstMeetingOver = false;
         State.tournamentKillCaps.clear();
         State.tournamentAssignedImpostors.clear();
@@ -1814,6 +1816,9 @@ void dAmongUsClient_OnPlayerLeft(AmongUsClient* __this, ClientData* data, Discon
             Log.Debug(playerName + " left by reason: " + stringReason);
 
             uint8_t playerId = data->fields.Character->fields.PlayerId;
+
+            if (State.judgedPlayerId == playerId)
+                State.judgedPlayerId = -1;
 
             if (State.playerToAttach.get_PlayerId() == playerId)
                 State.playerToAttach = {};
