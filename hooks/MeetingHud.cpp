@@ -684,7 +684,7 @@ void dPlayerVoteArea_JudgeOverruleVote(PlayerVoteArea* __this, MethodInfo* metho
     auto role = GetPlayerData(*Game::pLocalPlayer)->fields.Role;
     if (role == NULL || (JudgeRole*)role == NULL ||
         (RoleBehaviour_get_CommsSabotaged(role, NULL) &&
-            (State.PanicMode || !State.RolesBypassCommsSabotage) )) {
+        (State.PanicMode || !State.RolesBypassCommsSabotage) )) {
         return;
     }
 

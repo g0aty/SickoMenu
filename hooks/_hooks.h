@@ -110,7 +110,7 @@ void dKillOverlay_ShowKillAnimation_1(KillOverlay* __this, NetworkedPlayerInfo* 
 void dKillButton_SetTarget(KillButton* __this, PlayerControl* target, MethodInfo* method);
 PlayerControl* dImpostorRole_FindClosestTarget(ImpostorRole* __this, MethodInfo* method);
 void dMushroomDoorSabotageMinigame_Begin(MushroomDoorSabotageMinigame* __this, PlayerTask* task, MethodInfo* method);
-//void* dAmongUsClient_CoStartGameHost(AmongUsClient* __this, MethodInfo* method);
+//void* dAmongUsClient_CoStartGame(AmongUsClient* __this, MethodInfo* method);
 float dConsole_CanUse(Console* __this, NetworkedPlayerInfo* pc, bool* canUse, bool* couldUse, MethodInfo* method);
 void dLadder_SetDestinationCooldown(Ladder* __this, MethodInfo* method);
 void dZiplineConsole_Update(ZiplineConsole* __this, MethodInfo* method);
@@ -224,7 +224,7 @@ void dGameStartManager_ResetStartState(GameStartManager* __this, MethodInfo* met
 void dCustomNetworkTransform_HandleRpc(CustomNetworkTransform* __this, uint8_t callId, MessageReader* reader, MethodInfo* method);
 void dPlayerControl_CmdCheckUseZipline(PlayerControl* __this, PlayerControl* target, ZiplineBehaviour* ziplineBehaviour, bool fromTop, MethodInfo* method);
 void dSpiritGuideRole_FixedUpdate(SpiritGuideRole* __this, MethodInfo* method);
-void* dAmongUsClient_CoStartGameHost(InnerNetClient* __this, MethodInfo* method);
+void* dAmongUsClient_CoStartGame(AmongUsClient* __this, MethodInfo* method);
 void dPlayerControl_RawSetOutfit(PlayerControl* __this, NetworkedPlayerInfo_PlayerOutfit* newOutfit, PlayerOutfitType__Enum type, MethodInfo* method);
 void dFindAGameManager_Start(FindAGameManager* __this, MethodInfo* method);
 void dFindAGameManager_Update(FindAGameManager* __this, MethodInfo* method);

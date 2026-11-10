@@ -199,7 +199,6 @@ void DetourInitilization() {
 	HOOKFUNC(KillButton_SetTarget);
 	HOOKFUNC(ImpostorRole_FindClosestTarget);
 	HOOKFUNC(MushroomDoorSabotageMinigame_Begin);
-	//HOOKFUNC(AmongUsClient_CoStartGameHost);
 	HOOKFUNC(Console_CanUse);
 	HOOKFUNC(Ladder_SetDestinationCooldown);
 	HOOKFUNC(ZiplineConsole_Update);
@@ -311,7 +310,7 @@ void DetourInitilization() {
 	HOOKFUNC(CustomNetworkTransform_HandleRpc);
 	HOOKFUNC(PlayerControl_CmdCheckUseZipline);
 	HOOKFUNC(SpiritGuideRole_FixedUpdate);
-	HOOKFUNC(AmongUsClient_CoStartGameHost);
+	HOOKFUNC(AmongUsClient_CoStartGame);
 	HOOKFUNC(PlayerControl_RawSetOutfit);
 	HOOKFUNC(FindAGameManager_Start);
 	HOOKFUNC(FindAGameManager_Update);
@@ -438,7 +437,6 @@ void DetourUninitialization()
 	UNHOOKFUNC(KillButton_SetTarget);
 	UNHOOKFUNC(ImpostorRole_FindClosestTarget);
 	UNHOOKFUNC(MushroomDoorSabotageMinigame_Begin);
-	//UNHOOKFUNC(AmongUsClient_CoStartGameHost);
 	UNHOOKFUNC(Console_CanUse);
 	UNHOOKFUNC(Ladder_SetDestinationCooldown);
 	UNHOOKFUNC(ZiplineConsole_Update);
@@ -547,7 +545,7 @@ void DetourUninitialization()
 	UNHOOKFUNC(CustomNetworkTransform_HandleRpc);
 	UNHOOKFUNC(PlayerControl_CmdCheckUseZipline);
 	UNHOOKFUNC(SpiritGuideRole_FixedUpdate);
-	UNHOOKFUNC(AmongUsClient_CoStartGameHost);
+	UNHOOKFUNC(AmongUsClient_CoStartGame);
 	UNHOOKFUNC(PlayerControl_RawSetOutfit);
 	UNHOOKFUNC(FindAGameManager_Start);
 	UNHOOKFUNC(FindAGameManager_Update);

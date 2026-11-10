@@ -628,7 +628,7 @@ namespace SelfTab {
                 State.Save();
             }
 
-            if (ToggleButton("No Vote Restrictions", &State.NoVoteRestrictions)) {
+            if (ToggleButton("No Vote Restrictions While Alive", &State.NoVoteRestrictions)) {
                 State.Save();
             }
 

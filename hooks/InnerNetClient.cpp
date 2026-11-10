@@ -2208,11 +2208,6 @@ void dVoteBanSystem_AddVote(VoteBanSystem* __this, int32_t srcClient, int32_t cl
     return VoteBanSystem_AddVote(__this, srcClient, clientId, method);
 }
 
-/*void* dAmongUsClient_CoStartGameHost(AmongUsClient* __this, MethodInfo* method) {
-    //this might flip the skeld
-    return AmongUsClient_CoStartGameHost(__this, method);
-}*/
-
 void dDisconnectPopup_DoShow(DisconnectPopup* __this, MethodInfo* method) {
     if (State.ShowHookLogs) Log.HookDebug("Hook dDisconnectPopup_DoShow executed", false);
     DisconnectPopup_DoShow(__this, method);
@@ -2298,15 +2293,15 @@ void dCustomNetworkTransform_HandleRpc(CustomNetworkTransform* __this, uint8_t c
     CustomNetworkTransform_HandleRpc(__this, callId, reader, method);
 }
 
-void* dAmongUsClient_CoStartGameHost(InnerNetClient* __this, MethodInfo* method) {
+void* dAmongUsClient_CoStartGame(AmongUsClient* __this, MethodInfo* method) {
     if (State.ShowHookLogs) Log.HookDebug("Hook dAmongUsClient_CoStartGame executed", false);
 
-    /*if (State.IsGivingDisconnectPenalty) {
+    if (State.IsGivingDisconnectPenalty) {
         if (--State.DisconnectPenaltyCount <= 0) State.IsGivingDisconnectPenalty = false;
         return nullptr;
-    }*/
+    }
 
-    return AmongUsClient_CoStartGameHost(__this, method);
+    return AmongUsClient_CoStartGame(__this, method);
 }
 
 void dInnerNetClient_Spawn(InnerNetClient* __this, InnerNetObject* netObjParent, int32_t ownerId, SpawnFlags__Enum flags, MethodInfo* method) {

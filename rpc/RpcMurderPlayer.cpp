@@ -514,12 +514,7 @@ void SpawnLobby::Process()
     }
 }
 
-SpawnMap::SpawnMap(uint8_t mapId) {
-    this->mapId = mapId;
-}
-
-void SpawnMap::Process()
-{
+void spawnMap(uint8_t mapId) {
     if (State.ShouldSendMapSpawn) return;
     State.ShouldSendMapSpawn = true;
 
@@ -542,6 +537,15 @@ void SpawnMap::Process()
         LOG_ERROR(std::format("Failed to spawn map with ID {}", mapId));
         State.ShouldSendMapSpawn = false;
     }
+}
+
+SpawnMap::SpawnMap(uint8_t mapId) {
+    this->mapId = mapId;
+}
+
+void SpawnMap::Process()
+{
+    spawnMap(mapId);
 }
 
 RpcRevive::RpcRevive(PlayerControl* Player)
@@ -684,12 +688,7 @@ void RpcForceSickoChat::Process()
     State.IsProcessingSickoChat = false;
 }
 
-RpcSyncSettings::RpcSyncSettings() {
-    //thanks Rabek009! https://github.com/Rabek009/MoreGamemodes/ <3
-}
-
-void RpcSyncSettings::Process()
-{
+void syncSettings() {
     if (!GameOptionsManager_get_Instance || !GameOptionsManager_get_CurrentGameOptions || !GameOptionsManager_set_GameHostOptions
         || !GameManager_get_Instance || !GameManager_get_LogicOptions || !LogicOptions_SyncOptions)
         return;
@@ -705,6 +704,15 @@ void RpcSyncSettings::Process()
         if (logicOptions != nullptr)
             LogicOptions_SyncOptions(logicOptions, NULL);
     }
+}
+
+RpcSyncSettings::RpcSyncSettings() {
+    //thanks Rabek009! https://github.com/Rabek009/MoreGamemodes/ <3
+}
+
+void RpcSyncSettings::Process()
+{
+    syncSettings();
 }
 
 RpcSpawnDummy::RpcSpawnDummy(uint8_t colorId, std::string_view name) {
@@ -877,21 +885,59 @@ SpamBanMinutes::SpamBanMinutes(int minutesToBan)
 void SpamBanMinutes::Process() {
     if (!IsHost()) return;
 
-    if (*Game::pLobbyBehaviour != NULL) {
-        InnerNetObject_Despawn((InnerNetObject*)(*Game::pLobbyBehaviour), NULL);
-    }
-
     int banPoints = (int)(minutesToBan / 5) + 2;
     // banMinutes are calculated as (banPoints - 2) * 5
-
-    auto writer = MessageWriter_Get(SendOption__Enum::None, NULL);
 
     uint8_t startGameFlag = 2;
 
     State.IsGivingDisconnectPenalty = true;
     State.DisconnectPenaltyCount = banPoints;
 
+    GameOptions options;
+    auto prevMapId = options.GetMapId();
+    if (options.HasOptions()) {
+        // set the map ID to that of The Airship to give clients 15 seconds as opposed to 10 seconds to spawn in
+        options.SetByte(ByteOptionNames__Enum::MapId, 4);
+        syncSettings();
+    }
+
     for (int i = 0; i < banPoints; ++i) {
         InnerNetClient_SendStartGame((InnerNetClient*)(*Game::pAmongUsClient), NULL);
     }
+
+    if (*Game::pLobbyBehaviour != NULL) {
+        InnerNetObject_Despawn((InnerNetObject*)(*Game::pLobbyBehaviour), NULL);
+    }
+
+    spawnMap(1); // spawn Mira HQ since it's a light map
+    if (options.HasOptions()) {
+        // reset the map ID
+        options.SetByte(ByteOptionNames__Enum::MapId, prevMapId);
+        syncSettings();
+    }
+
+    uint8_t* taskArr = new uint8_t[0];
+    Byte__Array* emptyTasks = BitConverterLE_GetULongBytes(taskArr, NULL);
+
+    for (auto pc : GetAllPlayerControl()) {
+        if (GetPlayerData(pc) == NULL || pc == *Game::pLocalPlayer) continue;
+
+        PlayerControl_RpcSetRole(pc, RoleTypes__Enum::Crewmate, true, NULL);
+
+        NetworkedPlayerInfo_RpcSetTasks(GetPlayerData(pc), emptyTasks, NULL);
+    }
+
+    uint8_t gameDataTag = 5, clientReadyFlag = 7;
+
+    auto writer = MessageWriter_Get(SendOption__Enum::Reliable, NULL);
+    MessageWriter_StartMessage(writer, gameDataTag, NULL);
+    MessageWriter_WriteInt32(writer, (*Game::pAmongUsClient)->fields._.GameId, NULL);
+
+    MessageWriter_StartMessage(writer, clientReadyFlag, NULL);
+    MessageWriter_WritePacked(writer, (*Game::pAmongUsClient)->fields._.ClientId, NULL);
+    MessageWriter_EndMessage(writer, NULL);
+
+    MessageWriter_EndMessage(writer, NULL);
+    InnerNetClient_SendOrDisconnect((InnerNetClient*)(*Game::pAmongUsClient), writer, NULL);
+    MessageWriter_Recycle(writer, NULL);
 }
