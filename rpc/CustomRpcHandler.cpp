@@ -93,47 +93,49 @@ void HandleRpc(PlayerControl* player, uint8_t callId, MessageReader* reader) {
 		}
 	}
 	break;
-	/*case (uint8_t)42069:
+	case (uint8_t)42069:
 	{
+		// technically discontinued, but other players could potentially send it with other mods
 		if (State.modUsers.find(playerId) == State.modUsers.end()) {
 			State.modUsers.insert({ playerId, { "<#f55>AmongUsMenu</color>", "" } });
-			STREAM_DEBUG("RPC Received for an AmongUsMenu user from " << ToString((Game::PlayerId)playerId) << " (RPC sent by " << ToString((Game::PlayerId)player->fields.PlayerId) << ")");
+			STREAM_DEBUG("RPC Received for an AmongUsMenu user from " << ToString((Game::PlayerId)playerId));
 			if (State.SMAC_CheckOtherCheats) SMAC_OnCheatDetected(player, "AmongUsMenu User");
 		}
 	}
-	break;*/ // discontinued
+	break;
 	case (uint8_t)151:
 	case (uint8_t)152:
 	{
 		if (State.modUsers.find(playerId) == State.modUsers.end()) {
 			State.modUsers.insert({ playerId, { "<#5f5>BetterAmongUs</color>", "" } });
-			STREAM_DEBUG("RPC Received for a BetterAmongUs user from " << ToString((Game::PlayerId)playerId) << " (RPC sent by " << ToString((Game::PlayerId)player->fields.PlayerId) << ")");
+			STREAM_DEBUG("RPC Received for a BetterAmongUs user from " << ToString((Game::PlayerId)playerId));
 		}
 	}
 	break;
-	/*case (uint8_t)250:
+	case (uint8_t)250:
 	{
 		if (State.modUsers.find(playerId) == State.modUsers.end()) {
-			State.modUsers.insert({ playerId, { "<#f00>KillNetwork</color>", "" } });
-			STREAM_DEBUG("RPC Received for a KillNetwork user from " << ToString((Game::PlayerId)playerId) << " (RPC sent by " << ToString((Game::PlayerId)player->fields.PlayerId) << ")");
+			State.modUsers.insert({ playerId, { "<#f00>KillNetwork [FAKE]</color>", "" } });
+			STREAM_DEBUG("RPC Received for a fake KillNetwork user from " << ToString((Game::PlayerId)playerId));
 			if (State.SMAC_CheckOtherCheats) SMAC_OnCheatDetected(player, "KillNetwork User");
 		}
 	}
-	break;*/ // discontinued
+	break;
 	case (uint8_t)176:
 	{
 		if (State.modUsers.find(playerId) == State.modUsers.end()) {
 			State.modUsers.insert({ playerId, { "<#ADD8E6>HostGuard</color>", "" } });
-			STREAM_DEBUG("RPC Received for a HostGuard user from " << ToString((Game::PlayerId)playerId) << " (RPC sent by " << ToString((Game::PlayerId)player->fields.PlayerId) << ")");
+			STREAM_DEBUG("RPC Received for a HostGuard user from " << ToString((Game::PlayerId)playerId));
 			// Developer: Loot
 		}
 	}
 	break;
 	case (uint8_t)121:
 	{
+		// technically discontinued, but other players could potentially send it with other mods
 		if (State.modUsers.find(playerId) == State.modUsers.end()) {
 			State.modUsers.insert({ playerId, { "<#ad2225>ChocooMenu</color>", "" } });
-			STREAM_DEBUG("RPC Received for a ChocooMenu user from " << ToString((Game::PlayerId)playerId) << " (RPC sent by " << ToString((Game::PlayerId)player->fields.PlayerId) << ")");
+			STREAM_DEBUG("RPC Received for a ChocooMenu user from " << ToString((Game::PlayerId)playerId));
 			if (State.SMAC_CheckOtherCheats) SMAC_OnCheatDetected(player, "ChocooMenu User");
 			// Developer: unnikuttan1753
 		}
@@ -152,10 +154,10 @@ void HandleRpc(PlayerControl* player, uint8_t callId, MessageReader* reader) {
 
 		if (State.modUsers.find(playerId) == State.modUsers.end()) {
 			State.modUsers.insert({ playerId, { "<#7c0>SlopMenuCrew</color>", aiSlopVersion } });
-			STREAM_DEBUG("RPC Received for a SlopMenuCrew user from " << ToString((Game::PlayerId)playerId) << " (RPC sent by " << ToString((Game::PlayerId)player->fields.PlayerId) << ")");
+			STREAM_DEBUG("RPC Received for a SlopMenuCrew user from " << ToString((Game::PlayerId)playerId));
 			if (State.SMAC_CheckOtherCheats) SMAC_OnCheatDetected(player, "SlopMenuCrew User");
 			else if (IsHost()) InnerNetClient_KickPlayer((InnerNetClient*)(*Game::pAmongUsClient), player->fields._.OwnerId, true, NULL);
-			// :trolley_irl:
+			// Token-maxxer: lukedennyel (aka MrSlop)
 		}
 	}
 	break;
@@ -163,9 +165,32 @@ void HandleRpc(PlayerControl* player, uint8_t callId, MessageReader* reader) {
 	{
 		if (State.modUsers.find(playerId) == State.modUsers.end()) {
 			State.modUsers.insert({ playerId, { "<#030303>Unknown</color>", "" } });
-			STREAM_DEBUG("RPC Received for an <Unknown mod-client> user from " << ToString((Game::PlayerId)playerId) << " (RPC sent by " << ToString((Game::PlayerId)player->fields.PlayerId) << ")");
+			STREAM_DEBUG("RPC Received for an <Unknown mod-client> user from " << ToString((Game::PlayerId)playerId));
 			// Developer: Askinchik
 		}
+	}
+	break;
+	case (uint8_t)167:
+	{
+		// haha 67 veri funni :s0n:
+		// technically discontinued, but other players could potentially send it with other mods
+		if (State.modUsers.find(playerId) == State.modUsers.end()) {
+			State.modUsers.insert({ playerId, { "<#670>TuffMenu</color>", "" } });
+			STREAM_DEBUG("RPC Received for a TuffMenu user from " << ToString((Game::PlayerId)playerId));
+			if (State.SMAC_CheckOtherCheats) SMAC_OnCheatDetected(player, "TuffMenu User");
+			else if (IsHost()) InnerNetClient_KickPlayer((InnerNetClient*)(*Game::pAmongUsClient), player->fields._.OwnerId, true, NULL);
+		}
+	}
+	break;
+	case (uint8_t)242:
+	{
+		if (State.modUsers.find(playerId) == State.modUsers.end()) {
+			State.modUsers.insert({ playerId, { "<#95a>SlopturneMenu</color>", "" } });
+			STREAM_DEBUG("RPC Received for a SlopturneMenu user from " << ToString((Game::PlayerId)playerId));
+			if (State.SMAC_CheckOtherCheats) SMAC_OnCheatDetected(player, "SlopturneMenu User");
+			else if (IsHost()) InnerNetClient_KickPlayer((InnerNetClient*)(*Game::pAmongUsClient), player->fields._.OwnerId, true, NULL);
+		}
+		// Token-maxxer: Veltrix-s (aka Kawasaki)
 	}
 	break;
 	break;

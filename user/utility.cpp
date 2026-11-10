@@ -1941,7 +1941,7 @@ void UpdatePoints(NetworkedPlayerInfo* playerData, float points) {
 }
 
 static const std::vector<std::pair<std::string, std::vector<std::string>>> SMAC_REASON_CATEGORIES = {
-    { "Known Cheat Usage", { "AmongUsMenu User", "ChocooMenu User", "KillNetwork User", "SlopMenuCrew User" } },
+    { "Known Cheat Usage", { "AmongUsMenu User", "ChocooMenu User", "KillNetwork User", "SlopMenuCrew User", "TuffMenu User", "SlopturneMenu User" }},
     { "SickoMenu Usage", { "SickoMenu User" } },
     { "Abnormal Names", { "Abnormal Name" } },
     { "Abnormal Set Color", { "Abnormal Change Color" } },
@@ -2055,7 +2055,8 @@ void SMAC_OnCheatDetected(PlayerControl* pCtrl, std::string reason) {
     else
         punishment = IsHost() ? State.SMAC_HostPunishment : State.SMAC_Punishment;
 
-    if (reason == "SlopMenuCrew User" && IsHost()) punishment = 3; // :trolley_crazy:
+    if (reason == "SlopMenuCrew User" || reason == "TuffMenu User" || reason == "SlopturneMenu User"
+        && IsHost()) punishment = 3; // :trolley_crazy:
 
     switch (punishment) {
     case 0:
