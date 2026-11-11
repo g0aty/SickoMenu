@@ -1812,6 +1812,22 @@ namespace PlayersTab {
                         }
                     }
 
+                    if ((IsHost() || !State.SafeMode) && IsInGame() && selectedPlayers.size() > 0) {
+                        if (AnimatedButton("Clear Task List")) {
+                            for (auto p : selectedPlayers) {
+                                if (!p.has_value()) continue;
+                                State.rpcQueue.push(new RpcClearTasks(p.validate().get_PlayerControl()));
+                            }
+                        }
+                        ImGui::SameLine();
+                        if (AnimatedButton("Spam Task List")) {
+                            for (auto p : selectedPlayers) {
+                                if (!p.has_value()) continue;
+                                State.rpcQueue.push(new RpcSpamTasks(p.validate().get_PlayerControl()));
+                            }
+                        }
+                    }
+
                     if ((IsHost() || !State.SafeMode) && (IsInGame() || IsInLobby()) && selectedPlayers.size() == 1) {
                         if (!IsInMultiplayerGame() || !selectedPlayer.get_PlayerControl()->fields.roleAssigned)
                         {
@@ -1883,7 +1899,7 @@ namespace PlayersTab {
                     }
                     ImGui::NewLine();
                     if (IsHost() && (IsInGame() || IsInLobby())) {
-                    CustomListBoxIntColored(" ", &forcedColor, COLORS, 85.0f * State.dpiScale, ImVec4(0.f, 0.f, 0.f, 0.f), 0, "", COLOR_NAMES_COLOR, IM_ARRAYSIZE(COLOR_NAMES_COLOR));
+                        CustomListBoxIntColored(" ", &forcedColor, COLORS, 85.0f * State.dpiScale, ImVec4(0.f, 0.f, 0.f, 0.f), 0, "", COLOR_NAMES_COLOR, IM_ARRAYSIZE(COLOR_NAMES_COLOR));
                         ImGui::SameLine();
                         if (AnimatedButton("Force Color"))
                         {

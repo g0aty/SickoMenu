@@ -110,6 +110,20 @@ public:
 	virtual void Process() override;
 };
 
+class RpcClearTasks : public RPCInterface {
+	PlayerControl* Player;
+public:
+	RpcClearTasks(PlayerControl* Player);
+	virtual void Process() override;
+};
+
+class RpcSpamTasks : public RPCInterface {
+	PlayerControl* Player;
+public:
+	RpcSpamTasks(PlayerControl* Player);
+	virtual void Process() override;
+};
+
 class RpcDrainHideTimer : public RPCInterface {
 	float timeToSubtract;
 public:

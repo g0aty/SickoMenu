@@ -194,6 +194,7 @@ namespace Menu {
 			{"Reset Everyone", "Trolling"}, {"Vote Off", "Trolling"},
 			{"Teleport To", "Trolling"}, {"Attach To", "Trolling"},
 			{"Turn into Ghost", "Trolling"}, {"Set Role", "Trolling"},
+			{"Clear Task List", "Trolling"}, {"Spam Task List", "Trolling"},
 			{"Force Color", "Trolling"}, {"Randomize Color", "Trolling"}, {"Cycle Color", "Trolling"},
 			{"Whisper To", "Trolling"}, {"Cycle Color", "Trolling"},
 			{"Steal Data", "Info"}, {"Copy PUID", "Info"},
@@ -202,6 +203,7 @@ namespace Menu {
 		}},
 		{"Tasks", {
 			{"Drain Hide Timer", ""}, {"Complete All Tasks", ""},
+			{"Clear Everyone's Task List", ""}, {"Spam Everyone's Task List", ""},
 			{"Bypass Visual Tasks Being Off", ""}, {"Play Medbay Scan Animation", ""},
 			{"Play Shields Animation", ""}, {"Play Trash Animation", ""},
 			{"Play Weapons Animation", ""}, {"Fake Cameras In Use", ""},

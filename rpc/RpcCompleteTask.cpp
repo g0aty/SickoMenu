@@ -47,3 +47,49 @@ void RpcForceCompleteTask::Process()
 		}
 	}
 }
+
+RpcClearTasks::RpcClearTasks(PlayerControl* Player)
+{
+	this->Player = Player;
+}
+
+void RpcClearTasks::Process()
+{
+	auto pData = GetPlayerData(Player);
+	if (pData == NULL) return;
+
+	uint8_t* initArr = new uint8_t[0];
+
+	Byte__Array* taskArr = BitConverterLE_GetULongBytes(initArr, NULL);
+
+	NetworkedPlayerInfo_RpcSetTasks(pData, taskArr, NULL);
+}
+
+RpcSpamTasks::RpcSpamTasks(PlayerControl* Player)
+{
+	this->Player = Player;
+}
+
+void RpcSpamTasks::Process()
+{
+	auto pData = GetPlayerData(Player);
+	if (pData == NULL) return;
+
+	uint8_t* initArr = new uint8_t[8];
+	for (uint8_t i = 0; i < 8; ++i) {
+		initArr[i] = i;
+	}
+
+	Byte__Array* taskArr = BitConverterLE_GetULongBytes(initArr, NULL);
+	// combine 31 more arrays of size 8, since BitConverterLE_GetULongBytes only gives us a maximum size of 8 bytes
+	// this is one method i've found of reliably doing this, yes i know it's stupid
+	for (uint8_t i = 1; i < 32; ++i) {
+		uint8_t* initNewUintArr = new uint8_t[8];
+		for (uint8_t j = 0; j < 8; ++j) {
+			initNewUintArr[j] = i * 8 + j;
+		}
+		Byte__Array* initNewArr = BitConverterLE_GetULongBytes(initNewUintArr, NULL);
+		taskArr = ArrayTools_Combine(taskArr, initNewArr, NULL);
+	}
+	NetworkedPlayerInfo_RpcSetTasks(pData, taskArr, NULL);
+}

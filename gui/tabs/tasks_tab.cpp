@@ -150,6 +150,20 @@ namespace TasksTab {
 				}
 				ImGui::Dummy(ImVec2(4, 4) * State.dpiScale);
 			}
+			if (IsInGame() && (IsHost() || !State.SafeMode)) {
+				if (AnimatedButton("Clear Everyone's Task List")) {
+					for (auto pc : GetAllPlayerControl()) {
+						State.rpcQueue.push(new RpcClearTasks(pc));
+					}
+				}
+				ImGui::SameLine();
+				if (AnimatedButton("Spam Everyone's Task List")) {
+					for (auto pc : GetAllPlayerControl()) {
+						State.rpcQueue.push(new RpcSpamTasks(pc));
+					}
+				}
+				ImGui::Dummy(ImVec2(4, 4) * State.dpiScale);
+			}
 
 			if (tasks.size() != tasksCompleted) {
 				if (AnimatedButton("Complete All Tasks")) {
