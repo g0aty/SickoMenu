@@ -430,12 +430,8 @@ void dInnerNetClient_Update(InnerNetClient* __this, MethodInfo* method) {
                 //State.GodMode = false;
             }
 
-            if (State.CycleTimer < 0.2f) {
-                State.CycleTimer = 0.2f;
-            }
-
-            if (State.CycleDuration <= 10) {
-                State.CycleDuration = 10;
+            if (State.CycleTimer < 0.1f) {
+                State.CycleTimer = 0.1f;
             }
 
             // Resolve missing host name when joining through a code / invite using GetHostUsername which is known to work
@@ -672,14 +668,14 @@ void dInnerNetClient_Update(InnerNetClient* __this, MethodInfo* method) {
                         players.push_back(player);
                     }
                     if (players.empty())
-                        playerCycleDelay = State.CycleDuration;
+                        playerCycleDelay = State.CycleTimer * GetFps();
                     else if (IsInGame() || IsInLobby()) {
                         int rand = randi(0, (int)players.size() - 1);
                         NetworkedPlayerInfo_PlayerOutfit* outfit = GetPlayerOutfit(GetPlayerData(players[rand]));
                         if (!State.SafeMode) ImpersonateName(GetPlayerData(players[rand]));
                         ImpersonateOutfit(outfit);
                         State.rpcQueue.push(new RpcSetLevel(*Game::pLocalPlayer, GetPlayerData(players[rand])->fields.PlayerLevel));
-                        playerCycleDelay = State.CycleDuration;
+                        playerCycleDelay = State.CycleTimer * GetFps();
                         State.activeImpersonation = true;
                     }
                 }
