@@ -2486,26 +2486,18 @@ void SendBootVentNonHost(PlayerControl* player, int ventId, int targetNetId) {
         MessageWriter_WriteByte(bootWriter, (uint8_t)VentilationSystem_Operation__Enum::BootImpostors, NULL);
         MessageWriter_WriteByte(bootWriter, (uint8_t)ventId, NULL);
 
-        auto mainWriter = MessageWriter_Get(SendOption__Enum::Reliable, NULL);
-        MessageWriter_StartMessage(mainWriter, gameDataToTag, NULL);
-        MessageWriter_WriteInt32(mainWriter, (*Game::pAmongUsClient)->fields._.GameId, NULL);
-        MessageWriter_WritePacked(mainWriter,
-            targetNetId == -2 ? ((InnerNetClient*)(*Game::pAmongUsClient))->fields.HostId : targetNetId,
-            NULL);
+        auto mainWriter = BeginPackedMessage(targetNetId == -2 ? ((InnerNetClient*)(*Game::pAmongUsClient))->fields.HostId : targetNetId);
 
         for (int i = 0; i < 2; ++i) {
-            MessageWriter_StartMessage(mainWriter, rpcFlag, NULL);
-            MessageWriter_WritePacked(mainWriter, (*Game::pShipStatus)->fields._.NetId, NULL);
+            BeginSubMessage(mainWriter, (*Game::pShipStatus)->fields._.NetId);
             MessageWriter_WriteByte(mainWriter, (uint8_t)RpcCalls__Enum::UpdateSystem, NULL);
             MessageWriter_WriteByte(mainWriter, (uint8_t)SystemTypes__Enum::Ventilation, NULL);
             MessageExtensions_WriteNetObject(mainWriter, (InnerNetObject*)player, NULL);
             MessageWriter_WriteMessageWriter(mainWriter, i == 0 ? enterWriter : bootWriter, false, NULL);
-            MessageWriter_EndMessage(mainWriter, NULL);
+            EndSubMessage(mainWriter);
         }
 
-        MessageWriter_EndMessage(mainWriter, NULL);
-        InnerNetClient_SendOrDisconnect((InnerNetClient*)(*Game::pAmongUsClient), mainWriter, NULL);
-        MessageWriter_Recycle(mainWriter, NULL);
+        EndPackedMessage(mainWriter);
 
         MessageWriter_Recycle(enterWriter, NULL);
         MessageWriter_Recycle(bootWriter, NULL);
@@ -2525,24 +2517,18 @@ void SendBootVentNonHost(PlayerControl* player, int ventId, int targetNetId) {
         MessageWriter_WriteByte(bootWriter, (uint8_t)VentilationSystem_Operation__Enum::BootImpostors, NULL);
         MessageWriter_WriteByte(bootWriter, (uint8_t)ventId, NULL);
 
-        auto mainWriter = MessageWriter_Get(SendOption__Enum::Reliable, NULL);
-        MessageWriter_StartMessage(mainWriter, targetNetId >= 0 ? gameDataToTag : gameDataTag, NULL);
-        MessageWriter_WriteInt32(mainWriter, (*Game::pAmongUsClient)->fields._.GameId, NULL);
-        if (targetNetId >= 0) MessageWriter_WritePacked(mainWriter, targetNetId, NULL);
+        auto mainWriter = BeginPackedMessage(targetNetId);
 
         for (int i = 0; i < 2; ++i) {
-            MessageWriter_StartMessage(mainWriter, rpcFlag, NULL);
-            MessageWriter_WritePacked(mainWriter, (*Game::pShipStatus)->fields._.NetId, NULL);
+            BeginSubMessage(mainWriter, (*Game::pShipStatus)->fields._.NetId);
             MessageWriter_WriteByte(mainWriter, (uint8_t)RpcCalls__Enum::UpdateSystem, NULL);
             MessageWriter_WriteByte(mainWriter, (uint8_t)SystemTypes__Enum::Ventilation, NULL);
             MessageExtensions_WriteNetObject(mainWriter, (InnerNetObject*)player, NULL);
             MessageWriter_WriteMessageWriter(mainWriter, i == 0 ? enterWriter : bootWriter, false, NULL);
-            MessageWriter_EndMessage(mainWriter, NULL);
+            EndSubMessage(mainWriter);
         }
 
-        MessageWriter_EndMessage(mainWriter, NULL);
-        InnerNetClient_SendOrDisconnect((InnerNetClient*)(*Game::pAmongUsClient), mainWriter, NULL);
-        MessageWriter_Recycle(mainWriter, NULL);
+        EndPackedMessage(mainWriter);
 
         MessageWriter_Recycle(enterWriter, NULL);
         MessageWriter_Recycle(bootWriter, NULL);
@@ -2550,6 +2536,36 @@ void SendBootVentNonHost(PlayerControl* player, int ventId, int targetNetId) {
         if (player == *Game::pLocalPlayer && !State.PanicMode && State.KillImmunity)
             SendKillImmuneToggle(true);
     }
+}
+
+MessageWriter* BeginPackedMessage(int targetNetId, SendOption__Enum sendOption) {
+    uint8_t gameDataTag = 5, gameDataToTag = 6;
+
+    auto writer = MessageWriter_Get(sendOption, NULL);
+    MessageWriter_StartMessage(writer, targetNetId >= 0 ? gameDataToTag : gameDataTag, NULL);
+    MessageWriter_WriteInt32(writer, (*Game::pAmongUsClient)->fields._.GameId, NULL);
+    if (targetNetId >= 0) MessageWriter_WritePacked(writer, targetNetId, NULL);
+
+    return writer;
+}
+
+void EndPackedMessage(MessageWriter* writer) {
+    MessageWriter_EndMessage(writer, NULL);
+    InnerNetClient_SendOrDisconnect((InnerNetClient*)(*Game::pAmongUsClient), writer, NULL);
+    MessageWriter_Recycle(writer, NULL);
+}
+
+void BeginSubMessage(MessageWriter* writer, int sourceNetId, uint8_t flagType) {
+    MessageWriter_StartMessage(writer, flagType, NULL);
+    if (flagType == 2) MessageWriter_WritePacked(writer, sourceNetId, NULL);
+}
+
+void EndSubMessage(MessageWriter* writer) {
+    MessageWriter_EndMessage(writer, NULL);
+}
+
+int GetMessagePackingLimit() {
+    return 10 + (IsHost() ? GameOptions().GetInt(Int32OptionNames__Enum::MaxPlayers) * 2 : 0);
 }
 
 std::string GetTimeString(bool useLeadingZeroForHours, bool showSeconds) {

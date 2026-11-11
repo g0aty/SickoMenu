@@ -1341,26 +1341,19 @@ void dInnerNetClient_Update(InnerNetClient* __this, MethodInfo* method) {
         if (State.farmLoop) {
             if (State.farmDelay <= 0 && *Game::pLocalPlayer != NULL) {
                 if (State.farmCount > 0) {                    
-                    uint8_t gameDataTag = 5, rpcFlag = 2;
+                    uint8_t rpcFlag = 2;
 
-                    auto writer = MessageWriter_Get(SendOption__Enum::Reliable, NULL);
-                    MessageWriter_StartMessage(writer, gameDataTag, NULL);
-                    MessageWriter_WriteInt32(writer, (*Game::pAmongUsClient)->fields._.GameId, NULL);
+                    auto writer = BeginPackedMessage();
 
-                    int maxPackedRpcs = 10 + GameOptions().GetInt(Int32OptionNames__Enum::MaxPlayers) * 2;
-
-                    for (int i = 0; i < maxPackedRpcs; ++i) {
-                        MessageWriter_StartMessage(writer, rpcFlag, NULL);
-                        MessageWriter_WritePacked(writer, (*Game::pLocalPlayer)->fields._.NetId, NULL);
+                    for (int i = 0; i < GetMessagePackingLimit(); ++i) {
+                        BeginSubMessage(writer, (*Game::pLocalPlayer)->fields._.NetId);
                         MessageWriter_WriteByte(writer, (uint8_t)RpcCalls__Enum::MurderPlayer, NULL);
                         MessageExtensions_WriteNetObject(writer, (InnerNetObject*)(*Game::pLocalPlayer), NULL);
                         MessageWriter_WriteInt32(writer, (int32_t)MurderResultFlags__Enum::Succeeded, NULL);
-                        MessageWriter_EndMessage(writer, NULL);
+                        EndSubMessage(writer);
                     }
 
-                    MessageWriter_EndMessage(writer, NULL);
-                    InnerNetClient_SendOrDisconnect((InnerNetClient*)(*Game::pAmongUsClient), writer, NULL);
-                    MessageWriter_Recycle(writer, NULL);
+                    EndPackedMessage(writer);
 
                     State.farmDelay = GetFps() / 15;
                     State.farmCount--;

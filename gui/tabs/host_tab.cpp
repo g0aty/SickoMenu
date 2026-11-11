@@ -643,7 +643,7 @@ namespace HostTab {
                     }
                 }*/
 
-                int maxPackedRpcs = 10 + GameOptions().GetInt(Int32OptionNames__Enum::MaxPlayers) * 2;
+                int maxPackedRpcs = GetMessagePackingLimit();
 
 #define LocalInGame (((*Game::pAmongUsClient)->fields._.NetworkMode == NetworkModes__Enum::LocalGame) && ((*Game::pAmongUsClient)->fields._.GameState == InnerNetClient_GameStates__Enum::Started))
                 if (GetAllPlayerControl().size() == 1 && IsInMultiplayerGame() && !LocalInGame) { \

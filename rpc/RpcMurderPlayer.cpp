@@ -27,20 +27,15 @@ void RpcMurderPlayer::Process()
 
         uint8_t gameDataTag = 5, rpcFlag = 2;
 
-        auto writer = MessageWriter_Get(SendOption__Enum::Reliable, NULL);
-        MessageWriter_StartMessage(writer, gameDataTag, NULL);
-        MessageWriter_WriteInt32(writer, (*Game::pAmongUsClient)->fields._.GameId, NULL);
+        auto writer = BeginPackedMessage();
 
-        MessageWriter_StartMessage(writer, rpcFlag, NULL);
-        MessageWriter_WritePacked(writer, Player->fields._.NetId, NULL);
+        BeginSubMessage(writer, Player->fields._.NetId);
         MessageWriter_WriteByte(writer, (uint8_t)RpcCalls__Enum::MurderPlayer, NULL);
         MessageExtensions_WriteNetObject(writer, (InnerNetObject*)target, NULL);
         MessageWriter_WriteInt32(writer, (int32_t)MurderResultFlags__Enum::Succeeded, NULL);
-        MessageWriter_EndMessage(writer, NULL);
+        EndSubMessage(writer);
 
-        MessageWriter_EndMessage(writer, NULL);
-        InnerNetClient_SendOrDisconnect((InnerNetClient*)(*Game::pAmongUsClient), writer, NULL);
-        MessageWriter_Recycle(writer, NULL);
+        EndPackedMessage(writer);
 
         PlayerControl_MurderPlayer(*Game::pLocalPlayer, target, MurderResultFlags__Enum::Succeeded, NULL);
     }
@@ -180,42 +175,35 @@ void RpcShapeshiftAsHost::Process()
     uint8_t gameDataTag = 5, rpcFlag = 2;
     auto targetPc = target.get_PlayerControl().value_or(nullptr);
 
-    auto writer = MessageWriter_Get(SendOption__Enum::Reliable, NULL);
-    MessageWriter_StartMessage(writer, gameDataTag, NULL);
-    MessageWriter_WriteInt32(writer, (*Game::pAmongUsClient)->fields._.GameId, NULL);
+    auto writer = BeginPackedMessage();
 
     if (prevRole != RoleTypes__Enum::Shapeshifter) {
         // set the player's role temporarily to shapeshifter to get around the vanilla anticheat
-        MessageWriter_StartMessage(writer, rpcFlag, NULL);
-        MessageWriter_WritePacked(writer, Player->fields._.NetId, NULL);
+        BeginSubMessage(writer, Player->fields._.NetId);
         MessageWriter_WriteByte(writer, (uint8_t)RpcCalls__Enum::SetRole, NULL);
         MessageWriter_WriteUShort(writer, (uint16_t)RoleTypes__Enum::Shapeshifter, NULL);
         MessageWriter_WriteBoolean(writer, true, NULL); // the role should be able to be overridden
-        MessageWriter_EndMessage(writer, NULL);
+        EndSubMessage(writer);
     }
 
     // actually shapeshift the player
     dPlayerControl_Shapeshift(Player, targetPc, animate, NULL); // use the hook to log shapeshift events
-    MessageWriter_StartMessage(writer, rpcFlag, NULL);
-    MessageWriter_WritePacked(writer, Player->fields._.NetId, NULL);
+    BeginSubMessage(writer, Player->fields._.NetId);
     MessageWriter_WriteByte(writer, (uint8_t)RpcCalls__Enum::Shapeshift, NULL);
     MessageExtensions_WriteNetObject(writer, (InnerNetObject*)targetPc, NULL);
     MessageWriter_WriteBoolean(writer, animate, NULL);
-    MessageWriter_EndMessage(writer, NULL);
+    EndSubMessage(writer);
 
     if (prevRole != RoleTypes__Enum::Shapeshifter) {
         // set the player's role back to their previous role
-        MessageWriter_StartMessage(writer, rpcFlag, NULL);
-        MessageWriter_WritePacked(writer, Player->fields._.NetId, NULL);
+        BeginSubMessage(writer, Player->fields._.NetId);
         MessageWriter_WriteByte(writer, (uint8_t)RpcCalls__Enum::SetRole, NULL);
         MessageWriter_WriteUShort(writer, (uint16_t)prevRole, NULL);
         MessageWriter_WriteBoolean(writer, true, NULL); // the role should be able to be overridden
-        MessageWriter_EndMessage(writer, NULL);
+        EndSubMessage(writer);
     }
 
-    MessageWriter_EndMessage(writer, NULL);
-    InnerNetClient_SendOrDisconnect((InnerNetClient*)(*Game::pAmongUsClient), writer, NULL);
-    MessageWriter_Recycle(writer, NULL);
+    EndPackedMessage(writer);
 
     // PlayerControl_CmdCheckShapeshift(Player, target.get_PlayerControl().value_or(nullptr), animate, NULL);
 }
@@ -927,17 +915,13 @@ void SpamBanMinutes::Process() {
         NetworkedPlayerInfo_RpcSetTasks(GetPlayerData(pc), emptyTasks, NULL);
     }
 
-    uint8_t gameDataTag = 5, clientReadyFlag = 7;
+    uint8_t clientReadyFlag = 7;
 
-    auto writer = MessageWriter_Get(SendOption__Enum::Reliable, NULL);
-    MessageWriter_StartMessage(writer, gameDataTag, NULL);
-    MessageWriter_WriteInt32(writer, (*Game::pAmongUsClient)->fields._.GameId, NULL);
+    auto writer = BeginPackedMessage();
 
-    MessageWriter_StartMessage(writer, clientReadyFlag, NULL);
+    BeginSubMessage(writer, -1, clientReadyFlag);
     MessageWriter_WritePacked(writer, (*Game::pAmongUsClient)->fields._.ClientId, NULL);
-    MessageWriter_EndMessage(writer, NULL);
+    EndSubMessage(writer);
 
-    MessageWriter_EndMessage(writer, NULL);
-    InnerNetClient_SendOrDisconnect((InnerNetClient*)(*Game::pAmongUsClient), writer, NULL);
-    MessageWriter_Recycle(writer, NULL);
+    EndPackedMessage(writer);
 }
