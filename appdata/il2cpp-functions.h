@@ -240,6 +240,7 @@ DO_APP_FUNC(void, MessageWriter_WriteByte, (MessageWriter* __this, uint8_t value
 DO_APP_FUNC(void, MessageWriter_WriteSByte, (MessageWriter* __this, int8_t value, MethodInfo* method), "Hazel, System.Void Hazel.MessageWriter::Write(System.SByte)");
 DO_APP_FUNC(void, MessageWriter_WriteUShort, (MessageWriter* __this, uint16_t value, MethodInfo* method), "Hazel, System.Void Hazel.MessageWriter::Write(System.UInt16)");
 DO_APP_FUNC(void, MessageWriter_WriteInt32, (MessageWriter* __this, int32_t value, MethodInfo* method), "Hazel, System.Void Hazel.MessageWriter::Write(System.Int32)");
+DO_APP_FUNC(void, MessageWriter_WriteUInt32, (MessageWriter* __this, uint32_t value, MethodInfo* method), "Hazel, System.Void Hazel.MessageWriter::Write(System.UInt32)");
 DO_APP_FUNC(void, MessageWriter_WriteSingle, (MessageWriter* __this, float value, MethodInfo* method), "Hazel, System.Void Hazel.MessageWriter::Write(System.Single)");
 DO_APP_FUNC(void, MessageWriter_WriteString, (MessageWriter* __this, String* value, MethodInfo* method), "Hazel, System.Void Hazel.MessageWriter::Write(System.String)");
 DO_APP_FUNC(void, MessageWriter_WriteBytesAndSize, (MessageWriter* __this, Byte__Array* bytes, MethodInfo* method), "Hazel, System.Void Hazel.MessageWriter::Write(System.Byte[])");

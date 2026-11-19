@@ -113,6 +113,7 @@ public:
     float PrevGACooldown = 60.f;
     float GACooldown = 60.f;
     float CycleTimer = 0.5f;
+    float HostCycleTimer = 0.5f;
     bool UnlockVents = false;
     bool RolesBypassCommsSabotage = false;
     bool NoVoteRestrictions = false;

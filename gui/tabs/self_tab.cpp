@@ -1002,7 +1002,10 @@ namespace SelfTab {
                 State.Save();
             }
 
-            SteppedSliderFloat("Cycle Timer", &State.CycleTimer, 0.1f, 1.f, 0.02f, "%.2fs", ImGuiSliderFlags_Logarithmic | ImGuiSliderFlags_NoInput);
+            if (IsHost())
+                SteppedSliderFloat("Cycle Timer (Host)", &State.HostCycleTimer, 0.1f, 1.f, 0.02f, "%.2fs", ImGuiSliderFlags_Logarithmic | ImGuiSliderFlags_NoInput);
+            else
+                SteppedSliderFloat("Cycle Timer", &State.CycleTimer, 0.25f, 1.f, 0.02f, "%.2fs", ImGuiSliderFlags_Logarithmic | ImGuiSliderFlags_NoInput);
 
             ImGui::Dummy(ImVec2(4, 4) * State.dpiScale);
             if (ImGui::CollapsingHeader("Cycler Options")) {

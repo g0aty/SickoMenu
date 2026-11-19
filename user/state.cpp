@@ -151,6 +151,7 @@ void Settings::Load() {
         JSON_TRYGET("PmString", this->PmString);
         JSON_TRYGET("CycleInMeeting", this->CycleInMeeting);
         JSON_TRYGET("CycleTimer", this->CycleTimer);
+        JSON_TRYGET("HostCycleTimer", this->HostCycleTimer);
         JSON_TRYGET("CyclerUserNames", this->cyclerUserNames);
         //JSON_TRYGET("playerOutfits", this->playerOutfits);
         JSON_TRYGET("HostUsername", this->hostUserName);
@@ -878,6 +879,7 @@ void Settings::Save() {
                 { "PmString", this->PmString },
                 { "CycleInMeeting", this->CycleInMeeting },
                 { "CycleTimer", this->CycleTimer },
+                { "HostCycleTimer", this->HostCycleTimer },
                 { "CyclerUserNames", this->cyclerUserNames },
                 //{ "playerOutfits", this->playerOutfits },
                 { "HostUsername", this->hostUserName },
