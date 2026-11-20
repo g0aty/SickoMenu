@@ -222,7 +222,8 @@ namespace Menu {
 		{"Host", {
 			{"Choose Roles", "Utils"}, {"Disable Role Selection", "Utils"}, {"Randomize Roles", "Utils"}, {"Hide Roles List", "Utils"},
 			{"Custom Impostor Amount", "Utils"}, {"Impostor Count", "Utils"}, {"Always Role", "Utils"}, {"Force Start of Game", "Utils"},
-			{"Cancel Start of Game", "Utils"}, {"Always Allow Start Button", "Utils"}, {"Modify Start Countdown", "Utils"},
+			{"Cancel Start of Game", "Utils"}, {"Always Allow Start Button", "Utils"},
+			{"Modify Start Countdown", "Utils"}, {"Don't Reset Start State on Player Joins", "Utils"},
 			{"Disable Meetings", "Utils"}, {"Disable Sabotages", "Utils"}, {"Disable All Votekicks", "Utils"}, {"Disable Game Ending", "Utils"}, {"End Game", "Utils"},
 			{"Spam Moving Platform", "Utils"}, {"End Meeting", "Utils"}, {"Disable Game Ending", "Utils"}, {"End Game", "Utils"},
 			{"Allow Players Joining with Preferred Colors", "Utils"}, {"Force Color for Everyone", "Utils"},

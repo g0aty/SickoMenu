@@ -480,6 +480,7 @@ void Settings::Load() {
         JSON_TRYGET("AlwaysAllowStart", this->AlwaysAllowStart);
         JSON_TRYGET("ModifyStartCountdown", this->ModifyStartCountdown);
         JSON_TRYGET("StartCountdown", this->StartCountdown);
+        JSON_TRYGET("PreventJoinsResetStartState", this->PreventJoinsResetStartState);
         JSON_TRYGET("UseGameModeDuration", this->UseGameModeDuration);
         JSON_TRYGET("GameModeDuration", this->GameModeDuration);
         this->GameModeDuration = std::clamp(this->GameModeDuration, 100, 1000);
@@ -1204,6 +1205,7 @@ void Settings::Save() {
                 { "AlwaysAllowStart", this->AlwaysAllowStart },
                 { "ModifyStartCountdown", this->ModifyStartCountdown },
                 { "StartCountdown", this->StartCountdown },
+                { "PreventJoinsResetStartState", this->PreventJoinsResetStartState },
                 { "UseGameModeDuration", this->UseGameModeDuration },
                 { "GameModeDuration", this->GameModeDuration },
 

@@ -704,6 +704,7 @@ public:
     bool AlwaysAllowStart = false;
     bool ModifyStartCountdown = false;
     int StartCountdown = 3;
+    bool PreventJoinsResetStartState = false;
 
     std::unordered_set<std::string> Friends;
     std::unordered_set<Game::PlayerId> InGameFriends;

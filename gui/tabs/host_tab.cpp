@@ -474,6 +474,11 @@ namespace HostTab {
                     }
                 }
 
+                if (ToggleButton("Don't Reset Start State on Player Joins", &State.PreventJoinsResetStartState))
+                    State.Save();
+
+                ImGui::Dummy(ImVec2(4, 4) * State.dpiScale);
+
                 if (ToggleButton("Disable Meetings", &State.DisableMeetings))
                     State.Save();
 

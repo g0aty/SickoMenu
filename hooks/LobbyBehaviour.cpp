@@ -157,8 +157,9 @@ void dGameStartManager_Update(GameStartManager* __this, MethodInfo* method) {
         LOG_ERROR("Exception occurred in GameStartManager_Update (LobbyBehaviour)");
     }
     State.IsStartCountdownActive = __this->fields.startState == GameStartManager_StartingStates__Enum::Countdown;
-    if (IsHost() && State.IsStartCountdownActive && State.CancelingStartGame) {
-        if (!State.PanicMode) dGameStartManager_ResetStartState(__this, NULL);
+    if (!State.PanicMode && IsHost() && State.IsStartCountdownActive && State.CancelingStartGame) {
+        GameStartManager_ResetStartState(__this, method);
+        SoundManager_StopSound(SoundManager__TypeInfo->static_fields->instance, __this->fields.gameStartSound, NULL);
     }
     State.CancelingStartGame = false;
     bool buttonCheck = __this->fields.LastPlayerCount >= __this->fields.MinPlayers;
@@ -181,8 +182,12 @@ void dGameStartManager_Update(GameStartManager* __this, MethodInfo* method) {
 
 void dGameStartManager_ResetStartState(GameStartManager* __this, MethodInfo* method) {
     if (State.ShowHookLogs) Log.HookDebug("Hook dGameStartManager_Update executed", false);
+
+    if (!State.PanicMode && IsHost() && State.PreventJoinsResetStartState) return;
+
     GameStartManager_ResetStartState(__this, method);
-    SoundManager_StopSound(SoundManager__TypeInfo->static_fields->instance, __this->fields.gameStartSound, NULL);
+    if (!State.PanicMode)
+        SoundManager_StopSound(SoundManager__TypeInfo->static_fields->instance, __this->fields.gameStartSound, NULL);
     // fix an in-game bug that left the start sound playing even after canceling starting
 }
 
