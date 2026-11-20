@@ -416,14 +416,17 @@ namespace HostTab {
                     ImGui::EndChild();
                 }
                 if (IsInLobby()) ImGui::SameLine();
-                ImGui::BeginChild("host#actions", ImVec2(IsInGame() ? 500.f : 300.f, 0.f) * State.dpiScale, true, ImGuiWindowFlags_NoBackground);
+                ImGui::BeginChild("host#actions", ImVec2(IsInGame() ? 490.f : 290.f, 0.f) * State.dpiScale, true, ImGuiWindowFlags_NoBackground);
 
                 if (!State.DisableRoleManager && IsInLobby()) {
                     if (ToggleButton("Custom Impostor Amount", &State.CustomImpostorAmount))
                         State.Save();
+
                     State.ImpostorCount = std::clamp(State.ImpostorCount, 0, int(Game::MAX_PLAYERS));
+                    ImGui::SameLine();
+                    ImGui::SetNextItemWidth(75.f * State.dpiScale);
                     if (State.CustomImpostorAmount) {
-                        ImGui::InputInt("Impostor Count", &State.ImpostorCount);
+                        ImGui::InputInt("#", &State.ImpostorCount);
                     }
                 }
 
@@ -440,15 +443,19 @@ namespace HostTab {
 
                 /*if (IsInLobby() && ToggleButton("Flip Skeld", &State.FlipSkeld))
                     State.Save();*/ //to be fixed later
-                if (IsInLobby()) ImGui::Dummy(ImVec2(7, 7) * State.dpiScale);
+                if (IsInLobby()) ImGui::Dummy(ImVec2(4, 4) * State.dpiScale);
+
                 if (IsInLobby() && AnimatedButton("Force Start of Game")) {
                     app::AmongUsClient_KickNotJoinedPlayers(*Game::pAmongUsClient, NULL);
                     app::InnerNetClient_SendStartGame((InnerNetClient*)(*Game::pAmongUsClient), NULL);
                 }
+
                 if (IsInLobby() && State.IsStartCountdownActive &&
                     ColoredButton(ImVec4(1.f, 0.f, 0.f, 1.f), "Cancel Start of Game")) {
                     State.CancelingStartGame = true;
                 }
+
+                if (IsInLobby()) ImGui::Dummy(ImVec2(4, 4) * State.dpiScale);
 
                 if (ToggleButton("Enable Moderation System", &State.Mod_EnableModeration))
                     State.Save();
@@ -459,8 +466,12 @@ namespace HostTab {
                 if (ToggleButton("Modify Start Countdown", &State.ModifyStartCountdown))
                     State.Save();
 
-                if (State.ModifyStartCountdown && ImGui::InputInt("Time", &State.StartCountdown)) {
-                    State.StartCountdown = std::clamp(State.StartCountdown, 1, !State.SafeMode ? 127 : 5);
+                if (State.ModifyStartCountdown) {
+                    ImGui::SameLine();
+                    ImGui::SetNextItemWidth(75.f * State.dpiScale);
+                    if (ImGui::InputInt("sec ", &State.StartCountdown)) {
+                        State.StartCountdown = std::clamp(State.StartCountdown, 1, !State.SafeMode ? 127 : 5);
+                    }
                 }
 
                 if (ToggleButton("Disable Meetings", &State.DisableMeetings))
@@ -952,7 +963,7 @@ namespace HostTab {
                         ImGui::Text("Influencer");
                         static float influencerMessageCooldown = 50.f;
 
-                        MakeFloat("Influencer Message Cooldown", influencerMessageCooldown, FloatOptionNames__Enum::SpiritGuideCooldownSeconds);
+                        MakeFloat("Message Cooldown", influencerMessageCooldown, FloatOptionNames__Enum::SpiritGuideCooldownSeconds);
 #pragma endregion
                     }
 #pragma region Hide and Seek
