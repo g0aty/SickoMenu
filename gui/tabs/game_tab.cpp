@@ -711,72 +711,81 @@ namespace GameTab {
             if (ToggleButton("Punish Blacklist", &State.SMAC_PunishBlacklist)) State.Save();
             ImGui::SameLine();
             if (ToggleButton("Ignore Whitelist", &State.SMAC_IgnoreWhitelist)) State.Save();
-            if (State.SMAC_PunishBlacklist) {
-                ImGui::Text("Blacklist");
-                if (State.BlacklistFriendCodes.empty())
-                    ImGui::TextColored(ImVec4(1.0f, 0.0f, 0.0f, 1.0f), "No users in blacklist!");
-                else {
-                    ImGui::SameLine(0.f, 0.f);
-                    ImGui::Text(" (%d Users Blacklisted)", State.BlacklistFriendCodes.size());
-                }
-                static std::string newBFriendCode = "";
-                bool isInBlacklistAlready = std::find(State.BlacklistFriendCodes.begin(), State.BlacklistFriendCodes.end(), newBFriendCode) != State.BlacklistFriendCodes.end();
-                InputString("New Friend Code", &newBFriendCode, ImGuiInputTextFlags_EnterReturnsTrue);
-                if (isInBlacklistAlready)
-                    ImGui::TextColored(ImVec4(1.0f, 0.0f, 0.0f, 1.0f), "This user is already blacklisted!");
-                if (newBFriendCode != "" && !isInBlacklistAlready) ImGui::SameLine();
-                if (newBFriendCode != "" && !isInBlacklistAlready && AnimatedButton("Add")) {
-                    State.BlacklistFriendCodes.push_back(newBFriendCode);
-                    State.Save();
-                    newBFriendCode = "";
-                }
 
-                if (!State.BlacklistFriendCodes.empty()) {
-                    static int selectedBCodeIndex = 0;
-                    selectedBCodeIndex = std::clamp(selectedBCodeIndex, 0, (int)State.BlacklistFriendCodes.size() - 1);
-                    std::vector<const char*> bCodeVector(State.BlacklistFriendCodes.size(), nullptr);
-                    for (size_t i = 0; i < State.BlacklistFriendCodes.size(); i++) {
-                        bCodeVector[i] = State.BlacklistFriendCodes[i].c_str();
-                    }
-                    CustomListBoxInt("Player to Delete", &selectedBCodeIndex, bCodeVector);
-                    ImGui::SameLine();
-                    if (AnimatedButton("Delete"))
-                        State.BlacklistFriendCodes.erase(State.BlacklistFriendCodes.begin() + selectedBCodeIndex);
-                }
+            ImGui::Text("Blacklist");
+            if (State.BlacklistFriendCodes.empty())
+                ImGui::TextColored(ImVec4(1.0f, 0.0f, 0.0f, 1.0f), "No users in blacklist!");
+            else {
+                ImGui::SameLine(0.f, 0.f);
+                ImGui::Text(" (%d Users Blacklisted)", State.BlacklistFriendCodes.size());
             }
-            if (State.SMAC_IgnoreWhitelist) {
-                ImGui::Text("Whitelist");
-                if (State.WhitelistFriendCodes.empty())
-                    ImGui::TextColored(ImVec4(1.0f, 0.0f, 0.0f, 1.0f), "No users in whitelist!");
-                else {
-                    ImGui::SameLine(0.f, 0.f);
-                    ImGui::Text(" (%d Users Whitelisted)", State.WhitelistFriendCodes.size());
-                }
-                static std::string newWFriendCode = "";
-                static bool isInWhitelistAlready = std::find(State.WhitelistFriendCodes.begin(), State.WhitelistFriendCodes.end(), newWFriendCode) != State.WhitelistFriendCodes.end();
-                InputString("New Friend Code\n", &newWFriendCode, ImGuiInputTextFlags_EnterReturnsTrue);
-                if (isInWhitelistAlready)
-                    ImGui::TextColored(ImVec4(1.0f, 0.0f, 0.0f, 1.0f), "This user is already whitelisted!");
-                if (newWFriendCode != "" && !isInWhitelistAlready) ImGui::SameLine();
-                if (newWFriendCode != "" && !isInWhitelistAlready && AnimatedButton("Add\n")) {
-                    State.WhitelistFriendCodes.push_back(newWFriendCode);
-                    State.Save();
-                    newWFriendCode = "";
-                }
+            static std::string newBFriendCode = "";
+            bool isInBlacklistAlready = std::find(State.BlacklistFriendCodes.begin(), State.BlacklistFriendCodes.end(), newBFriendCode) != State.BlacklistFriendCodes.end();
+            bool isWhitelisted = std::find(State.WhitelistFriendCodes.begin(), State.WhitelistFriendCodes.end(), newBFriendCode) != State.WhitelistFriendCodes.end();
+            bool canBeBlacklisted = newBFriendCode != "" && !isInBlacklistAlready && !isWhitelisted;
 
-                if (!State.WhitelistFriendCodes.empty()) {
-                    static int selectedWCodeIndex = 0;
-                    selectedWCodeIndex = std::clamp(selectedWCodeIndex, 0, (int)State.WhitelistFriendCodes.size() - 1);
-                    std::vector<const char*> wCodeVector(State.WhitelistFriendCodes.size(), nullptr);
-                    for (size_t i = 0; i < State.WhitelistFriendCodes.size(); i++) {
-                        wCodeVector[i] = State.WhitelistFriendCodes[i].c_str();
-                    }
-                    CustomListBoxInt("Player to Delete\n", &selectedWCodeIndex, wCodeVector);
-                    ImGui::SameLine();
-                    if (AnimatedButton("Delete\n"))
-                        State.WhitelistFriendCodes.erase(State.WhitelistFriendCodes.begin() + selectedWCodeIndex);
-                }
+            InputString("New Friend Code", &newBFriendCode, ImGuiInputTextFlags_EnterReturnsTrue);
+            if (isInBlacklistAlready)
+                ImGui::TextColored(ImVec4(1.0f, 0.0f, 0.0f, 1.0f), "This user is already blacklisted!");
+            else if (isWhitelisted)
+                ImGui::TextColored(ImVec4(1.0f, 0.0f, 0.0f, 1.0f), "This user is whitelisted!");
+            if (canBeBlacklisted) ImGui::SameLine();
+            if (canBeBlacklisted && AnimatedButton("Add")) {
+                State.BlacklistFriendCodes.push_back(newBFriendCode);
+                State.Save();
+                newBFriendCode = "";
             }
+
+            if (!State.BlacklistFriendCodes.empty()) {
+                static int selectedBCodeIndex = 0;
+                selectedBCodeIndex = std::clamp(selectedBCodeIndex, 0, (int)State.BlacklistFriendCodes.size() - 1);
+                std::vector<const char*> bCodeVector(State.BlacklistFriendCodes.size(), nullptr);
+                for (size_t i = 0; i < State.BlacklistFriendCodes.size(); i++) {
+                    bCodeVector[i] = State.BlacklistFriendCodes[i].c_str();
+                }
+                CustomListBoxInt("Player to Delete", &selectedBCodeIndex, bCodeVector);
+                ImGui::SameLine();
+                if (AnimatedButton("Delete"))
+                    State.BlacklistFriendCodes.erase(State.BlacklistFriendCodes.begin() + selectedBCodeIndex);
+            }
+
+            ImGui::Text("Whitelist");
+            if (State.WhitelistFriendCodes.empty())
+                ImGui::TextColored(ImVec4(1.0f, 0.0f, 0.0f, 1.0f), "No users in whitelist!");
+            else {
+                ImGui::SameLine(0.f, 0.f);
+                ImGui::Text(" (%d Users Whitelisted)", State.WhitelistFriendCodes.size());
+            }
+            static std::string newWFriendCode = "";
+            bool isInWhitelistAlready = std::find(State.WhitelistFriendCodes.begin(), State.WhitelistFriendCodes.end(), newWFriendCode) != State.WhitelistFriendCodes.end();
+            bool isBlacklisted = std::find(State.BlacklistFriendCodes.begin(), State.BlacklistFriendCodes.end(), newWFriendCode) != State.BlacklistFriendCodes.end();
+            bool canBeWhitelisted = newWFriendCode != "" && !isInWhitelistAlready && !isBlacklisted;
+
+            InputString("New Friend Code\n", &newWFriendCode, ImGuiInputTextFlags_EnterReturnsTrue);
+            if (isInWhitelistAlready)
+                ImGui::TextColored(ImVec4(1.0f, 0.0f, 0.0f, 1.0f), "This user is already whitelisted!");
+            else if (isBlacklisted)
+                ImGui::TextColored(ImVec4(1.0f, 0.0f, 0.0f, 1.0f), "This user is blacklisted!");
+            if (canBeWhitelisted) ImGui::SameLine();
+            if (canBeWhitelisted && AnimatedButton("Add\n")) {
+                State.WhitelistFriendCodes.push_back(newWFriendCode);
+                State.Save();
+                newWFriendCode = "";
+            }
+
+            if (!State.WhitelistFriendCodes.empty()) {
+                static int selectedWCodeIndex = 0;
+                selectedWCodeIndex = std::clamp(selectedWCodeIndex, 0, (int)State.WhitelistFriendCodes.size() - 1);
+                std::vector<const char*> wCodeVector(State.WhitelistFriendCodes.size(), nullptr);
+                for (size_t i = 0; i < State.WhitelistFriendCodes.size(); i++) {
+                    wCodeVector[i] = State.WhitelistFriendCodes[i].c_str();
+                }
+                CustomListBoxInt("Player to Delete\n", &selectedWCodeIndex, wCodeVector);
+                ImGui::SameLine();
+                if (AnimatedButton("Delete\n"))
+                    State.WhitelistFriendCodes.erase(State.WhitelistFriendCodes.begin() + selectedWCodeIndex);
+            }
+
             ImGui::Text("Detect Actions:");
             if (ToggleButton("Known Cheat Usage", &State.SMAC_CheckOtherCheats)) State.Save();
             ImGui::SameLine();
