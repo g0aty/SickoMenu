@@ -83,9 +83,9 @@ void* dVent_ExitVent(Vent* __this, PlayerControl* pc, MethodInfo* method) {
 		}
 	}
 
-	auto ret = Vent_ExitVent(__this, pc, method);
-	if (!State.PanicMode && State.KillImmunity && pc == *Game::pLocalPlayer) SendKillImmuneToggle(true);
-	return ret;
+	// auto ret = Vent_ExitVent(__this, pc, method);
+	// if (!State.PanicMode && State.KillImmunity && pc == *Game::pLocalPlayer) SendKillImmuneToggle(true);
+	return Vent_ExitVent(__this, pc, method);
 }
 
 bool dVent_TryMoveToVent(Vent* __this, Vent* otherVent, String** error, MethodInfo* method) {
@@ -102,7 +102,7 @@ bool dVent_TryMoveToVent(Vent* __this, Vent* otherVent, String** error, MethodIn
 
 void dVentilationSystem_Update(VentilationSystem_Operation__Enum op, int32_t ventId, MethodInfo* method) {
 	if (State.ShowHookLogs) Log.HookDebug("Hook dVentilationSystem_Update executed", false);
-	if (!State.PanicMode && State.KillImmunity && op == VentilationSystem_Operation__Enum::Exit) return;
+	if (!State.PanicMode && State.KillImmunity) return;
 	VentilationSystem_Update(op, ventId, method);
 	/*if (State.FlipSkeld && IsHost() && op == VentilationSystem_Operation__Enum::Exit && *Game::pLocalPlayer != NULL)
 		(*Game::pLocalPlayer)->fields.inVent = false;*/ // Fix venting on Dleks

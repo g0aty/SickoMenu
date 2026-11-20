@@ -566,8 +566,9 @@ public:
 class SendKillImmunity : public RPCInterface {
 	bool enabled;
 	int ventId;
+	PlayerControl* target;
 public:
-	SendKillImmunity(bool enabled, int ventId);
+	SendKillImmunity(bool enabled, int ventId, PlayerControl* target = NULL);
 	virtual void Process() override;
 };
 

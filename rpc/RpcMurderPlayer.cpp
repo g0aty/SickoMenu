@@ -786,21 +786,40 @@ void AttemptToBan::Process()
     SendBootVentNonHost(hostPc, 1, Player->fields._.OwnerId);
 }
 
-SendKillImmunity::SendKillImmunity(bool enabled, int ventId)
+SendKillImmunity::SendKillImmunity(bool enabled, int ventId, PlayerControl* target)
 {
     this->enabled = enabled;
     this->ventId = ventId;
+    this->target = target;
 }
 
 void SendKillImmunity::Process()
 {
-    if (!IsInGame() || !PlayerSelection(*Game::pLocalPlayer).has_value()) return;
-    auto myPhysics = (*Game::pLocalPlayer)->fields.MyPhysics;
+    if (target == NULL) target = *Game::pLocalPlayer;
+
+    if (!IsInGame() || !PlayerSelection(target).has_value()) return;
+    auto myPhysics = target->fields.MyPhysics;
     if (myPhysics == NULL) return;
 
     auto ventOp = enabled ? VentilationSystem_Operation__Enum::Enter : VentilationSystem_Operation__Enum::Exit;
 
-    VentilationSystem_Update(ventOp, ventId, NULL);
+    auto mainWriter = BeginPackedMessage(((InnerNetClient*)(*Game::pAmongUsClient))->fields.HostId);
+
+    auto enterWriter = MessageWriter_Get(SendOption__Enum::Reliable, NULL);
+    MessageWriter_WriteUShort(enterWriter, ++State.ventTpSeqIds[target->fields.PlayerId], NULL);
+    MessageWriter_WriteByte(enterWriter, (uint8_t)ventOp, NULL);
+    MessageWriter_WriteByte(enterWriter, (uint8_t)ventId, NULL);
+
+    BeginSubMessage(mainWriter, (*Game::pShipStatus)->fields._.NetId);
+    MessageWriter_WriteByte(mainWriter, (uint8_t)RpcCalls__Enum::UpdateSystem, NULL);
+    MessageWriter_WriteByte(mainWriter, (uint8_t)SystemTypes__Enum::Ventilation, NULL);
+    MessageExtensions_WriteNetObject(mainWriter, (InnerNetObject*)target, NULL);
+    MessageWriter_WriteMessageWriter(mainWriter, enterWriter, false, NULL);
+    EndSubMessage(mainWriter);
+
+    EndPackedMessage(mainWriter);
+
+    MessageWriter_Recycle(enterWriter, NULL);
 }
 
 PunishEveryone::PunishEveryone(bool isBan)

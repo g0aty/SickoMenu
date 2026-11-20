@@ -2502,6 +2502,9 @@ void SendBootVentNonHost(PlayerControl* player, int ventId, int targetNetId) {
         MessageWriter_Recycle(bootWriter, NULL);
 
         if (player == *Game::pLocalPlayer) State.AntiExploit_IsTeleportingSelf = true;
+        
+        if (player == *Game::pLocalPlayer && !State.PanicMode && State.KillImmunity)
+            SendKillImmuneToggle(true);
     }
     else if (player->fields._.OwnerId != targetNetId) {
         // https://github.com/MrDiamond64/Hydra/blob/main/src/Utilities.cs#L299
@@ -2531,9 +2534,6 @@ void SendBootVentNonHost(PlayerControl* player, int ventId, int targetNetId) {
 
         MessageWriter_Recycle(enterWriter, NULL);
         MessageWriter_Recycle(bootWriter, NULL);
-
-        if (player == *Game::pLocalPlayer && !State.PanicMode && State.KillImmunity)
-            SendKillImmuneToggle(true);
     }
 }
 
