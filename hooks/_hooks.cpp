@@ -324,6 +324,7 @@ void DetourInitilization() {
 	HOOKFUNC(PlayerVoteArea_SetDisabled);
 	HOOKFUNC(PlayerVoteArea_SetEnabled);
 	HOOKFUNC(PlayerVoteArea_JudgeOverruleVote);
+	HOOKFUNC(PlayerControl_RpcSetStartCounter);
 
 	if (!HookFunction(&(PVOID&)oPresent, dPresent, "D3D_PRESENT_FUNCTION")) return;
 
@@ -559,6 +560,7 @@ void DetourUninitialization()
 	UNHOOKFUNC(PlayerVoteArea_SetDisabled);
 	UNHOOKFUNC(PlayerVoteArea_SetEnabled);
 	UNHOOKFUNC(PlayerVoteArea_JudgeOverruleVote);
+	UNHOOKFUNC(PlayerControl_RpcSetStartCounter);
 
 	if (DetourDetach(&(PVOID&)oPresent, dPresent) != 0) return;
 

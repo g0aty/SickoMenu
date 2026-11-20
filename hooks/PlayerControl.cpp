@@ -1938,3 +1938,18 @@ void dPlayerControl_RawSetOutfit(PlayerControl* __this, NetworkedPlayerInfo_Play
     PlayerControl_RawSetOutfit(__this, newOutfit, type, method);
     UpdateDisguiseOutfit(__this);
 }
+
+void dPlayerControl_RpcSetStartCounter(PlayerControl* __this, int32_t secondsLeft, MethodInfo* method) {
+    if (State.ShowHookLogs) Log.HookDebug("Hook dPlayerControl_RawSetOutfit executed", false);
+
+    bool LocalInLobby = (*Game::pAmongUsClient)->fields._.NetworkMode == NetworkModes__Enum::LocalGame && (*Game::pAmongUsClient)->fields._.GameState == InnerNetClient_GameStates__Enum::Joined;
+    if (State.SafeMode && !LocalInLobby) {
+        // vanilla lobbies don't let you go above 5 for start cooldown, and -1 is used to cancel the start cooldown
+
+        if (secondsLeft < -1) secondsLeft = -1;
+        if (secondsLeft > 5) secondsLeft = (secondsLeft - 1) % 5 + 1;
+        // make the start counter loop between 5 and 1 for other players
+    }
+
+    PlayerControl_RpcSetStartCounter(__this, secondsLeft, method);
+}

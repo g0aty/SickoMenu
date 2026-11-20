@@ -194,7 +194,7 @@ void dGameStartManager_ResetStartState(GameStartManager* __this, MethodInfo* met
 void dGameStartManager_ReallyBegin(GameStartManager* __this, bool neverShow, MethodInfo* method) {
     GameStartManager_ReallyBegin(__this, neverShow, method);
     if (IsHost() && State.ModifyStartCountdown && !State.PanicMode) {
-        State.StartCountdown = std::clamp(State.StartCountdown, 1, !State.SafeMode ? 127 : 5);
+        State.StartCountdown = std::clamp(State.StartCountdown, 0, 127);
         __this->fields.countDownTimer = State.StartCountdown + 0.0001f;
         // The game adds 0.0001f to the countdown timer, so we add it here too to keep it consistent
     }

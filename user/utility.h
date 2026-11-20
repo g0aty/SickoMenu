@@ -309,7 +309,7 @@ void SendBootVentNonHost(PlayerControl* player, int ventId, int targetNetId = -2
 std::string GetTimeString(bool useLeadingZeroForHours = true, bool showSeconds = true);
 void UpdateDisguiseOutfit(PlayerControl* player);
 MessageWriter* BeginPackedMessage(int targetNetId = -1, SendOption__Enum sendOption = SendOption__Enum::Reliable);
-void EndPackedMessage(MessageWriter* writer, bool shouldSend = false);
+void EndPackedMessage(MessageWriter* writer, bool shouldSend = true);
 void BeginSubMessage(MessageWriter* writer, int sourceNetId, uint8_t flagType = 2 /*RpcFlag*/);
 void EndSubMessage(MessageWriter* writer);
 int GetMessagePackingLimit();

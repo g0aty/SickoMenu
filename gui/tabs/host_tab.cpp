@@ -470,7 +470,11 @@ namespace HostTab {
                     ImGui::SameLine();
                     ImGui::SetNextItemWidth(75.f * State.dpiScale);
                     if (ImGui::InputInt("sec ", &State.StartCountdown)) {
-                        State.StartCountdown = std::clamp(State.StartCountdown, 1, !State.SafeMode ? 127 : 5);
+                        State.StartCountdown = std::clamp(State.StartCountdown, 0, 127);
+                    }
+
+                    if (State.SafeMode && !LocalInLobby && State.StartCountdown > 5) {
+                        ImGui::TextColored(ImVec4(1.f, 0.f, 0.f, 1.f), "Countdowns above 5s aren't shown to others!\n(Only you can see them on the button)");
                     }
                 }
 

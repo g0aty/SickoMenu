@@ -572,3 +572,5 @@ DO_APP_FUNC(void, PlayerVoteArea_JudgeOverruleVote, (PlayerVoteArea* __this, Met
 
 DO_APP_FUNC(Byte__Array*, BitConverterLE_GetULongBytes, (uint8_t* bytes, MethodInfo* method), "mscorlib, System.Byte[] Mono.Security.BitConverterLE::GetULongBytes(System.Byte*)");
 DO_APP_FUNC(Byte__Array*, ArrayTools_Combine, (Byte__Array* inArray1, Byte__Array* inArray2, MethodInfo* method), "Rewired_Core, System.Byte[] Rewired.Utils.ArrayTools::Combine(System.Byte[], System.Byte[])");
+
+DO_APP_FUNC(void, PlayerControl_RpcSetStartCounter, (PlayerControl* __this, int32_t secondsLeft, MethodInfo* method), "Assembly-CSharp, System.Void PlayerControl::RpcSetStartCounter(System.Int32)");
