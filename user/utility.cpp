@@ -560,13 +560,10 @@ il2cpp::Array<DeadBody__Array> GetAllDeadBodies() {
 }
 
 std::optional<il2cpp::List<List_1_PlayerTask_> > GetPlayerTasks(PlayerControl* player) {
-    try {
-        return player->fields.myTasks;
-    }
-    catch (...) {
-        LOG_ERROR("Exception occured while fetching player tasks!");
-        return nullptr;
-    }
+    // A null dereference is an SEH access violation, not a C++ exception, so try/catch
+    // can't guard this. Players that just left have no PlayerControl anymore.
+    if (player == nullptr || player->fields.myTasks == nullptr) return std::nullopt;
+    return player->fields.myTasks;
 }
 
 std::vector<NormalPlayerTask*> GetNormalPlayerTasks(PlayerControl* player) {
@@ -580,9 +577,12 @@ std::vector<NormalPlayerTask*> GetNormalPlayerTasks(PlayerControl* player) {
         std::vector<NormalPlayerTask*> normalPlayerTasks;
         normalPlayerTasks.reserve(playerTasks.size());
 
-        for (auto playerTask : playerTasks)
-            if (normalPlayerTaskType == playerTask->klass->_0.name || normalPlayerTaskType == playerTask->klass->_0.parent->name)
+        for (auto playerTask : playerTasks) {
+            if (playerTask == nullptr || playerTask->klass == nullptr) continue;
+            auto parent = playerTask->klass->_0.parent;
+            if (normalPlayerTaskType == playerTask->klass->_0.name || (parent && normalPlayerTaskType == parent->name))
                 normalPlayerTasks.push_back((NormalPlayerTask*)playerTask);
+        }
 
         return normalPlayerTasks;
     }
