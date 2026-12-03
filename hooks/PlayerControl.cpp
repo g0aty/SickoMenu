@@ -951,10 +951,6 @@ void dPlayerControl_OnGameStart(PlayerControl* __this, MethodInfo* method) {
         }
 
         if (__this == *Game::pLocalPlayer && !State.PanicMode) {
-            if (State.KillImmunity) {
-                SendKillImmuneToggle(true);
-            }
-
             if (State.ControlPet) {
                 State.petPos = PlayerControl_GetTruePosition(*Game::pLocalPlayer, NULL);
             }
@@ -981,18 +977,23 @@ void dPlayerControl_MurderPlayer(PlayerControl* __this, PlayerControl* target, M
 {
     if (State.ShowHookLogs) Log.HookDebug("Hook dPlayerControl_MurderPlayer executed", false);
     try {
-        if (IsInLobby() && target == *Game::pLocalPlayer) return; //for some reason this kicks you from the lobby
-        // the reason is that the game tries to stop the medbay scan
+        if (IsInLobby() && target == *Game::pLocalPlayer) return; // you send RpcSetScanner every time you get killed, which isn't allowed in the lobby
         if (static_cast<int32_t>(resultFlags) & static_cast<int32_t>(MurderResultFlags__Enum::FailedError)) {
             app::PlayerControl_MurderPlayer(__this, target, resultFlags, method);
 
-            if (!State.PanicMode && State.KillImmunity && target == *Game::pLocalPlayer) {
-                std::string killNotif = std::format("{} tried to kill you, but failed!",
-                    convert_from_string(GetPlayerOutfit(GetPlayerData(__this))->fields.PlayerName));
+            bool isKillImmune = (target == *Game::pLocalPlayer && State.KillImmunity) || State.KillImmunityForEveryone ||
+                std::find(State.KillImmunePlayers.begin(), State.KillImmunePlayers.end(), target->fields.PlayerId) != State.KillImmunePlayers.end();
+
+            if (!State.PanicMode && State.KillImmunity && isKillImmune) {
+                std::string killNotif = std::format("{} tried to kill {}, but failed!",
+                    convert_from_string(GetPlayerOutfit(GetPlayerData(__this))->fields.PlayerName),
+                    target == *Game::pLocalPlayer ? "you" :
+                    convert_from_string(GetPlayerOutfit(GetPlayerData(target))->fields.PlayerName));
 
                 Toasts::AddToast("Kill Immunity", killNotif, ImVec4(1.f, 0.f, 0.f, 1.f));
 
-                PlayerControl_ShowFailedMurder(*Game::pLocalPlayer, NULL);
+                // TODO: show a broken shield, but with a different color and no sound effect
+                // PlayerControl_ShowFailedMurder(target, NULL);
             }
             return;
         }

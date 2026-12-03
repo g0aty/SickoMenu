@@ -118,6 +118,8 @@ public:
     bool RolesBypassCommsSabotage = false;
     bool NoVoteRestrictions = false;
     bool KillImmunity = false;
+    std::vector<Game::PlayerId> KillImmunePlayers = {};
+    bool KillImmunityForEveryone = false;
     bool UnlockKillButton = false;
     bool ShowGhosts = false;
     bool ShowPhantoms = false;

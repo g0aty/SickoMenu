@@ -12,4 +12,5 @@ namespace Game {
 	DestroyableSingleton<app::RoleManager*> RoleManager { "Assembly-CSharp, RoleManager" };
 	DestroyableSingleton<app::HudManager*> HudManager { "Assembly-CSharp, HudManager" };
 	DestroyableSingleton<app::AccountManager*> AccountManager { "Assembly-CSharp, AccountManager" };
+	DestroyableSingleton<app::ReferenceDataManager*> ReferenceDataManager{ "Assembly-CSharp, ReferenceDataManager" };
 }

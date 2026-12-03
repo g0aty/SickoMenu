@@ -575,6 +575,17 @@ void* dShhhBehaviour_PlayAnimation(ShhhBehaviour* __this, MethodInfo* method) {
                 }
             }
         }
+        else {
+            // random spawns already apply kill immunity if needed
+
+            for (auto p : GetAllPlayerControl()) {
+                bool isKillImmune = (p == *Game::pLocalPlayer && State.KillImmunity) || State.KillImmunityForEveryone ||
+                    std::find(State.KillImmunePlayers.begin(), State.KillImmunePlayers.end(), p->fields.PlayerId) != State.KillImmunePlayers.end();
+
+                if (!isKillImmune) continue;
+                SendKillImmuneToggle(true, p);
+            }
+        }
 
         if (State.DisableShushAnimation) {
             auto shhhEmblemObject = app::Component_get_gameObject((Component_1*)Game::HudManager.GetInstance()->fields.shhhEmblem, NULL);

@@ -5,6 +5,7 @@
 #include "utility.h"
 #include "state.hpp"
 #include "logger.h"
+#include "toasts.hpp"
 
 static std::string strToLower(std::string str) {
     std::string new_str = "";
@@ -205,7 +206,8 @@ namespace GameTab {
                     if (p != *Game::pLocalPlayer) State.lobbyRpcQueue.push(new RpcMurderLoop(*Game::pLocalPlayer, p, 1, true));
                 }
                 State.NoClip = true;
-                ShowHudNotification("Allowed everyone to NoClip!");
+                Toasts::AddToast("Allow Player to NoClip", std::format("Allowed {} players to NoClip!", GetAllPlayerControl().size()),
+                    ImVec4(0.f, 1.f, 1.f, 1.f));
             }
             /*if (IsHost() && (IsInGame() || IsInLobby()) && AnimatedButton("Spawn Dummy")) {
                 auto outfit = GetPlayerOutfit(GetPlayerData(*Game::pLocalPlayer));
@@ -318,6 +320,31 @@ namespace GameTab {
                     ImGui::SameLine();
                     if (ToggleButton("Ignore Self (Zipline)", &State.IgnoreZiplineSelf)) State.Save();
                 }
+            }
+
+            if (ToggleButton("Give Kill Immunity to Everyone", &State.KillImmunityForEveryone)) {
+                if (IsInGame() || IsInLobby()) {
+                    int killImmuneCount = 0;
+
+                    for (auto p : GetAllPlayerControl()) {
+                        bool isKillImmune = (p == *Game::pLocalPlayer && State.KillImmunity) ||
+                            std::find(State.KillImmunePlayers.begin(), State.KillImmunePlayers.end(), p->fields.PlayerId) != State.KillImmunePlayers.end();
+
+                        if (isKillImmune) continue;
+
+                        SendKillImmuneToggle(State.KillImmunityForEveryone, p);
+                        killImmuneCount++;
+                    }
+
+                    if (killImmuneCount != 0) {
+                        Toasts::AddToast("Kill Immunity", std::format("{} kill immunity {} {}!",
+                            State.KillImmunityForEveryone ? "Gave" : "Removed",
+                            State.KillImmunityForEveryone ? "to" : "for",
+                            std::format("{} players", killImmuneCount)),
+                            State.KillImmunityForEveryone ? ImVec4(0.f, 1.f, 0.f, 1.f) : ImVec4(1.f, 0.f, 0.f, 1.f));
+                    }
+                }
+                else State.KillImmunityForEveryone = false;
             }
 
             if ((IsInGame() || (IsInLobby() && State.KillInLobbies)) && (IsHost() || !State.SafeMode)) {

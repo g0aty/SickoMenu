@@ -1161,6 +1161,68 @@ namespace PlayersTab {
                         }
                     }
 
+                    if (!State.KillImmunityForEveryone) {
+                        if (AnimatedButton("Give Kill Immunity")) {
+                            int killImmuneCount = 0;
+                            std::string killImmunePlayerName = "";
+
+                            for (auto p : selectedPlayers) {
+                                if (!p.has_value()) continue;
+
+                                bool isKillImmune = (p.validate().is_LocalPlayer() && State.KillImmunity) ||
+                                    std::find(State.KillImmunePlayers.begin(), State.KillImmunePlayers.end(), p.get_PlayerId()) != State.KillImmunePlayers.end();
+
+                                if (!isKillImmune) {
+                                    if (p.validate().is_LocalPlayer()) State.KillImmunity = true;
+                                    else State.KillImmunePlayers.push_back(p.get_PlayerId());
+
+                                    SendKillImmuneToggle(true, p.validate().get_PlayerControl());
+                                    killImmuneCount++;
+                                    if (!killImmunePlayerName.empty())
+                                        killImmunePlayerName = convert_from_string(GetPlayerOutfit(p.validate().get_PlayerData())->fields.PlayerName);
+                                }
+                            }
+
+                            if (killImmuneCount != 0) {
+                                Toasts::AddToast("Kill Immunity", std::format("Gave kill immunity to {}!",
+                                    killImmuneCount == 1 ? killImmunePlayerName : std::format("{} players", killImmuneCount)), ImVec4(0.f, 1.f, 0.f, 1.f));
+                            }
+                        }
+                        ImGui::SameLine();
+                        if (AnimatedButton("Remove Kill Immunity")) {
+                            int killImmuneCount = 0;
+                            std::string killImmunePlayerName = "";
+
+                            for (auto p : selectedPlayers) {
+                                if (!p.has_value()) continue;
+
+                                bool isKillImmune = (p.validate().is_LocalPlayer() && State.KillImmunity) ||
+                                    std::find(State.KillImmunePlayers.begin(), State.KillImmunePlayers.end(), p.get_PlayerId()) != State.KillImmunePlayers.end();
+
+                                if (isKillImmune) {
+                                    if (p.validate().is_LocalPlayer()) State.KillImmunity = false;
+                                    else {
+                                        auto killIt = std::find(State.KillImmunePlayers.begin(), State.KillImmunePlayers.end(), p.get_PlayerId());
+                                        if (killIt != State.KillImmunePlayers.end()) {
+                                            State.KillImmunePlayers.erase(killIt);
+                                        }
+
+                                        killImmuneCount++;
+                                        if (!killImmunePlayerName.empty())
+                                            killImmunePlayerName = convert_from_string(GetPlayerOutfit(p.validate().get_PlayerData())->fields.PlayerName);
+                                    }
+
+                                    SendKillImmuneToggle(false, p.validate().get_PlayerControl());
+                                }
+
+                                if (killImmuneCount != 0) {
+                                    Toasts::AddToast("Kill Immunity", std::format("Removed kill immunity for {}!",
+                                        killImmuneCount == 1 ? killImmunePlayerName : std::format("{} players", killImmuneCount)), ImVec4(1.f, 0.f, 0.f, 1.f));
+                                }
+                            }
+                        }
+                    }
+
                     if (IsInGame() && !selectedPlayer.is_Disconnected() && (IsInMultiplayerGame() || selectedPlayer.is_LocalPlayer()))
                     {
                         if ((!State.SafeMode || (selectedPlayer.is_LocalPlayer() && selectedPlayers.size() == 1)) && AnimatedButton("Complete all Tasks")) {
@@ -1490,16 +1552,21 @@ namespace PlayersTab {
 
                     if (!State.SafeMode && IsInLobby() && AnimatedButton(selectedPlayers.size() == 1 ? "Allow Player to NoClip" : "Allow Players to NoClip")) {
                         for (auto p : selectedPlayers) {
-                            if (p.has_value() && p.validate().is_LocalPlayer()) State.NoClip = true;
+                            if (!p.has_value()) continue;
+                            if (p.validate().is_LocalPlayer()) State.NoClip = true;
                             else State.lobbyRpcQueue.push(new RpcMurderLoop(*Game::pLocalPlayer, p.validate().get_PlayerControl(), 1, true));
-                            if (selectedPlayers.size() == 1) {
+                        }
+                        if (selectedPlayers.size() == 1) {
+                            for (auto p : selectedPlayers) {
+                                if (!p.has_value()) continue;
                                 Toasts::AddToast("Allow Player to NoClip", std::format("Allowed {} to NoClip!",
                                     convert_from_string(NetworkedPlayerInfo_get_PlayerName(p.validate().get_PlayerData(), NULL))), ImVec4(0.f, 1.f, 1.f, 1.f));
+                                break;
                             }
-                            else {
-                                Toasts::AddToast("Allow Player to NoClip", std::format("Allowed {} players to NoClip!", selectedPlayers.size()),
-                                    ImVec4(0.f, 1.f, 1.f, 1.f));
-                            }
+                        }
+                        else {
+                            Toasts::AddToast("Allow Player to NoClip", std::format("Allowed {} players to NoClip!", selectedPlayers.size()),
+                                ImVec4(0.f, 1.f, 1.f, 1.f));
                         }
                     }
 

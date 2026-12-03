@@ -12099,6 +12099,129 @@ namespace app {
     };
 #pragma endregion
 
+#pragma region ReferenceDataManager
+    struct DestroyableSingleton_1_ReferenceDataManager___Fields {
+        struct MonoBehaviour__Fields _;
+        bool DontDestroy;
+    };
+
+    struct DestroyableSingleton_1_ReferenceDataManager_ {
+        struct DestroyableSingleton_1_ReferenceDataManager___Class* klass;
+        MonitorData* monitor;
+        struct DestroyableSingleton_1_ReferenceDataManager___Fields fields;
+    };
+
+    struct DestroyableSingleton_1_ReferenceDataManager___VTable {
+        VirtualInvokeData Equals;
+        VirtualInvokeData Finalize;
+        VirtualInvokeData GetHashCode;
+        VirtualInvokeData ToString;
+        VirtualInvokeData Awake;
+        VirtualInvokeData OnDestroy;
+    };
+
+    struct DestroyableSingleton_1_ReferenceDataManager___StaticFields {
+        struct ReferenceDataManager* _instance;
+    };
+
+    struct DestroyableSingleton_1_ReferenceDataManager___Class {
+        Il2CppClass_0 _0;
+        Il2CppRuntimeInterfaceOffsetPair* interfaceOffsets;
+        struct DestroyableSingleton_1_ReferenceDataManager___StaticFields* static_fields;
+        const Il2CppRGCTXData* rgctx_data;
+        Il2CppClass_1 _1;
+        struct DestroyableSingleton_1_ReferenceDataManager___VTable vtable;
+    };
+
+    struct ReferenceDataManager__Fields {
+        struct DestroyableSingleton_1_ReferenceDataManager___Fields _;
+        struct AssetReference* referenceDataAsset;
+        bool showLoadingBar;
+        struct Dictionary_2_StoreTab_System_String_* StoreTabVersions;
+        struct ReferenceData* _Refdata_k__BackingField;
+    };
+
+    struct ReferenceDataManager {
+        struct ReferenceDataManager__Class* klass;
+        MonitorData* monitor;
+        struct ReferenceDataManager__Fields fields;
+    };
+
+    struct ReferenceDataManager__VTable {
+        VirtualInvokeData Equals;
+        VirtualInvokeData Finalize;
+        VirtualInvokeData GetHashCode;
+        VirtualInvokeData ToString;
+        VirtualInvokeData Awake;
+        VirtualInvokeData OnDestroy;
+    };
+
+    struct ReferenceDataManager__StaticFields {
+    };
+
+    struct ReferenceDataManager__Class {
+        Il2CppClass_0 _0;
+        Il2CppRuntimeInterfaceOffsetPair* interfaceOffsets;
+        struct ReferenceDataManager__StaticFields* static_fields;
+        const Il2CppRGCTXData* rgctx_data;
+        Il2CppClass_1 _1;
+        struct ReferenceDataManager__VTable vtable;
+    };
+
+    struct ReferenceData__Fields {
+        void* _;
+        struct String* userFacingVersion;
+        int32_t privacyPolicyVersion;
+        struct TextAsset* credits;
+        struct List_1_CosmicubeData_* cosmicubes;
+        struct List_1_StarBundle_* starBundles;
+        struct List_1_PetData_* pets;
+        struct List_1_HatData_* hats;
+        struct List_1_SkinData_* skins;
+        struct List_1_VisorData_* visors;
+        struct List_1_NamePlateData_* nameplates;
+        struct List_1_BundleData_* bundles;
+        struct List_1_CosmeticData_* CosmeticBlacklist;
+        struct List_1_CosmeticData_* LongModeBlacklist;
+        struct List_1_TranslatedImageSet_* languages;
+        struct List_1_FeaturedItemGroup_* FeaturedItemGroups;
+        struct CosmeticGroups* Groups;
+        void* AprilFoolLimitedTime;
+        struct String* StoreBundlesVersion;
+        struct String* StoreHatsVersion;
+        struct String* StoreOutfitsVersion;
+        struct String* StorePetsVersion;
+        struct String* StoreNameplatesVersion;
+        struct String* StoreVisorsVersion;
+        struct String* StoreCubesVersion;
+    };
+
+    struct ReferenceData {
+        struct ReferenceData__Class* klass;
+        MonitorData* monitor;
+        struct ReferenceData__Fields fields;
+    };
+
+    struct ReferenceData__VTable {
+        VirtualInvokeData Equals;
+        VirtualInvokeData Finalize;
+        VirtualInvokeData GetHashCode;
+        VirtualInvokeData ToString;
+    };
+
+    struct ReferenceData__StaticFields {
+    };
+
+    struct ReferenceData__Class {
+        Il2CppClass_0 _0;
+        Il2CppRuntimeInterfaceOffsetPair* interfaceOffsets;
+        struct ReferenceData__StaticFields* static_fields;
+        const Il2CppRGCTXData* rgctx_data;
+        Il2CppClass_1 _1;
+        struct ReferenceData__VTable vtable;
+    };
+#pragma endregion
+
     typedef Il2CppReflectionMethod MonoMethod;
 
     typedef Il2CppObject ImpostorRole;

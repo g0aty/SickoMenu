@@ -124,11 +124,13 @@ static void onGameEnd() {
         State.SpeedrunOver = false;
         State.JoinedLobby = false;
         State.SpamZiplineEveryone = false;
+        State.KillImmunityForEveryone = false;
         State.AntiExploit_IsTeleportingSelf = false;
         State.AntiExploit_IsClimbingZipline = false;
 
         State.ColorCycledPlayers.clear();
         State.VoteImmunePlayers.clear();
+        State.KillImmunePlayers.clear();
 
         drawing_t& instance = Esp::GetDrawing();
         synchronized(instance.m_DrawingMutex) {
@@ -1840,6 +1842,11 @@ void dAmongUsClient_OnPlayerLeft(AmongUsClient* __this, ClientData* data, Discon
 
                 if (State.VoteRedirectTargets.find(playerId) != State.VoteRedirectTargets.end())
                     State.VoteRedirectTargets.erase(playerId);
+            }
+
+            auto killIt = std::find(State.KillImmunePlayers.begin(), State.KillImmunePlayers.end(), playerId);
+            if (killIt != State.KillImmunePlayers.end()) {
+                State.KillImmunePlayers.erase(killIt);
             }
 
             auto cpiIt = std::find(State.checkedPlayerIds.begin(), State.checkedPlayerIds.end(), playerId);

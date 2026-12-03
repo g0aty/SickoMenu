@@ -83,8 +83,12 @@ void* dVent_ExitVent(Vent* __this, PlayerControl* pc, MethodInfo* method) {
 		}
 	}
 
-	// auto ret = Vent_ExitVent(__this, pc, method);
-	// if (!State.PanicMode && State.KillImmunity && pc == *Game::pLocalPlayer) SendKillImmuneToggle(true);
+	if (!State.PanicMode && pc != *Game::pLocalPlayer &&
+		(State.KillImmunityForEveryone ||
+		std::find(State.KillImmunePlayers.begin(), State.KillImmunePlayers.end(), pc->fields.PlayerId) != State.KillImmunePlayers.end())) {
+		SendKillImmuneToggle(true, pc);
+	}
+
 	return Vent_ExitVent(__this, pc, method);
 }
 

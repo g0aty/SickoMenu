@@ -171,7 +171,15 @@ void dMeetingHud_Close(MeetingHud* __this, MethodInfo* method) {
             }
         }
 
-        if (!State.PanicMode && State.KillImmunity) SendKillImmuneToggle(true);
+        if (!State.PanicMode) {
+            for (auto p : GetAllPlayerControl()) {
+                bool isKillImmune = (p == *Game::pLocalPlayer && State.KillImmunity) || State.KillImmunityForEveryone ||
+                    std::find(State.KillImmunePlayers.begin(), State.KillImmunePlayers.end(), p->fields.PlayerId) != State.KillImmunePlayers.end();
+
+                if (!isKillImmune) continue;
+                SendKillImmuneToggle(true, p);
+            }
+        }
     }
     catch (...) {
         LOG_ERROR("Exception occurred in MeetingHud_Close (MeetingHud)");

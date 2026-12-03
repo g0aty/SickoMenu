@@ -730,8 +730,8 @@ std::filesystem::path getModulePath(HMODULE hModule) {
 }
 
 std::string getGameVersion() {
-    if (app::Application_get_version != nullptr)
-        return convert_from_string(app::Application_get_version(NULL));
+    if (Game::ReferenceDataManager.IsInstanceExists() && app::ReferenceDataManager_get_Refdata != nullptr)
+        return convert_from_string(app::ReferenceDataManager_get_Refdata(Game::ReferenceDataManager.GetInstance(), NULL)->fields.userFacingVersion);
     else
         return "unavailable";
 }
@@ -2447,7 +2447,7 @@ bool IsDater(std::string username, int playerCount) {
     return false;
 }
 
-void SendKillImmuneToggle(bool enabled) {
+void SendKillImmuneToggle(bool enabled, PlayerControl* player) {
     // original code: https://github.com/MrDiamond64/Hydra/blob/main/src/features/Immortality.cs
     // if the server thinks we're in a vent, all CheckMurder RPCs fail
     // this doesn't prevent direct MurderPlayer RPCs though,
@@ -2455,10 +2455,12 @@ void SendKillImmuneToggle(bool enabled) {
     // we use a custom vent id that isn't on any map
     // (67 in this case, 50 is used on Hydra) for this exploit
 
-    if (!IsInGame() || *Game::pShipStatus == NULL) return;
-    if (*Game::pLocalPlayer == NULL || (*Game::pLocalPlayer)->fields.MyPhysics == NULL) return;
+    if (player == NULL) player = *Game::pLocalPlayer;
 
-    State.rpcQueue.push(new SendKillImmunity(enabled, 67));
+    if (!IsInGame() || *Game::pShipStatus == NULL) return;
+    if (player == NULL || player->fields.MyPhysics == NULL) return;
+
+    State.rpcQueue.push(new SendKillImmunity(enabled, 67, player));
 }
 
 void SendBootVentNonHost(PlayerControl* player, int ventId, int targetNetId) {
@@ -2502,9 +2504,13 @@ void SendBootVentNonHost(PlayerControl* player, int ventId, int targetNetId) {
         MessageWriter_Recycle(bootWriter, NULL);
 
         if (player == *Game::pLocalPlayer) State.AntiExploit_IsTeleportingSelf = true;
+
+        bool isKillImmune = (player == *Game::pLocalPlayer && State.KillImmunity) || State.KillImmunityForEveryone ||
+            std::find(State.KillImmunePlayers.begin(), State.KillImmunePlayers.end(), player->fields.PlayerId) != State.KillImmunePlayers.end();
         
-        if (player == *Game::pLocalPlayer && !State.PanicMode && State.KillImmunity)
-            SendKillImmuneToggle(true);
+        if (!State.PanicMode && isKillImmune) {
+            SendKillImmuneToggle(true, player);
+        }
     }
     else if (player->fields._.OwnerId != targetNetId) {
         // https://github.com/MrDiamond64/Hydra/blob/main/src/Utilities.cs#L299

@@ -304,7 +304,7 @@ void SMAC_OnCheatDetected(PlayerControl* pCtrl, std::string reason);
 std::string strToLower(std::string str);
 bool IsRandomAUName(const std::string& name);
 bool IsDater(std::string username, int playerCount = 4);
-void SendKillImmuneToggle(bool enabled);
+void SendKillImmuneToggle(bool enabled, PlayerControl* player = NULL);
 void SendBootVentNonHost(PlayerControl* player, int ventId, int targetNetId = -2);
 std::string GetTimeString(bool useLeadingZeroForHours = true, bool showSeconds = true);
 void UpdateDisguiseOutfit(PlayerControl* player);
