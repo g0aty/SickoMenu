@@ -5149,21 +5149,20 @@ namespace app {
         MethodInfo* _22_System_Collections_Generic_KeyValuePair_TKey__TValue__get_Key;
         Il2CppClass* _23_System_Collections_Generic_KeyValuePair_TKey__TValue_;
         MethodInfo* _24_System_Collections_Generic_KeyValuePair_TKey__TValue__get_Value;
-        MethodInfo* _25_System_Collections_Generic_Dictionary_TKey__TValue___ctor;
-        Il2CppClass* _26_System_Collections_Generic_Dictionary_KeyCollection_TKey__TValue_;
-        MethodInfo* _27_System_Collections_Generic_Dictionary_KeyCollection_TKey__TValue___ctor;
-        Il2CppClass* _28_System_Collections_Generic_ICollection_TKey_;
-        Il2CppClass* _29_System_Collections_Generic_IEnumerable_TKey_;
-        Il2CppClass* _30_System_Collections_Generic_Dictionary_ValueCollection_TKey__TValue_;
-        MethodInfo* _31_System_Collections_Generic_Dictionary_ValueCollection_TKey__TValue___ctor;
-        Il2CppClass* _32_System_Collections_Generic_ICollection_TValue_;
-        Il2CppClass* _33_System_Collections_Generic_IEnumerable_TValue_;
-        MethodInfo* _34_System_Collections_Generic_Dictionary_TKey__TValue__FindEntry;
-        MethodInfo* _35_System_Collections_Generic_Dictionary_TKey__TValue__TryInsert;
-        MethodInfo* _36_System_Collections_Generic_EqualityComparer_TValue__get_Default;
+        Il2CppClass* _25_System_Collections_Generic_Dictionary_KeyCollection_TKey__TValue_;
+        MethodInfo* _26_System_Collections_Generic_Dictionary_KeyCollection_TKey__TValue___ctor;
+        Il2CppClass* _27_System_Collections_Generic_ICollection_TKey_;
+        Il2CppClass* _28_System_Collections_Generic_IEnumerable_TKey_;
+        Il2CppClass* _29_System_Collections_Generic_Dictionary_ValueCollection_TKey__TValue_;
+        MethodInfo* _30_System_Collections_Generic_Dictionary_ValueCollection_TKey__TValue___ctor;
+        Il2CppClass* _31_System_Collections_Generic_ICollection_TValue_;
+        Il2CppClass* _32_System_Collections_Generic_IEnumerable_TValue_;
+        MethodInfo* _33_System_Collections_Generic_Dictionary_TKey__TValue__FindEntry;
+        MethodInfo* _34_System_Collections_Generic_Dictionary_TKey__TValue__TryInsert;
+        MethodInfo* _35_System_Collections_Generic_EqualityComparer_TValue__get_Default;
+        Il2CppClass* _36_System_Collections_Generic_EqualityComparer_TValue_;
         Il2CppClass* _37_System_Collections_Generic_EqualityComparer_TValue_;
-        Il2CppClass* _38_System_Collections_Generic_EqualityComparer_TValue_;
-        MethodInfo* _39_System_Collections_Generic_EqualityComparer_TValue__Equals;
+        MethodInfo* _38_System_Collections_Generic_EqualityComparer_TValue__Equals;
     };
 #pragma endregion
 
@@ -10820,6 +10819,7 @@ namespace app {
         struct Color NewRequestColor;
         struct Color NoRequestsColor;
         struct GameObject* AddFriendObjects;
+        void* reportScreen;
         struct UiElement* BackButton;
         struct UiElement* DefaultButtonSelected;
         struct List_1_UiElement_* ControllerSelectable;
