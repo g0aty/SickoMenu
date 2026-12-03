@@ -512,9 +512,8 @@ public:
 class RpcForceSickoChat : public RPCInterface {
 	PlayerSelection target;
 	std::string msg;
-	bool completeForce;
 public:
-	RpcForceSickoChat(const PlayerSelection& target, std::string_view msg, bool completeForce = false);
+	RpcForceSickoChat(const PlayerSelection& target, std::string_view msg);
 	virtual void Process() override;
 };
 

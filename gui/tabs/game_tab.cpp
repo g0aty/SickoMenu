@@ -481,10 +481,10 @@ namespace GameTab {
                     auto player = (!State.SafeMode && State.playerToChatAs.has_value()) ?
                         State.playerToChatAs.validate().get_PlayerControl() : *Game::pLocalPlayer;
                     if (IsInGame()) {
-                        State.rpcQueue.push(new RpcForceSickoChat(PlayerSelection(player), State.chatMessage, true));
+                        State.rpcQueue.push(new RpcForceSickoChat(PlayerSelection(player), State.chatMessage));
                     }
                     else if (IsInLobby()) {
-                        State.lobbyRpcQueue.push(new RpcForceSickoChat(PlayerSelection(player), State.chatMessage, true));
+                        State.lobbyRpcQueue.push(new RpcForceSickoChat(PlayerSelection(player), State.chatMessage));
                     }
                 }
             }

@@ -652,23 +652,20 @@ void RpcForceDetectAum::Process()
     InnerNetClient_FinishRpcImmediately((InnerNetClient*)(*Game::pAmongUsClient), rpcMessage, NULL);
 }
 
-RpcForceSickoChat::RpcForceSickoChat(const PlayerSelection& target, std::string_view msg, bool completeForce)
+RpcForceSickoChat::RpcForceSickoChat(const PlayerSelection& target, std::string_view msg)
 {
     this->target = target;
     this->msg = msg;
-    this->completeForce = completeForce;
 }
 
 void RpcForceSickoChat::Process()
 {
+    if (msg.empty()) return;
+
     PlayerControl* player = target.validate().get_PlayerControl();
-    String* playerName = NetworkedPlayerInfo_get_PlayerName(target.validate().get_PlayerData(), NULL);
-    MessageWriter* rpcMessage = InnerNetClient_StartRpcImmediately((InnerNetClient*)(*Game::pAmongUsClient), (completeForce ? player : *Game::pLocalPlayer)->fields._.NetId, 101, SendOption__Enum::Reliable, -1, NULL);
-    auto outfit = GetPlayerOutfit(GetPlayerData(player));
-    //aum only checks for the player name and color, so we can send in anything we want (even as ourselves)
-    MessageWriter_WriteString(rpcMessage, playerName, NULL);
+    // 4020 is just 180 as uint8_t, just picked it cuz funni
+    MessageWriter* rpcMessage = InnerNetClient_StartRpcImmediately((InnerNetClient*)(*Game::pAmongUsClient), player->fields._.NetId, 4020, SendOption__Enum::Reliable, -1, NULL);
     MessageWriter_WriteString(rpcMessage, convert_to_string(msg), NULL);
-    MessageWriter_WriteInt32(rpcMessage, outfit->fields.ColorId, NULL);
     InnerNetClient_FinishRpcImmediately((InnerNetClient*)(*Game::pAmongUsClient), rpcMessage, NULL);
 
     State.IsProcessingSickoChat = true;

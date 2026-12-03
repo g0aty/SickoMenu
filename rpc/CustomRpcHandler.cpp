@@ -21,24 +21,24 @@ void HandleRpc(PlayerControl* player, uint8_t callId, MessageReader* reader) {
 
 	uint8_t playerId = player->fields.PlayerId; //true mod detection
 
-	if (callId == 101) {
+	if (callId == (uint8_t)4020) {
 		if (State.PanicMode || !State.ReadAndSendSickoChat) return;
 
 		using namespace std::chrono;
 
 		auto now = steady_clock::now();
-		if (duration_cast<seconds>(now - State.lastRpc101WindowStart).count() >= 1) {
-			State.lastRpc101WindowStart = now;
-			State.rpc101Counter = 0;
+		if (duration_cast<seconds>(now - State.lastRpc4020WindowStart).count() >= 1) {
+			State.lastRpc4020WindowStart = now;
+			State.Rpc4020Counter = 0;
 		}
 
-		if (++State.rpc101Counter > State.RPC101_LIMIT) {
+		if (++State.Rpc4020Counter > State.Rpc4020_LIMIT) {
 			if (player && player != *Game::pLocalPlayer) {
 				int32_t playerId = player->fields.PlayerId;
 
-				auto it = State.Rpc101OverloadTimestamps.find(playerId);
-				if (it == State.Rpc101OverloadTimestamps.end() || duration_cast<seconds>(now - it->second).count() >= 3) {
-					State.Rpc101OverloadTimestamps[playerId] = now;
+				auto it = State.Rpc4020OverloadTimestamps.find(playerId);
+				if (it == State.Rpc4020OverloadTimestamps.end() || duration_cast<seconds>(now - it->second).count() >= 3) {
+					State.Rpc4020OverloadTimestamps[playerId] = now;
 
 					std::string name = RemoveHtmlTags(convert_from_string(GetPlayerOutfit(GetPlayerData(player))->fields.PlayerName));
 					std::string actionMessage = std::format("{} has exceeded the rate-limit of SickoChat!", name);
@@ -49,9 +49,7 @@ void HandleRpc(PlayerControl* player, uint8_t callId, MessageReader* reader) {
 			return;
 		}
 
-		std::string playerName = SafelyReadString(reader);
 		std::string message = SafelyReadString(reader);
-		uint32_t colorId = MessageReader_ReadInt32(reader, NULL);
 
 		if (message.empty()) return;
 
@@ -71,7 +69,7 @@ void HandleRpc(PlayerControl* player, uint8_t callId, MessageReader* reader) {
 			local->fields.IsDead = false;
 		}
 
-		STREAM_DEBUG("SickoChat RPC from " << playerName << " (RPC sent by " << ToString((Game::PlayerId)player->fields.PlayerId) << ")");
+		STREAM_DEBUG("SickoChat RPC received from " << ToString((Game::PlayerId)player->fields.PlayerId));
 	}
 
 	if (State.modUsers.find(playerId) != State.modUsers.end()) return;

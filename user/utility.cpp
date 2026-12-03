@@ -361,7 +361,7 @@ bool IsChatCensored() {
 }
 
 std::string GetHostUsername(bool colored) {
-    if (IsInGame() || IsInLobby() && !colored)
+    if ((IsInGame() || IsInLobby()) && !colored)
         return convert_from_string(InnerNetClient_GetHost((InnerNetClient*)(*Game::pAmongUsClient), NULL)->fields.PlayerName);
     if (IsInGame() || IsInLobby()) {
         Color32 color = GetPlayerColor(GetPlayerOutfit(GetPlayerData(InnerNetClient_GetHost((InnerNetClient*)(*Game::pAmongUsClient), NULL)->fields.Character))->fields.ColorId);

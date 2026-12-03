@@ -1194,9 +1194,9 @@ void dChatController_SendFreeChat(ChatController* __this, MethodInfo* method) {
 	if (!State.PanicMode) {
 		State.WasPreviousMessageCommand = true;
 		auto playerToChatAs = (!State.SafeMode && State.activeChatSpoof && State.playerToChatAs.has_value()) ? State.playerToChatAs.validate().get_PlayerControl() : *Game::pLocalPlayer;
-		if (State.ReadAndSendSickoChat && chatTextLower.substr(0, 4) == "/sc " && chatText.substr(4) != "") {
-			if (IsInGame()) State.rpcQueue.push(new RpcForceSickoChat(PlayerSelection(playerToChatAs), chatText.substr(4), true));
-			if (IsInLobby()) State.lobbyRpcQueue.push(new RpcForceSickoChat(PlayerSelection(playerToChatAs), chatText.substr(4), true));
+		if (State.ReadAndSendSickoChat && chatTextLower.substr(0, 4) == "/sc " && !chatText.substr(4).empty()) {
+			if (IsInGame()) State.rpcQueue.push(new RpcForceSickoChat(PlayerSelection(playerToChatAs), chatText.substr(4)));
+			if (IsInLobby()) State.lobbyRpcQueue.push(new RpcForceSickoChat(PlayerSelection(playerToChatAs), chatText.substr(4)));
 			return; //we don't want the chat to know we're using "aum"
 		}
 
@@ -1291,21 +1291,27 @@ void dChatController_SendFreeChat(ChatController* __this, MethodInfo* method) {
 			return;
 		}
 
-		if (State.activeWhisper && State.playerToWhisper.has_value()) {
+		PlayerControl* playerToWhisperTo = State.playerToWhisper.get_PlayerControl().value_or(nullptr);
+		if (State.activeWhisper && playerToWhisperTo != nullptr) {
 			MessageWriter* writer = InnerNetClient_StartRpcImmediately((InnerNetClient*)(*Game::pAmongUsClient),
 				playerToChatAs->fields._.NetId, uint8_t(RpcCalls__Enum::SendChat), SendOption__Enum::Reliable,
-				State.playerToWhisper.get_PlayerControl().value_or(nullptr)->fields._.OwnerId, NULL);
-			std::string whisperMsg = std::format("{} whispers to you:\n{}",
-				RemoveHtmlTags(convert_from_string(NetworkedPlayerInfo_get_PlayerName(GetPlayerData(*Game::pLocalPlayer), NULL))),
-				chatText);
-			if (whisperMsg.length() <= 100 || !State.SafeMode)
-				MessageWriter_WriteString(writer, convert_to_string(whisperMsg), NULL);
-			else MessageWriter_WriteString(writer, convert_to_string(chatText), NULL);
+				playerToWhisperTo->fields._.OwnerId, NULL);
+			MessageWriter_WriteString(writer, convert_to_string(chatText), NULL);
 			InnerNetClient_FinishRpcImmediately((InnerNetClient*)(*Game::pAmongUsClient), writer, NULL);
 
-			std::string whisperMsgSelf = std::format("You whisper to {}:\n{}",
-				RemoveHtmlTags(convert_from_string(NetworkedPlayerInfo_get_PlayerName(State.playerToWhisper.get_PlayerData().value_or(nullptr), NULL))),
-				chatText);
+			auto targetData = GetPlayerData(playerToWhisperTo);
+
+			app::NetworkedPlayerInfo_PlayerOutfit* outfit = GetPlayerOutfit(targetData);
+			std::string colorCode = "<#000>";
+			if (outfit != nullptr) {
+				Color32 playerColor = GetPlayerColor(outfit->fields.ColorId);
+				colorCode = std::format("<#{:02x}{:02x}{:02x}7F>",
+					playerColor.r, playerColor.g, playerColor.b);
+			}
+
+			std::string whisperMsgSelf = std::format("{}\n<size=50%><alpha=#7F>(Only {}{}</color><alpha=#7F> can see this message)</color></size>",
+				chatText, colorCode,
+				RemoveHtmlTags(convert_from_string(NetworkedPlayerInfo_get_PlayerName(targetData, NULL))));
 			dChatController_AddChat(Game::HudManager.GetInstance()->fields.Chat, playerToChatAs, convert_to_string(whisperMsgSelf), false, NULL);
 		}
 		else if (!State.SafeMode && State.activeChatSpoof && State.playerToChatAs.has_value()) {

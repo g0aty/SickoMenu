@@ -2026,8 +2026,8 @@ namespace PlayersTab {
                         if (!State.SafeMode) {
                             static std::string scMessage = "";
                             if (AnimatedButton("Force SickoChat")) {
-                                if (IsInGame()) State.rpcQueue.push(new RpcForceSickoChat(selectedPlayer, scMessage, !State.SafeMode));
-                                if (IsInLobby()) State.lobbyRpcQueue.push(new RpcForceSickoChat(selectedPlayer, scMessage, !State.SafeMode));
+                                if (IsInGame()) State.rpcQueue.push(new RpcForceSickoChat(selectedPlayer, scMessage));
+                                if (IsInLobby()) State.lobbyRpcQueue.push(new RpcForceSickoChat(selectedPlayer, scMessage));
                             }
 
                             InputString("SC Message", &scMessage);

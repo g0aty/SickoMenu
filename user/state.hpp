@@ -883,10 +883,10 @@ public:
     bool BypassVisualTasks = false;
 
     // Anti-Overload [RPC 101 | Dependencies]
-    std::unordered_map<int32_t, std::chrono::steady_clock::time_point> Rpc101OverloadTimestamps;
-    std::chrono::steady_clock::time_point lastRpc101WindowStart = std::chrono::steady_clock::now();
-    int rpc101Counter = 0;
-    const int RPC101_LIMIT = 30;
+    std::unordered_map<int32_t, std::chrono::steady_clock::time_point> Rpc4020OverloadTimestamps;
+    std::chrono::steady_clock::time_point lastRpc4020WindowStart = std::chrono::steady_clock::now();
+    int Rpc4020Counter = 0;
+    const int Rpc4020_LIMIT = 30;
 
     // Task anomaly detection [SMAC | Dependencies]
     std::unordered_map<uint8_t, std::chrono::steady_clock::time_point> lastTaskCompletionTime;
