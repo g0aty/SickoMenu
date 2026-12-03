@@ -564,9 +564,9 @@ namespace SettingsTab {
 				State.Save();
 			}
 
-			ImGui::Dummy(ImVec2(2.f, 2.f) * State.dpiScale);
+			/*ImGui::Dummy(ImVec2(2.f, 2.f) * State.dpiScale);
 
-			SteppedSliderFloat("In-Game Darkness", &State.DarkOverlayAlpha, 0.f, 0.6f, 0.05f, "%.2f", ImGuiSliderFlags_Logarithmic | ImGuiSliderFlags_NoInput);
+			SteppedSliderFloat("In-Game Darkness", &State.DarkOverlayAlpha, 0.f, 0.6f, 0.05f, "%.2f", ImGuiSliderFlags_Logarithmic | ImGuiSliderFlags_NoInput);*/
 
 			ImGui::Dummy(ImVec2(4.f, 4.f) * State.dpiScale);
 

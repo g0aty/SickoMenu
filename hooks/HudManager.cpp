@@ -138,7 +138,7 @@ void dHudManager_Update(HudManager* __this, MethodInfo* method) {
         Color uiCol = (!State.PanicMode && State.DarkMode) ? Color(0.5f, 0.5f, 0.5f, 1.f) :
             Palette__TypeInfo->static_fields->White;
 
-        if (__this->fields.FullScreen != NULL) {
+        /*if (__this->fields.FullScreen != NULL) {
             auto clonedFullScreen = GameObject_Find(convert_to_string("FullScreen500(Clone)"), NULL);
             if (clonedFullScreen == NULL) {
                 auto go = Component_get_gameObject((Component_1*)__this->fields.FullScreen, NULL);
@@ -177,7 +177,8 @@ void dHudManager_Update(HudManager* __this, MethodInfo* method) {
                 Color col = Color(0.f, 0.f, 0.f, alpha);
                 SpriteRenderer_set_color(clonedSprite, col, NULL);\
             }
-        }
+        }*/
+        // TODO: find a better way of implementing a dark overlay (Dear IMGUI is ruled out, since it draws over in-game elements as well)
 
         ChangeOtherHudObjectColors(__this, uiCol);
 
