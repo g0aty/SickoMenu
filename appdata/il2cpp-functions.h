@@ -318,6 +318,8 @@ DO_APP_FUNC(void, SabotageSystemType_SetInitialSabotageCooldown, (SabotageSystem
 DO_APP_FUNC(PlayerControl*, NetworkedPlayerInfo_get_Object, (NetworkedPlayerInfo* __this, MethodInfo* method), "Assembly-CSharp, PlayerControl NetworkedPlayerInfo::get_Object()");
 DO_APP_FUNC(NetworkedPlayerInfo_PlayerOutfit*, NetworkedPlayerInfo_get_DefaultOutfit, (NetworkedPlayerInfo* __this, MethodInfo* method), "Assembly-CSharp, NetworkedPlayerInfo.PlayerOutfit NetworkedPlayerInfo::get_DefaultOutfit()");
 DO_APP_FUNC(String*, NetworkedPlayerInfo_get_PlayerName, (NetworkedPlayerInfo* __this, MethodInfo* method), "Assembly-CSharp, System.String NetworkedPlayerInfo::get_PlayerName()");
+DO_APP_FUNC(String*, NetworkedPlayerInfo_GetPlayerName, (NetworkedPlayerInfo* __this, PlayerOutfitType__Enum outfitType, MethodInfo* method), "Assembly-CSharp, System.String NetworkedPlayerInfo::GetPlayerName(PlayerOutfitType)");
+// note: GetPlayerName takes the PlayerOutfitType as an argument, while get_PlayerName doesn't
 
 DO_APP_FUNC(void, AccountManager_UpdateKidAccountDisplay, (AccountManager* __this, MethodInfo* method), "Assembly-CSharp, System.Void AccountManager::UpdateKidAccountDisplay()");
 DO_APP_FUNC(String*, AccountManager_GetRandomName, (AccountManager* __this, MethodInfo* method), "Assembly-CSharp, System.String AccountManager::GetRandomName()");
@@ -554,6 +556,7 @@ DO_APP_FUNC(void, PlayerControl_RawSetHat, (PlayerControl* __this, String* hatId
 DO_APP_FUNC(void, PlayerControl_RawSetVisor, (PlayerControl* __this, String* visorId, int32_t colorId, MethodInfo* method), "Assembly-CSharp, System.Void PlayerControl::RawSetVisor(System.String, System.Int32)");
 DO_APP_FUNC(void, PlayerControl_RawSetSkin, (PlayerControl* __this, String* skinId, int32_t color, MethodInfo* method), "Assembly-CSharp, System.Void PlayerControl::RawSetSkin(System.String, System.Int32)");
 DO_APP_FUNC(void, PlayerControl_RawSetPet, (PlayerControl* __this, String* petId, int32_t colorId, MethodInfo* method), "Assembly-CSharp, System.Void PlayerControl::RawSetPet(System.String, System.Int32)");
+DO_APP_FUNC(NetworkedPlayerInfo_PlayerOutfit*, PlayerControl_get_CurrentOutfit, (PlayerControl* __this, MethodInfo* method), "Assembly-CSharp, NetworkedPlayerInfo.PlayerOutfit PlayerControl::get_CurrentOutfit()");
 
 DO_APP_FUNC(void, FindAGameManager_Start, (FindAGameManager* __this, MethodInfo* method), "Assembly-CSharp, System.Void FindAGameManager::Start()");
 DO_APP_FUNC(void, FindAGameManager_Update, (FindAGameManager* __this, MethodInfo* method), "Assembly-CSharp, System.Void FindAGameManager::Update()");

@@ -287,6 +287,7 @@ void dRoleBehaviour_AppendTaskHint(RoleBehaviour* role, void* taskStringBuilder,
 // NOTE: the cooldown will be deducted below 0 on the next FixedUpdate call, and the duration can be anything
 
 void dEngineerRole_FixedUpdate(EngineerRole* __this, MethodInfo* method) {
+	if (State.ShowHookLogs) Log.HookDebug("Hook dEngineerRole_FixedUpdate executed", false);
 	float newCooldown = Time_get_deltaTime(NULL), newDuration = 30.f;
 
 	if (!State.PanicMode && (State.Engineer_NoVentCooldown || State.UnlockVents)) {
@@ -305,6 +306,7 @@ void dEngineerRole_FixedUpdate(EngineerRole* __this, MethodInfo* method) {
 }
 
 void dScientistRole_Update(ScientistRole* __this, MethodInfo* method) {
+	if (State.ShowHookLogs) Log.HookDebug("Hook dScientistRole_Update executed", false);
 	float newCooldown = Time_get_deltaTime(NULL), newDuration = 69421.f;
 	float defaultMaxDuration = GameOptions().GetFloat(FloatOptionNames__Enum::ScientistBatteryCharge, 1.f);
 
@@ -323,6 +325,7 @@ void dScientistRole_Update(ScientistRole* __this, MethodInfo* method) {
 }
 
 void dTrackerRole_FixedUpdate(TrackerRole* __this, MethodInfo* method) {
+	if (State.ShowHookLogs) Log.HookDebug("Hook dTrackerRole_FixedUpdate executed", false);
 	float newCooldown = Time_get_deltaTime(NULL), newDuration = 69421.f;
 	float defaultMaxDuration = GameOptions().GetFloat(FloatOptionNames__Enum::TrackerDuration, 1.f);
 
@@ -345,6 +348,7 @@ void dTrackerRole_FixedUpdate(TrackerRole* __this, MethodInfo* method) {
 }
 
 void dDetectiveRole_FixedUpdate(DetectiveRole* __this, MethodInfo* method) {
+	if (State.ShowHookLogs) Log.HookDebug("Hook dDetectiveRole_FixedUpdate executed", false);
 	float newCooldown = Time_get_deltaTime(NULL);
 
 	if (!State.PanicMode && State.Detective_NoInterrogateCooldown) {
@@ -357,6 +361,7 @@ void dDetectiveRole_FixedUpdate(DetectiveRole* __this, MethodInfo* method) {
 }
 
 void dGuardianAngelRole_FixedUpdate(GuardianAngelRole* __this, MethodInfo* method) {
+	if (State.ShowHookLogs) Log.HookDebug("Hook dGuardianAngelRole_FixedUpdate executed", false);
 	if (!State.PanicMode && State.GuardianAngel_NoProtectCooldown && (IsHost() || !State.SafeMode)) {
 		float newCooldown = Time_get_deltaTime(NULL);
 
@@ -369,6 +374,7 @@ void dGuardianAngelRole_FixedUpdate(GuardianAngelRole* __this, MethodInfo* metho
 }
 
 void dShapeshifterRole_FixedUpdate(ShapeshifterRole* __this, MethodInfo* method) {
+	if (State.ShowHookLogs) Log.HookDebug("Hook dShapeshifterRole_FixedUpdate executed", false);
 	static FieldInfo* durationField = il2cpp_class_get_field_from_name(((Il2CppObject*)__this)->klass, "durationSecondsRemaining");
 	float defaultMaxDuration = GameOptions().GetFloat(FloatOptionNames__Enum::ShapeshifterDuration, 1.f);
 	float newDuration = 69421.f;
@@ -381,6 +387,7 @@ void dShapeshifterRole_FixedUpdate(ShapeshifterRole* __this, MethodInfo* method)
 }
 
 void dSpiritGuideRole_FixedUpdate(SpiritGuideRole* __this, MethodInfo* method) {
+	if (State.ShowHookLogs) Log.HookDebug("Hook dSpiritGuideRole_FixedUpdate executed", false);
 	static FieldInfo* imageButtonsField = il2cpp_class_get_field_from_name(__this->klass, "selectedImageButtons");
 	auto selectedButtonsList = (List_1_SpiritGuideImageButton_*)il2cpp_field_get_value_object(imageButtonsField, __this);
 
@@ -401,6 +408,7 @@ void dSpiritGuideRole_FixedUpdate(SpiritGuideRole* __this, MethodInfo* method) {
 }
 
 void dGameManager_ReviveEveryoneFreeplay(GameManager* __this, MethodInfo* method) {
+	if (State.ShowHookLogs) Log.HookDebug("Hook dGameManager_ReviveEveryoneFreeplay executed", false);
 	GameManager_ReviveEveryoneFreeplay(__this, method);
 	State.MIG_ThemeChanged = true;
 	// when the freeplay game ends, roles are reset with RoleManager_SetRole, which is inlined

@@ -181,7 +181,7 @@ void dGameStartManager_Update(GameStartManager* __this, MethodInfo* method) {
 }
 
 void dGameStartManager_ResetStartState(GameStartManager* __this, MethodInfo* method) {
-    if (State.ShowHookLogs) Log.HookDebug("Hook dGameStartManager_Update executed", false);
+    if (State.ShowHookLogs) Log.HookDebug("Hook dGameStartManager_ResetStartState executed", false);
 
     if (!State.PanicMode && IsHost() && State.PreventJoinsResetStartState) return;
 
@@ -192,6 +192,7 @@ void dGameStartManager_ResetStartState(GameStartManager* __this, MethodInfo* met
 }
 
 void dGameStartManager_ReallyBegin(GameStartManager* __this, bool neverShow, MethodInfo* method) {
+    if (State.ShowHookLogs) Log.HookDebug("Hook dGameStartManager_ReallyBegin executed", false);
     GameStartManager_ReallyBegin(__this, neverShow, method);
     if (IsHost() && State.ModifyStartCountdown && !State.PanicMode) {
         State.StartCountdown = std::clamp(State.StartCountdown, 0, 127);

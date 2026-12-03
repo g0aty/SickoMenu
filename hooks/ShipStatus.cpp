@@ -18,7 +18,7 @@ float dShipStatus_CalculateLightRadius(ShipStatus* __this, NetworkedPlayerInfo* 
         State.ShouldSendMapSpawn = false;
         app::InnerNetClient_Spawn((app::InnerNetClient*)(*Game::pAmongUsClient),
             (app::InnerNetObject*)__this, -2, app::SpawnFlags__Enum::None, NULL);
-        Log.HookDebug(std::format("Adding {} to spawned map net IDs", __this->fields._.NetId));
+        // Log.HookDebug(std::format("Adding {} to spawned map net IDs", __this->fields._.NetId));
         State.spawnedMapIds.insert(__this->fields._.NetId);
     }
 
@@ -273,6 +273,7 @@ void dShipStatus_UpdateSystem(ShipStatus* __this, SystemTypes__Enum systemType, 
 }
 
 void dShipStatus_AddTasksFromList(ShipStatus* __this, int32_t* start, int32_t count, void* tasks, void* usedTaskTypes, List_1_NormalPlayerTask_* unusedTasks, MethodInfo* method) {
+    if (State.ShowHookLogs) Log.HookDebug("Hook dShipStatus_AddTasksFromList executed", false);
     if (!State.DisabledTaskTypes.empty()) {
         // unusedTasks is the list of tasks that are to be assigned to players
         il2cpp::List<List_1_NormalPlayerTask_> taskList = unusedTasks;

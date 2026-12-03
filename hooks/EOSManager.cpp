@@ -106,6 +106,7 @@ bool dEOSManager_IsFreechatAllowed(EOSManager* __this, MethodInfo* method)
 }
 
 QuickChatModes__Enum dMultiplayerSettingsData_get_ChatMode(MultiplayerSettingsData* __this, QuickChatModes__Enum value, MethodInfo* method) {
+	if (State.ShowHookLogs) Log.HookDebug("Hook dMultiplayerSettingsData_get_ChatMode executed", false);
 	bool commandsAllowed = (State.ReadAndSendSickoChat || State.ExtraCommands) && (IsInGame() || IsInLobby());
 	State.CurrentChatMode = MultiplayerSettingsData_get_ChatMode(__this, value, method);
 	return commandsAllowed ? QuickChatModes__Enum::FreeChatOrQuickChat : State.CurrentChatMode;

@@ -98,7 +98,7 @@ void dPlayerPhysics_RpcExitVent(PlayerPhysics* __this, int32_t id, MethodInfo* m
 }
 
 void dPlayerPhysics_BootFromVent(PlayerPhysics* __this, int32_t ventId, MethodInfo* method) {
-	if (State.ShowHookLogs) Log.HookDebug("Hook dPlayerPhysics_FixedUpdate executed", false);
+	if (State.ShowHookLogs) Log.HookDebug("Hook dPlayerPhysics_BootFromVent executed", false);
 
 	bool isLocal = __this->fields.myPlayer == *Game::pLocalPlayer;
 
@@ -108,9 +108,11 @@ void dPlayerPhysics_BootFromVent(PlayerPhysics* __this, int32_t ventId, MethodIn
 		return;
 	}
 
-	if (isLocal && !State.PanicMode && State.AntiExploit_UnauthorizedTeleports && !(*Game::pLocalPlayer)->fields.inVent)
+	if (isLocal && !State.PanicMode && State.AntiExploit_UnauthorizedTeleports && !(*Game::pLocalPlayer)->fields.inVent) {
+		if (!State.PanicMode && State.KillImmunity) SendKillImmuneToggle(true, *Game::pLocalPlayer);
 		return;
-	// we allowed to be booted out only while we are in a vent
+	}
+	// we're allowed to be booted out only while we are in a vent
 	// this is to prevent desyncing when someone cleans a vent that we are in
 
 	PlayerPhysics_BootFromVent(__this, ventId, method);

@@ -34,7 +34,7 @@ void dPlayerControl_CompleteTask(PlayerControl* __this, uint32_t idx, MethodInfo
             if (normalPlayerTask->fields._._Id_k__BackingField == idx) taskType = normalPlayerTask->fields._.TaskType;
 
         if (!taskType.has_value() && State.Enable_SMAC && State.SMAC_CheckTaskCompletion && IsInGame() && __this != *Game::pLocalPlayer) {
-            SMAC_OnCheatDetected(__this, "Abnormal Task Completion (Invalid Task Id)");
+            SMAC_OnCheatDetected(__this, "Abnormal Task Completion (Invalid Task ID)");
         }
 
         synchronized(Replay::replayEventMutex) {
@@ -173,14 +173,24 @@ void dPlayerControl_FixedUpdate(PlayerControl* __this, MethodInfo* method) {
                 checkPlatformSpoof(__this);
             }
 
-            auto outfit = GetPlayerOutfit(playerData, State.PanicMode || !State.NoDisguises || __this == *Game::pLocalPlayer);
-            auto client = InnerNetClient_GetClientFromCharacter((InnerNetClient*)(*Game::pAmongUsClient), __this, NULL);
-            std::string playerName = "<Unknown>";
-            if (outfit != NULL) {
-                playerName = convert_from_string(outfit->fields.PlayerName);
-                if (playerName.empty()) playerName = convert_from_string(NetworkedPlayerInfo_get_PlayerName(playerData, nullptr));
+            bool isMushroomMixedUp = false;
+
+            if (State.mapType == Settings::MapType::Fungle && GetPlayerTasks(*Game::pLocalPlayer).has_value()) {
+                for (auto task : GetPlayerTasks(*Game::pLocalPlayer).value()) {
+                    if (task->fields.TaskType == TaskTypes__Enum::MushroomMixupSabotage) {
+                        isMushroomMixedUp = true;
+                        // this fixes https://github.com/g0aty/SickoMenu/issues/560
+                        break;
+                    }
+                }
             }
-            else if (client != NULL) {
+
+            std::string playerName = convert_from_string(NetworkedPlayerInfo_GetPlayerName(playerData,
+                (!State.PanicMode && State.NoDisguises && __this != *Game::pLocalPlayer) || isMushroomMixedUp ?
+                PlayerOutfitType__Enum::Default : __this->fields._CurrentOutfitType_k__BackingField, NULL));
+            auto client = InnerNetClient_GetClientFromCharacter((InnerNetClient*)(*Game::pAmongUsClient), __this, NULL);
+
+            if (playerName.empty() && client != NULL) {
                 playerName = convert_from_string(client->fields.PlayerName);
                 PlayerControl_SetName(__this, client->fields.PlayerName, NULL);
             }
@@ -213,18 +223,6 @@ void dPlayerControl_FixedUpdate(PlayerControl* __this, MethodInfo* method) {
                         }
                         else nameDelay--;
                         playerName = GetCustomName(playerName, false, 0, offset);
-                    }
-                }
-            }
-
-            bool isMushroomMixedUp = false;
-
-            if (State.mapType == Settings::MapType::Fungle && GetPlayerTasks(*Game::pLocalPlayer).has_value()) {
-                for (auto task : GetPlayerTasks(*Game::pLocalPlayer).value()) {
-                    if (task->fields.TaskType == TaskTypes__Enum::MushroomMixupSabotage) {
-                        isMushroomMixedUp = true;
-                        // this fixes https://github.com/g0aty/SickoMenu/issues/560
-                        break;
                     }
                 }
             }
@@ -481,7 +479,7 @@ void dPlayerControl_FixedUpdate(PlayerControl* __this, MethodInfo* method) {
                 }
 
                 if (IsInGame() && !shouldSeeName) {
-                    playerName = "<#0000>" + RemoveHtmlTags(playerName) + "</color>";
+                    playerName = "<#0000>0</color>";
                 }
             }
 
@@ -806,7 +804,7 @@ void dPlayerControl_FixedUpdate(PlayerControl* __this, MethodInfo* method) {
                     espPlayerData.Color = AmongUsColorToImVec4(GetPlayerColor(outfit->fields.ColorId));
                 }
             }
-            
+
             if (outfit != NULL) {
                 espPlayerData.Name = convert_from_string(NetworkedPlayerInfo_get_PlayerName(playerData, nullptr));
             }
@@ -822,7 +820,7 @@ void dPlayerControl_FixedUpdate(PlayerControl* __this, MethodInfo* method) {
                 instance.m_Players[playerData->fields.PlayerId] = espPlayerData;
             }
         }
-        
+
         if (IsHost()) {
             if (State.KickAFK) {
                 static bool wasInMeetingLastFrame = false;
@@ -1355,27 +1353,27 @@ void dGameObject_SetActive(GameObject* __this, bool value, MethodInfo* method)
 {
     if (State.ShowHookLogs) Log.HookDebug("Hook dGameObject_SetActive executed", false);
     try {
-        if (!State.PanicMode) {
-            if ((IsInGame() || IsInLobby()) && !value) { //If we're already rendering it, lets skip checking if we should
-                for (auto player : GetAllPlayerControl()) {
-                    auto playerInfo = GetPlayerData(player);
-                    if (!playerInfo || !player->fields.cosmetics || !player->fields.visibilityItems) break; //This happens sometimes during loading
-                    if (((playerInfo->fields.IsDead && State.ShowGhosts) || (!playerInfo->fields.IsDead && player->fields.shouldAppearInvisible && State.ShowPhantoms)) ||
-                        (!playerInfo->fields.IsDead && State.RevealRoles))
-                    {
-                        auto nameObject = Component_get_gameObject((Component_1*)player->fields.cosmetics->fields.nameText, NULL);
-                        if (nameObject == __this) {
-                            value = true;
-                            break;
-                        }
+        if (!State.PanicMode && (IsInGame() || IsInLobby()) && !value) {
+            //If we're already rendering it, lets skip checking if we should
+            for (auto player : GetAllPlayerControl()) {
+                if (!player) continue;
+                auto playerInfo = GetPlayerData(player);
+                if (!playerInfo || !player->fields.cosmetics || !player->fields.visibilityItems) break; //This happens sometimes during loading
+                if (((playerInfo->fields.IsDead && State.ShowGhosts) || (!playerInfo->fields.IsDead && player->fields.shouldAppearInvisible && State.ShowPhantoms)) ||
+                    (!playerInfo->fields.IsDead && State.RevealRoles))
+                {
+                    auto nameObject = Component_get_gameObject((Component_1*)player->fields.cosmetics->fields.nameText, NULL);
+                    if (nameObject == __this) {
+                        value = true;
+                        break;
                     }
-                    else if ((playerInfo->fields.IsDead || (!playerInfo->fields.IsDead && player->fields.shouldAppearInvisible))
-                        && !State.RevealRoles) {
-                        auto nameObject = Component_get_gameObject((Component_1*)player->fields.cosmetics->fields.nameText, NULL);
-                        if (nameObject == __this) {
-                            value = false;
-                            break;
-                        }
+                }
+                else if ((playerInfo->fields.IsDead || (!playerInfo->fields.IsDead && player->fields.shouldAppearInvisible))
+                    && !State.RevealRoles) {
+                    auto nameObject = Component_get_gameObject((Component_1*)player->fields.cosmetics->fields.nameText, NULL);
+                    if (nameObject == __this) {
+                        value = false;
+                        break;
                     }
                 }
             }
@@ -1941,7 +1939,7 @@ void dPlayerControl_RawSetOutfit(PlayerControl* __this, NetworkedPlayerInfo_Play
 }
 
 void dPlayerControl_RpcSetStartCounter(PlayerControl* __this, int32_t secondsLeft, MethodInfo* method) {
-    if (State.ShowHookLogs) Log.HookDebug("Hook dPlayerControl_RawSetOutfit executed", false);
+    if (State.ShowHookLogs) Log.HookDebug("Hook dPlayerControl_RpcSetStartCounter executed", false);
 
     bool LocalInLobby = (*Game::pAmongUsClient)->fields._.NetworkMode == NetworkModes__Enum::LocalGame && (*Game::pAmongUsClient)->fields._.GameState == InnerNetClient_GameStates__Enum::Joined;
     if (State.SafeMode && !LocalInLobby) {

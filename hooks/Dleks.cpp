@@ -19,7 +19,7 @@ int32_t dConstants_1_GetBroadcastVersion(MethodInfo* method) {
     if (State.CurrentScene != "MainMenu" || State.ShouldIgnoreBroadcastVersionHook) {
         // This should not lead to unexpected behavior with unexpected disconnections
         return Constants_1_GetBroadcastVersion(method);
-        }
+    }
     int32_t baseVersion;
     if (State.SpoofAUVersion) {
         switch (State.FakeAUVersion) {

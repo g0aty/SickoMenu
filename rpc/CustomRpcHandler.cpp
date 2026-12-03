@@ -115,9 +115,9 @@ void HandleRpc(PlayerControl* player, uint8_t callId, MessageReader* reader) {
 	case (uint8_t)250:
 	{
 		if (State.modUsers.find(playerId) == State.modUsers.end()) {
-			State.modUsers.insert({ playerId, { "<#f00>KillNetwork [FAKE]</color>", "" } });
-			STREAM_DEBUG("RPC Received for a fake KillNetwork user from " << ToString((Game::PlayerId)playerId));
-			if (State.SMAC_CheckOtherCheats) SMAC_OnCheatDetected(player, "KillNetwork User");
+			State.modUsers.insert({ playerId, { "<#95a>PolarPatcher</color>", "" } });
+			STREAM_DEBUG("RPC Received for a PolarPatcher user from " << ToString((Game::PlayerId)playerId));
+			if (State.SMAC_CheckOtherCheats) SMAC_OnCheatDetected(player, "PolarPatcher User");
 		}
 	}
 	break;
@@ -179,18 +179,18 @@ void HandleRpc(PlayerControl* player, uint8_t callId, MessageReader* reader) {
 			STREAM_DEBUG("RPC Received for a TuffMenu user from " << ToString((Game::PlayerId)playerId));
 			if (State.SMAC_CheckOtherCheats) SMAC_OnCheatDetected(player, "TuffMenu User");
 			else if (IsHost()) InnerNetClient_KickPlayer((InnerNetClient*)(*Game::pAmongUsClient), player->fields._.OwnerId, true, NULL);
+			// let's not give attention to these token-maxxers, shall we?
 		}
 	}
 	break;
 	case (uint8_t)242:
 	{
 		if (State.modUsers.find(playerId) == State.modUsers.end()) {
-			State.modUsers.insert({ playerId, { "<#95a>SlopturneMenu</color>", "" } });
-			STREAM_DEBUG("RPC Received for a SlopturneMenu user from " << ToString((Game::PlayerId)playerId));
-			if (State.SMAC_CheckOtherCheats) SMAC_OnCheatDetected(player, "SlopturneMenu User");
-			else if (IsHost()) InnerNetClient_KickPlayer((InnerNetClient*)(*Game::pAmongUsClient), player->fields._.OwnerId, true, NULL);
+			State.modUsers.insert({ playerId, { "<#a09>NocturneMenu</color>", "" } });
+			STREAM_DEBUG("RPC Received for a NocturneMenu user from " << ToString((Game::PlayerId)playerId));
+			if (State.SMAC_CheckOtherCheats) SMAC_OnCheatDetected(player, "NocturneMenu User");
 		}
-		// Token-maxxer: Veltrix-s (aka Kawasaki)
+		// Token-maxxer/Developer: Veltrix-s (aka Kawasaki)
 	}
 	break;
 	break;

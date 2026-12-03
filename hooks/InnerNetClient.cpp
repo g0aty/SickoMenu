@@ -1932,7 +1932,7 @@ void dAmongUsClient_OnPlayerJoined(AmongUsClient* __this, ClientData* data, Meth
 }
 
 void dLobbyNotificationMessage_SetUp(LobbyNotificationMessage* __this, String* item, Sprite* icon, Color textColor, void* onDestroy, MethodInfo* method) {
-    if (State.ShowHookLogs) Log.HookDebug("Hook dAmongUsClient_OnPlayerJoined executed", false);
+    if (State.ShowHookLogs) Log.HookDebug("Hook dLobbyNotificationMessage_SetUp executed", false);
     LobbyNotificationMessage_SetUp(__this, item, icon, textColor, onDestroy, method);
 
     if (textColor.r == 0.278f && textColor.g == 1.0f && textColor.b == 0.278f && textColor.a == 1.0f) {
@@ -2304,7 +2304,7 @@ void* dAmongUsClient_CoStartGame(AmongUsClient* __this, MethodInfo* method) {
 }
 
 void dInnerNetClient_Spawn(InnerNetClient* __this, InnerNetObject* netObjParent, int32_t ownerId, SpawnFlags__Enum flags, MethodInfo* method) {
-    if (State.ShowHookLogs) Log.HookDebug("Hook dAmongUsClient_CoStartGame executed", false);
+    if (State.ShowHookLogs) Log.HookDebug("Hook dInnerNetClient_Spawn executed", false);
     InnerNetClient_Spawn(__this, netObjParent, ownerId, flags, method);
 
     if ((InnerNetObject*)(*Game::pShipStatus) == netObjParent) {

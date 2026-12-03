@@ -2313,7 +2313,7 @@ typedef struct Il2CppByReference {
         VirtualInvokeData get_Count_2; \
     }; \
     struct List_1_##CLASS##___StaticFields { \
-        struct ARRAY_CLASS##__Array* _emptyArray; \
+        struct ARRAY_CLASS##__Array* s_emptyArray; \
     }; \
     struct List_1_##CLASS##___Class { \
         Il2CppClass_0 _0; \
@@ -2322,7 +2322,7 @@ typedef struct Il2CppByReference {
         Il2CppClass_1 _1; \
         struct List_1_##CLASS##___VTable vtable; \
     }; \
-    struct __declspec(align(4)) List_1_##CLASS##___Fields { \
+    struct __declspec(align(8)) List_1_##CLASS##___Fields { \
         struct ARRAY_CLASS##__Array* _items; \
         int32_t _size; \
         int32_t _version; \
@@ -2338,8 +2338,8 @@ typedef struct Il2CppByReference {
     WRAPPER_IL2CPP_LIST_2(CLASS, CLASS, TYPE)
 
 #define WRAPPER_IL2CPP_DICTIONARY(KEY_CLASS,VALUE_CLASS, KEY_TYPE, VALUE_TYPE) \
-    struct __declspec(align(4)) Dictionary_2_TKey_TValue_KeyCollection_##KEY_CLASS##_##VALUE_CLASS##___Fields { \
-        struct Dictionary_2_##KEY_CLASS##_##VALUE_CLASS##_* dictionary; \
+    struct __declspec(align(8)) Dictionary_2_TKey_TValue_KeyCollection_##KEY_CLASS##_##VALUE_CLASS##___Fields { \
+        struct Dictionary_2_##KEY_CLASS##_##VALUE_CLASS##_* _dictionary; \
     }; \
     struct Dictionary_2_TKey_TValue_KeyCollection_##KEY_CLASS##_##VALUE_CLASS##_ { \
         struct Dictionary_2_TKey_TValue_KeyCollection_##KEY_CLASS##_##VALUE_CLASS##___Class* klass; \
@@ -2365,6 +2365,8 @@ typedef struct Il2CppByReference {
         VirtualInvokeData System_Collections_ICollection_get_SyncRoot; \
         VirtualInvokeData System_Collections_ICollection_get_IsSynchronized; \
         VirtualInvokeData get_Count_2; \
+    }; \
+    struct Dictionary_2_TKey_TValue_KeyCollection_##KEY_CLASS##_##VALUE_CLASS##___StaticFields { \
     }; \
     struct Dictionary_2_TKey_TValue_KeyCollection_##KEY_CLASS##_##VALUE_CLASS##___Class { \
         Il2CppClass_0 _0; \
@@ -2395,16 +2397,16 @@ typedef struct Il2CppByReference {
         struct Dictionary_2_TKey_TValue_Entry_##KEY_CLASS##_##VALUE_CLASS##___VTable vtable; \
     }; \
     WRAPPER_IL2CPP_ARRAY(Dictionary_2_TKey_TValue_Entry_##KEY_CLASS##_##VALUE_CLASS##_, struct Dictionary_2_TKey_TValue_Entry_##KEY_CLASS##_##VALUE_CLASS##_); \
-    struct __declspec(align(4)) Dictionary_2_##KEY_CLASS##_##VALUE_CLASS##___Fields { \
+    struct __declspec(align(8)) Dictionary_2_##KEY_CLASS##_##VALUE_CLASS##___Fields { \
         void* buckets; \
-        struct Dictionary_2_TKey_TValue_Entry_##KEY_CLASS##_##VALUE_CLASS##___Array* entries; \
-        int32_t count; \
-        int32_t version; \
-        int32_t freeList; \
-        int32_t freeCount; \
-        void* comparer; \
-        struct Dictionary_2_TKey_TValue_KeyCollection_##KEY_CLASS##_##VALUE_CLASS##_* keys; \
-        struct Dictionary_2_TKey_TValue_ValueCollection_##KEY_CLASS##_##VALUE_CLASS##_* values; \
+        struct Dictionary_2_TKey_TValue_Entry_##KEY_CLASS##_##VALUE_CLASS##___Array* _entries; \
+        int32_t _count; \
+        int32_t _version; \
+        int32_t _freeList; \
+        int32_t _freeCount; \
+        void* _comparer; \
+        struct Dictionary_2_TKey_TValue_KeyCollection_##KEY_CLASS##_##VALUE_CLASS##_* _keys; \
+        struct Dictionary_2_TKey_TValue_ValueCollection_##KEY_CLASS##_##VALUE_CLASS##_* _values; \
         void* _syncRoot; \
     }; \
     struct Dictionary_2_##KEY_CLASS##_##VALUE_CLASS##___VTable { \
@@ -2446,6 +2448,7 @@ typedef struct Il2CppByReference {
         VirtualInvokeData System_Collections_ICollection_get_IsSynchronized; \
         VirtualInvokeData ContainsKey_1; \
         VirtualInvokeData TryGetValue_1; \
+        VirtualInvokeData get_Item_1; \
         VirtualInvokeData System_Collections_Generic_IReadOnlyDictionary_TKey_TValue__get_Keys; \
         VirtualInvokeData System_Collections_Generic_IReadOnlyDictionary_TKey_TValue__get_Values; \
         VirtualInvokeData get_Count_2; \
@@ -2510,7 +2513,7 @@ namespace app {
         void* value;
     };
 
-    struct __declspec(align(4)) Type__Fields {
+    struct __declspec(align(8)) Type__Fields {
         struct RuntimeTypeHandle _impl;
     };
 
@@ -2536,7 +2539,6 @@ namespace app {
         VirtualInvokeData __unknown_1;
         VirtualInvokeData __unknown_2;
         VirtualInvokeData __unknown_3;
-        VirtualInvokeData GetCustomAttributesData;
         VirtualInvokeData get_MetadataToken;
         VirtualInvokeData IsEnumDefined;
         VirtualInvokeData GetEnumName;
@@ -2678,7 +2680,7 @@ namespace app {
 #pragma endregion
 
 #pragma region String
-    struct __declspec(align(4)) String__Fields {
+    struct __declspec(align(8)) String__Fields {
         int32_t m_stringLength;
         uint16_t m_firstChar;
     };
@@ -2733,7 +2735,7 @@ namespace app {
 #pragma endregion
 
 #pragma region Object_1
-    struct __declspec(align(4)) Object_1__Fields {
+    struct __declspec(align(8)) Object_1__Fields {
         void* m_CachedPtr;
     };
 
@@ -2792,7 +2794,7 @@ namespace app {
         struct Component__VTable vtable;
     };
 
-    struct __declspec(align(4)) MarshalByRefObject__Fields {
+    struct __declspec(align(8)) MarshalByRefObject__Fields {
         struct Object* _identity;
     };
 
@@ -2918,7 +2920,7 @@ namespace app {
 #pragma endregion
 
 #pragma region Exception
-    struct __declspec(align(4)) Exception__Fields {
+    struct __declspec(align(8)) Exception__Fields {
         struct String* _className;
         struct String* _message;
         struct IDictionary* _data;
@@ -2951,16 +2953,10 @@ namespace app {
         VirtualInvokeData GetObjectData;
         VirtualInvokeData get_Message;
         VirtualInvokeData get_Data;
-        VirtualInvokeData GetBaseException;
         VirtualInvokeData get_InnerException;
-        VirtualInvokeData get_TargetSite;
         VirtualInvokeData get_StackTrace;
-        VirtualInvokeData get_HelpLink;
-        VirtualInvokeData set_HelpLink;
         VirtualInvokeData get_Source;
-        VirtualInvokeData set_Source;
         VirtualInvokeData GetObjectData_1;
-        VirtualInvokeData InternalToString;
         VirtualInvokeData GetType;
     };
 
@@ -3204,7 +3200,7 @@ namespace app {
 #pragma endregion
 
 #pragma region MessageReader
-    struct __declspec(align(4)) MessageReader__Fields {
+    struct __declspec(align(8)) MessageReader__Fields {
         struct Byte__Array* Buffer;
         uint8_t Tag;
         int32_t Length;
@@ -3261,7 +3257,7 @@ namespace app {
 
 #endif
 
-    struct __declspec(align(4)) MessageWriter__Fields {
+    struct __declspec(align(8)) MessageWriter__Fields {
         struct Byte__Array* Buffer;
         int32_t Length;
         int32_t Position;
@@ -4332,7 +4328,6 @@ namespace app {
         struct TextMeshPro__VTable vtable;
     };
 #pragma endregion
-#pragma endregion
 
 #pragma region PlayerOutfitType__Enum
 #if defined(_CPLUSPLUS_)
@@ -4472,8 +4467,8 @@ namespace app {
 #pragma endregion
 
 #pragma region EOSManager
-    //sicko
     struct EOSManager__Fields {
+        void* _;
         struct String* productName;
         struct String* productVersion;
         struct String* productId;
@@ -4491,36 +4486,36 @@ namespace app {
         struct GameObject* TimeOutPopup;
         float TimeOutTime;
         bool FinishedAssets;
-        void* platformInterface;
-        void* userId;
-        void* deviceIDuserID;
+        struct PlatformInterface* platformInterface;
+        struct ProductUserId* userId;
+        struct ProductUserId* deviceIDuserID;
         bool announcementsVisible;
         bool attemptAuthAgain;
         uint32_t numLinkedAccounts;
-        void* linkedExternalAccounts;
+        struct List_1_Epic_OnlineServices_Connect_ExternalAccountInfo_* linkedExternalAccounts;
         struct EditAccountUsername* editAccountUsername;
         struct AskToMergeGuest* askToMergeAccount;
         struct String* freeChatKey;
         struct String* customNameKey;
         struct String* friendsListKey;
         struct String* accountLinkKey;
-        void* watermark;
+        struct List_1_TMPro_TextMeshProUGUI_* watermark;
         struct GameObject* watermarkCanvas;
         struct Logger* logger;
         int32_t ageOfConsent;
         struct String* kwsUserId;
         bool isKWSMinor;
-        void* continuanceToken;
+        struct ContinuanceToken* continuanceToken;
         struct String* exchangeToken;
         struct String* platformAuthToken;
         void* serverTimeOnLaunch;
         bool authExpiredCallbackTriggered;
         bool silentLoginFailed;
-        void* validateOldDLC;
+        struct CompletionToken_1_PurchaseStates_* validateOldDLC;
         bool isRedeemingDLC;
-        void* s_eosPlatformInterface;
-        void* OnEncryptedAppTicketResponseCallResult;
-        void* successCallback;
+        struct PlatformInterface* s_eosPlatformInterface;
+        struct CallResult_1_EncryptedAppTicketResponse_t_* OnEncryptedAppTicketResponseCallResult;
+        struct OnLoginCallback* successCallback;
         struct Action* onLoginFailedCallback;
     };
 
@@ -5052,7 +5047,7 @@ namespace app {
 #pragma endregion
 
 #pragma region SwitchSystem
-    struct __declspec(align(4)) SwitchSystem__Fields {
+    struct __declspec(align(8)) SwitchSystem__Fields {
         float DetoriorationTime;
         uint8_t Value;
         float timer;
@@ -5220,7 +5215,7 @@ namespace app {
 #pragma endregion
 
 #pragma region NetworkedPlayerInfo_PlayerOutfit
-    struct __declspec(align(4)) NetworkedPlayerInfo_PlayerOutfit__Fields {
+    struct __declspec(align(8)) NetworkedPlayerInfo_PlayerOutfit__Fields {
         int32_t ColorId;
         struct String* HatId;
         struct String* PetId;
@@ -5638,6 +5633,7 @@ namespace app {
         VirtualInvokeData ToString;
         VirtualInvokeData get_SkipMultistageOverlayMenuSetup;
         VirtualInvokeData Begin;
+        VirtualInvokeData ForceClose;
         VirtualInvokeData Close;
         VirtualInvokeData CoAnimateOpen;
         VirtualInvokeData CoDestroySelf;
@@ -5727,6 +5723,7 @@ namespace app {
         VirtualInvokeData ToString;
         VirtualInvokeData get_SkipMultistageOverlayMenuSetup;
         VirtualInvokeData Begin;
+        VirtualInvokeData ForceClose;
         VirtualInvokeData Close;
         VirtualInvokeData CoAnimateOpen;
         VirtualInvokeData CoDestroySelf;
@@ -5805,6 +5802,7 @@ namespace app {
         VirtualInvokeData ToString;
         VirtualInvokeData get_SkipMultistageOverlayMenuSetup;
         VirtualInvokeData Begin;
+        VirtualInvokeData ForceClose;
         VirtualInvokeData Close;
         VirtualInvokeData CoAnimateOpen;
         VirtualInvokeData CoDestroySelf;
@@ -6357,7 +6355,7 @@ namespace app {
     };
 
     struct BanMenu {
-        Il2CppClass* klass;
+        struct BanMenu__Class* klass;
         MonitorData* monitor;
         struct BanMenu__Fields fields;
     };
@@ -7658,7 +7656,7 @@ namespace app {
 #pragma endregion
 
 #pragma region ClientData
-    struct __declspec(align(4)) ClientData__Fields {
+    struct __declspec(align(8)) ClientData__Fields {
         int32_t Id;
         bool InScene;
         bool IsReady;
@@ -7875,6 +7873,7 @@ namespace app {
         VirtualInvokeData ToString;
         VirtualInvokeData get_SkipMultistageOverlayMenuSetup;
         VirtualInvokeData Begin;
+        VirtualInvokeData ForceClose;
         VirtualInvokeData Close;
         VirtualInvokeData CoAnimateOpen;
         VirtualInvokeData CoDestroySelf;
@@ -8101,7 +8100,7 @@ namespace app {
 #pragma endregion
 
 #pragma region LogicOptions
-    struct __declspec(align(4)) GameLogicComponent__Fields {
+    struct __declspec(align(8)) GameLogicComponent__Fields {
         struct GameManager* Manager;
         bool _IsDirty_k__BackingField;
     };
@@ -8457,7 +8456,7 @@ namespace app {
 #pragma endregion
 
 #pragma region BinaryReader
-    struct __declspec(align(4)) BinaryReader__Fields {
+    struct __declspec(align(8)) BinaryReader__Fields {
         struct Stream* m_stream;
         struct Byte__Array* m_buffer;
         struct Decoder* m_decoder;
@@ -8934,6 +8933,7 @@ namespace app {
         VirtualInvokeData UseSecondaryAbility;
         VirtualInvokeData OnMeetingStart;
         VirtualInvokeData OnVotingComplete;
+        VirtualInvokeData OnExileComplete;
         VirtualInvokeData OnDeath;
         VirtualInvokeData OnRoleSet;
         VirtualInvokeData Initialize;
@@ -9093,7 +9093,6 @@ namespace app {
         struct AccountManager__Fields fields;
     };
 
-    //sicko
     struct AccountManager__VTable {
         VirtualInvokeData Equals;
         VirtualInvokeData Finalize;
@@ -9126,7 +9125,6 @@ namespace app {
         struct String* ActivePodType;
         struct String* receiptRedemptionAccounts;
         uint32_t PlatformsLimitedItemsValidated;
-        uint32_t IsAdult;
     };
 
 #if defined(_CPLUSPLUS_)
@@ -9221,7 +9219,6 @@ namespace app {
     };
 #pragma endregion
 
-    //sicko
 #pragma region VoteBanSystem
     struct VoteBanSystem__Fields {
         struct InnerNetObject__Fields _;
@@ -9274,7 +9271,7 @@ namespace app {
         struct Logger* logger;
         bool canInteract;
         struct Vector3 position;
-        int32_t originalAction;
+        int32_t originalAction; // RewiredConstsEnum_Action__Enum
     };
 
     struct ActionButton {
@@ -9501,7 +9498,7 @@ namespace app {
 #pragma endregion
 
 #pragma region PlatformSpecificData
-    struct __declspec(align(4)) PlatformSpecificData__Fields {
+    struct __declspec(align(8)) PlatformSpecificData__Fields {
 #if defined(_CPLUSPLUS_)
         Platforms__Enum Platform;
 #else
@@ -9656,6 +9653,7 @@ namespace app {
         VirtualInvokeData UseSecondaryAbility;
         VirtualInvokeData OnMeetingStart;
         VirtualInvokeData OnVotingComplete;
+        VirtualInvokeData OnExileComplete;
         VirtualInvokeData OnDeath;
         VirtualInvokeData OnRoleSet;
         VirtualInvokeData Initialize;
@@ -9736,6 +9734,7 @@ namespace app {
         VirtualInvokeData UseSecondaryAbility;
         VirtualInvokeData OnMeetingStart;
         VirtualInvokeData OnVotingComplete;
+        VirtualInvokeData OnExileComplete;
         VirtualInvokeData OnDeath;
         VirtualInvokeData OnRoleSet;
         VirtualInvokeData Initialize;
@@ -10078,6 +10077,7 @@ namespace app {
         VirtualInvokeData UseSecondaryAbility;
         VirtualInvokeData OnMeetingStart;
         VirtualInvokeData OnVotingComplete;
+        VirtualInvokeData OnExileComplete;
         VirtualInvokeData OnDeath;
         VirtualInvokeData OnRoleSet;
         VirtualInvokeData Initialize;
@@ -10138,6 +10138,7 @@ namespace app {
         VirtualInvokeData UseSecondaryAbility;
         VirtualInvokeData OnMeetingStart;
         VirtualInvokeData OnVotingComplete;
+        VirtualInvokeData OnExileComplete;
         VirtualInvokeData OnDeath;
         VirtualInvokeData OnRoleSet;
         VirtualInvokeData Initialize;
@@ -10216,27 +10217,7 @@ namespace app {
 #pragma endregion
 
 #pragma region Vent__Array
-    struct Vent__Array {
-        struct Vent__Array__Class* klass;
-        MonitorData* monitor;
-        Il2CppArrayBounds* bounds;
-        il2cpp_array_size_t max_length;
-        struct Vent* vector[32];
-    };
-
-    struct Vent__Array__VTable {
-    };
-
-    struct Vent__Array__StaticFields {
-    };
-
-    struct Vent__Array__Class {
-        Il2CppClass_0 _0;
-        struct Vent__Array__StaticFields* static_fields;
-        const Il2CppRGCTXData* rgctx_data;
-        Il2CppClass_1 _1;
-        struct Vent__Array__VTable vtable;
-    };
+    WRAPPER_IL2CPP_ARRAY(Vent, struct Vent*);
 #pragma endregion
 
 #pragma region MeetingHud_VoterState
@@ -10288,7 +10269,7 @@ namespace app {
 #pragma endregion
 
 #pragma region GameOptionsFactory
-    struct __declspec(align(4)) GameOptionsFactory__Fields {
+    struct __declspec(align(8)) GameOptionsFactory__Fields {
         struct ILogger* logger;
         struct Dictionary_2_System_Byte_AmongUs_GameOptions_IGameOptionsMigrator_* migrators;
     };
@@ -10372,7 +10353,7 @@ namespace app {
 #pragma endregion
 
 #pragma region PlayerStatsData
-    struct __declspec(align(4)) PlayerStatsData__Fields {
+    struct __declspec(align(8)) PlayerStatsData__Fields {
         uint32_t level;
         uint32_t xp;
         uint32_t xpForNextLevel;
@@ -10562,7 +10543,7 @@ namespace app {
 #pragma endregion
 
 #pragma region AssetReference
-    struct __declspec(align(4)) AssetReference__Fields {
+    struct __declspec(align(8)) AssetReference__Fields {
         struct String* m_AssetGUID;
         struct String* m_SubObjectName;
         struct String* m_SubObjectType;
@@ -10637,7 +10618,7 @@ namespace app {
 #pragma endregion
 
 #pragma region List_1_UnityEngine_AddressableAssets_AssetReference_
-    struct __declspec(align(4)) List_1_UnityEngine_AddressableAssets_AssetReference___Fields {
+    struct __declspec(align(8)) List_1_UnityEngine_AddressableAssets_AssetReference___Fields {
         struct AssetReference__Array* _items;
         int32_t _size;
         int32_t _version;
@@ -10824,13 +10805,14 @@ namespace app {
         struct Color NewRequestColor;
         struct Color NoRequestsColor;
         struct GameObject* AddFriendObjects;
+        struct ReportReasonScreen* reportScreen;
         struct UiElement* BackButton;
         struct UiElement* DefaultButtonSelected;
         struct List_1_UiElement_* ControllerSelectable;
         struct GameObject* glyphL;
         struct GameObject* glyphR;
         int32_t selectedTab;
-        struct List_1_FriendsListBar_* lobbyBars;
+        struct List_1_LobbyPlayerBar_* lobbyBars;
         struct List_1_FriendsListBar_* friendBars;
         struct List_1_FriendsListBar_* platformFriendBars;
         struct List_1_FriendsListBar_* notifBars;
@@ -10956,7 +10938,7 @@ namespace app {
 #pragma endregion
 
 #pragma region EndGameResult
-    struct __declspec(align(4)) EndGameResult__Fields {
+    struct __declspec(align(8)) EndGameResult__Fields {
 #if defined(_CPLUSPLUS_)
         GameOverReason__Enum GameOverReason;
 #else
@@ -11145,90 +11127,7 @@ namespace app {
 #pragma endregion
 
 #pragma region List_1_NormalPlayerTask_
-    struct NormalPlayerTask__Array {
-        struct NormalPlayerTask__Array__Class* klass;
-        MonitorData* monitor;
-        Il2CppArrayBounds* bounds;
-        il2cpp_array_size_t max_length;
-        struct NormalPlayerTask* vector[32];
-    };
-
-    struct NormalPlayerTask__Array__VTable {
-    };
-
-    struct NormalPlayerTask__Array__StaticFields {
-    };
-
-    struct NormalPlayerTask__Array__Class {
-        Il2CppClass_0 _0;
-        struct NormalPlayerTask__Array__StaticFields* static_fields;
-        const Il2CppRGCTXData* rgctx_data;
-        Il2CppClass_1 _1;
-        struct NormalPlayerTask__Array__VTable vtable;
-    };
-
-    struct __declspec(align(4)) List_1_NormalPlayerTask___Fields {
-        struct NormalPlayerTask__Array* _items;
-        int32_t _size;
-        int32_t _version;
-        struct Object* _syncRoot;
-    };
-
-    struct List_1_NormalPlayerTask_ {
-        struct List_1_NormalPlayerTask___Class* klass;
-        MonitorData* monitor;
-        struct List_1_NormalPlayerTask___Fields fields;
-    };
-
-    struct List_1_NormalPlayerTask___VTable {
-        VirtualInvokeData Equals;
-        VirtualInvokeData Finalize;
-        VirtualInvokeData GetHashCode;
-        VirtualInvokeData ToString;
-        VirtualInvokeData get_Item;
-        VirtualInvokeData set_Item;
-        VirtualInvokeData IndexOf;
-        VirtualInvokeData Insert;
-        VirtualInvokeData RemoveAt;
-        VirtualInvokeData get_Count;
-        VirtualInvokeData System_Collections_Generic_ICollection_T__get_IsReadOnly;
-        VirtualInvokeData Add;
-        VirtualInvokeData Clear;
-        VirtualInvokeData Contains;
-        VirtualInvokeData CopyTo;
-        VirtualInvokeData Remove;
-        VirtualInvokeData System_Collections_Generic_IEnumerable_T__GetEnumerator;
-        VirtualInvokeData System_Collections_IEnumerable_GetEnumerator;
-        VirtualInvokeData System_Collections_IList_get_Item;
-        VirtualInvokeData System_Collections_IList_set_Item;
-        VirtualInvokeData System_Collections_IList_Add;
-        VirtualInvokeData System_Collections_IList_Contains;
-        VirtualInvokeData Clear_1;
-        VirtualInvokeData System_Collections_IList_get_IsReadOnly;
-        VirtualInvokeData System_Collections_IList_get_IsFixedSize;
-        VirtualInvokeData System_Collections_IList_IndexOf;
-        VirtualInvokeData System_Collections_IList_Insert;
-        VirtualInvokeData System_Collections_IList_Remove;
-        VirtualInvokeData RemoveAt_1;
-        VirtualInvokeData System_Collections_ICollection_CopyTo;
-        VirtualInvokeData get_Count_1;
-        VirtualInvokeData System_Collections_ICollection_get_SyncRoot;
-        VirtualInvokeData System_Collections_ICollection_get_IsSynchronized;
-        VirtualInvokeData get_Item_1;
-        VirtualInvokeData get_Count_2;
-    };
-
-    struct List_1_NormalPlayerTask___StaticFields {
-        struct NormalPlayerTask__Array* s_emptyArray;
-    };
-
-    struct List_1_NormalPlayerTask___Class {
-        Il2CppClass_0 _0;
-        struct List_1_NormalPlayerTask___StaticFields* static_fields;
-        const Il2CppRGCTXData* rgctx_data;
-        Il2CppClass_1 _1;
-        struct List_1_NormalPlayerTask___VTable vtable;
-    };
+    WRAPPER_IL2CPP_LIST(NormalPlayerTask, struct NormalPlayerTask*);
 #pragma endregion
 
 #pragma region MainMenuManager

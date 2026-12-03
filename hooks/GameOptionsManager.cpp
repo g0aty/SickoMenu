@@ -3,6 +3,7 @@
 #include "state.hpp"
 
 int32_t dLogicOptionsHnS_GetCrewmateLeadTime(LogicOptionsHnS* __this, MethodInfo* method) {
+	if (State.ShowHookLogs) Log.HookDebug("Hook dLogicOptionsHnS_GetCrewmateLeadTime executed", false);
 	auto localData = *Game::pLocalPlayer == NULL ? NULL : GetPlayerData(*Game::pLocalPlayer);
 	int32_t defaultTime = LogicOptionsHnS_GetCrewmateLeadTime(__this, method);
 	return (!State.PanicMode && State.NoSeekerAnim &&
@@ -10,6 +11,7 @@ int32_t dLogicOptionsHnS_GetCrewmateLeadTime(LogicOptionsHnS* __this, MethodInfo
 }
 
 bool dLogicOptions_GetVisualTasks(LogicOptions* __this, MethodInfo* method) {
+	if (State.ShowHookLogs) Log.HookDebug("Hook dLogicOptionsHnS_GetCrewmateLeadTime executed", false);
 	return (!State.PanicMode && State.BypassVisualTasks &&
 		GameOptions().HasOptions() && GameOptions().GetGameMode() == GameModes__Enum::HideNSeek) ||
 		LogicOptions_GetVisualTasks(__this, method);

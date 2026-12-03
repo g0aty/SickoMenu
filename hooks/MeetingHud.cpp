@@ -351,7 +351,7 @@ void dMeetingHud_Update(MeetingHud* __this, MethodInfo* method) {
 
             // if (playerData == NULL || playerControl == NULL || outfit == NULL) continue;
 
-            std::string playerName = convert_from_string(outfit->fields.PlayerName);
+            std::string playerName = outfit == nullptr ? "" : convert_from_string(outfit->fields.PlayerName);
             static uint8_t offset = 0; // This should be unsigned or modulo will give unexpected negative results
             static int offsetCooldown = 0;
             if (!State.PanicMode && (playerData == GetPlayerData(*Game::pLocalPlayer) || State.CustomNameForEveryone) && State.CustomName && !State.ServerSideCustomName && !State.userName.empty()) {
@@ -378,7 +378,7 @@ void dMeetingHud_Update(MeetingHud* __this, MethodInfo* method) {
                 if (!State.PanicMode && State.RevealRoles)
                 {
                     std::string roleName = GetRoleName(playerData->fields.Role, State.AbbreviatedRoleNames);
-                    if (!playerData->fields.Disconnected) {
+                    if (playerControl != nullptr && !playerData->fields.Disconnected) {
                         int completedTasks = 0;
                         int totalTasks = 0;
                         auto tasks = GetNormalPlayerTasks(playerControl);

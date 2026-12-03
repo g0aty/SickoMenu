@@ -553,11 +553,12 @@ il2cpp::Array<DeadBody__Array> GetAllDeadBodies() {
 
 std::optional<il2cpp::List<List_1_PlayerTask_> > GetPlayerTasks(PlayerControl* player) {
     try {
+        if (player == nullptr) return {};
         return player->fields.myTasks;
     }
     catch (...) {
         LOG_ERROR("Exception occured while fetching player tasks!");
-        return nullptr;
+        return {};
     }
 }
 
@@ -572,9 +573,11 @@ std::vector<NormalPlayerTask*> GetNormalPlayerTasks(PlayerControl* player) {
         std::vector<NormalPlayerTask*> normalPlayerTasks;
         normalPlayerTasks.reserve(playerTasks.size());
 
-        for (auto playerTask : playerTasks)
+        for (auto playerTask : playerTasks) {
+            if (playerTask == nullptr) continue;
             if (normalPlayerTaskType == playerTask->klass->_0.name || normalPlayerTaskType == playerTask->klass->_0.parent->name)
                 normalPlayerTasks.push_back((NormalPlayerTask*)playerTask);
+        }
 
         return normalPlayerTasks;
     }
@@ -626,18 +629,26 @@ void RepairSabotage(PlayerControl* player) {
     static std::string reactorTaskType = translate_type_name("ReactorTask");*/
 
     if (State.mapType != Settings::MapType::Fungle) {
-        il2cpp::Dictionary<Dictionary_2_SystemTypes_ISystemType_> systems = (*Game::pShipStatus)->fields.Systems;
+        SwitchSystem* switchSystem = nullptr;
 
-        auto switchSystem = (SwitchSystem*)(systems[SystemTypes__Enum::Electrical]);
-        auto actualSwitches = switchSystem->fields.ActualSwitches;
-        auto expectedSwitches = switchSystem->fields.ExpectedSwitches;
+        for (auto pair : il2cpp::Dictionary((*Game::pShipStatus)->fields.Systems)) {
+            if (pair.key == SystemTypes__Enum::Electrical) {
+                switchSystem = (SwitchSystem*)pair.value;
+                break;
+            }
+        }
 
-        if (actualSwitches != expectedSwitches) {
-            for (auto i = 0; i < 5; i++) {
-                auto switchMask = 1 << (i & 0x1F);
+        if (switchSystem != nullptr) {
+            auto actualSwitches = switchSystem->fields.ActualSwitches;
+            auto expectedSwitches = switchSystem->fields.ExpectedSwitches;
 
-                if ((actualSwitches & switchMask) != (expectedSwitches & switchMask))
-                    State.rpcQueue.push(new RpcUpdateSystem(SystemTypes__Enum::Electrical, i));
+            if (actualSwitches != expectedSwitches) {
+                for (auto i = 0; i < 5; i++) {
+                    auto switchMask = 1 << (i & 0x1F);
+
+                    if ((actualSwitches & switchMask) != (expectedSwitches & switchMask))
+                        State.rpcQueue.push(new RpcUpdateSystem(SystemTypes__Enum::Electrical, i));
+                }
             }
         }
     }
@@ -1299,14 +1310,22 @@ void ControlAppearance(bool randomize)
 NetworkedPlayerInfo_PlayerOutfit* GetPlayerOutfit(NetworkedPlayerInfo* player, bool includeShapeshifted /* = false */) {
     if (!player) return nullptr;
     const il2cpp::Dictionary dic(player->fields.Outfits);
-    if (includeShapeshifted && !convert_from_string(NetworkedPlayerInfo_get_PlayerName(player, nullptr)).empty()) {
-        auto playerOutfitMix = dic[PlayerOutfitType__Enum::MushroomMixup];
-        if (playerOutfitMix) return playerOutfitMix;
 
-        auto playerOutfitSs = dic[PlayerOutfitType__Enum::Shapeshifted];
-        if (playerOutfitSs) return playerOutfitSs;
+    if (!includeShapeshifted) return NetworkedPlayerInfo_get_DefaultOutfit(player, NULL);
+    // we don't want to increase the time complexity, as this function is used in a lot of places
+
+    std::map<PlayerOutfitType__Enum, NetworkedPlayerInfo_PlayerOutfit*> map = {};
+
+    for (auto pair : dic) {
+        map[pair.key] = pair.value;
     }
-    return dic[PlayerOutfitType__Enum::Default];
+
+    if (includeShapeshifted && !convert_from_string(NetworkedPlayerInfo_get_PlayerName(player, nullptr)).empty()) {
+        if (map.contains(PlayerOutfitType__Enum::MushroomMixup)) return map[PlayerOutfitType__Enum::MushroomMixup];
+        if (map.contains(PlayerOutfitType__Enum::Shapeshifted)) return map[PlayerOutfitType__Enum::Shapeshifted];
+    }
+    if (map.contains(PlayerOutfitType__Enum::Default)) map[PlayerOutfitType__Enum::Default];
+    return nullptr;
 }
 
 bool PlayerIsImpostor(NetworkedPlayerInfo* player) {
@@ -1940,7 +1959,7 @@ void UpdatePoints(NetworkedPlayerInfo* playerData, float points) {
 }
 
 static const std::vector<std::pair<std::string, std::vector<std::string>>> SMAC_REASON_CATEGORIES = {
-    { "Known Cheat Usage", { "AmongUsMenu User", "ChocooMenu User", "KillNetwork User", "SlopMenuCrew User", "TuffMenu User", "SlopturneMenu User" }},
+    { "Known Cheat Usage", { "AmongUsMenu User", "ChocooMenu User", "KillNetwork User", "SlopMenuCrew User", "TuffMenu User", "NocturneMenu User" }},
     { "SickoMenu Usage", { "SickoMenu User" } },
     { "Abnormal Names", { "Abnormal Name" } },
     { "Abnormal Set Color", { "Abnormal Change Color" } },
@@ -1977,7 +1996,7 @@ static std::string GetSMACCategoryForReason(const std::string& reason) {
     static const std::vector<std::pair<std::string, std::string>> categoryMap = {
         { "SickoMenu User", "SickoMenu Usage" },
         { "AmongUsMenu User", "Known Cheat Usage" },
-        { "KillNetwork User", "Known Cheat Usage" },
+        { "PolarPatcher User", "Known Cheat Usage" },
         { "ChocooMenu User", "Known Cheat Usage" },
         { "SlopMenuCrew User", "Known Cheat Usage" },
         { "Abnormal Name", "Abnormal Names" },
@@ -2054,8 +2073,7 @@ void SMAC_OnCheatDetected(PlayerControl* pCtrl, std::string reason) {
     else
         punishment = IsHost() ? State.SMAC_HostPunishment : State.SMAC_Punishment;
 
-    if (reason == "SlopMenuCrew User" || reason == "TuffMenu User" || reason == "SlopturneMenu User"
-        && IsHost()) punishment = 3; // :trolley_crazy:
+    if ((reason == "SlopMenuCrew User" || reason == "TuffMenu User") && IsHost()) punishment = 3; // :trolley_crazy:
 
     switch (punishment) {
     case 0:
@@ -2627,17 +2645,18 @@ void UpdateDisguiseOutfit(PlayerControl* player) {
     if (player == NULL || pData == NULL || player == *Game::pLocalPlayer) return;
 
     auto defaultOutfit = GetPlayerOutfit(pData);
-    auto shapeshiftedOutfit = GetPlayerOutfit(pData, true);
-    if (defaultOutfit == NULL || defaultOutfit == shapeshiftedOutfit) return;
+    auto nonDefaultOutfit = PlayerControl_get_CurrentOutfit(player, NULL);
+    if (defaultOutfit == NULL || nonDefaultOutfit == NULL || defaultOutfit == nonDefaultOutfit) return;
 
-    auto outfit = !State.PanicMode && State.NoDisguises ? defaultOutfit : shapeshiftedOutfit;
-    auto playerName = (convert_from_string(outfit->fields.PlayerName).empty()) ?
+    auto outfit = !State.PanicMode && State.NoDisguises ? defaultOutfit : nonDefaultOutfit;
+    auto playerName = player->fields._CurrentOutfitType_k__BackingField == PlayerOutfitType__Enum::MushroomMixup ?
         defaultOutfit->fields.PlayerName : outfit->fields.PlayerName;
+    // the mushroom mixup outfit uses a blank name
 
     int32_t colorId = outfit->fields.ColorId;
 
     // RawSet<insert_cosmetic_here> doesn't update the actual outfit
-    PlayerControl_RawSetName(player, outfit->fields.PlayerName, NULL);
+    PlayerControl_RawSetName(player, playerName, NULL);
     PlayerControl_RawSetColor(player, colorId, NULL);
     PlayerControl_RawSetHat(player, outfit->fields.HatId, colorId, NULL);
     PlayerControl_RawSetVisor(player, outfit->fields.VisorId, colorId, NULL);

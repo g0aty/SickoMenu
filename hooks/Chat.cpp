@@ -300,7 +300,7 @@ void ShowChatNotification(ChatNotification* chatNotification, PlayerControl* sen
 
 #pragma region CommandHandler
 
-static const std::string SICKO_SOCIALS_MESSAGE = "Check out SickoMenu!\n\nGitHub: github.com/g0aty/SickoMenu\nDisc\u043Erd: Disc\u043Erd.gg/sickos";
+static const std::string SICKO_SOCIALS_MESSAGE = "Check out SickoMenu!\n\nGitHub: github.com/g0aty/SickoMenu\ndisc\u043Erd: Disc\u043Erd.gg/sickos";
 
 // GetCurrentGameModeName / BuildGameRulesMessages are on hold until more gamemodes are added back -
 // /preset (below) replaces this system in the meantime, driven by user-saved presets instead of hardcoded rules.
@@ -900,7 +900,7 @@ void dChatController_Update(ChatController* __this, MethodInfo* method) {
 	bool isCtrl = ImGui::IsKeyDown(0x11) || ImGui::IsKeyDown(0xA2) || ImGui::IsKeyDown(0xA3);
 	bool isCpressed = ImGui::IsKeyPressed(0x43) || ImGui::IsKeyDown(0x63);
 	bool isXpressed = ImGui::IsKeyPressed(0x58) || ImGui::IsKeyDown(0x78);
-	if (State.ChatPaste && isCtrl && (isCpressed || isXpressed) && convert_from_string(chatText) != "") {
+	if (State.ChatPaste && isCtrl && (isCpressed || isXpressed) && !convert_from_string(chatText).empty()) {
 		ClipboardHelper_PutClipboardString(chatText, NULL); //ctrl+c
 		copyNotificationTimer = 1.5f; // Show copy notification for 1.5 seconds
 		if (isXpressed) {
@@ -1330,6 +1330,7 @@ void dChatController_SendFreeChat(ChatController* __this, MethodInfo* method) {
 }
 
 void dChatNotification_SetUp(ChatNotification* __this, PlayerControl* sender, String* text, MethodInfo* method) {
+	if (State.ShowHookLogs) Log.HookDebug("Hook dChatNotification_SetUp executed", false);
 	if (!State.PanicMode && State.BetterChatNotifications) {
 		ShowChatNotification(__this, sender, text);
 		return;
@@ -1347,6 +1348,7 @@ void dFreeChatInputField_UpdateCharCount(FreeChatInputField* __this, MethodInfo*
 }
 
 void dObjectPoolBehavior_InitPool(ObjectPoolBehavior* __this, PoolableBehavior* prefab, MethodInfo* method) {
+	if (State.ShowHookLogs) Log.HookDebug("Hook dObjectPoolBehavior_InitPool executed", false);
 	ObjectPoolBehavior_InitPool(__this, prefab, method);
 }
 
@@ -1357,6 +1359,7 @@ AudioSource* dSoundManager_PlaySound(SoundManager* __this, AudioClip* clip, bool
 }
 
 void dChatController_Toggle(ChatController* __this, MethodInfo* method) {
+	if (State.ShowHookLogs) Log.HookDebug("Hook dChatController_Toggle executed", false);
 	auto hud = Game::HudManager.GetInstance();
 	auto chatState = hud->fields.Chat->fields.state;
 	bool isOpenOrOpening = chatState == ChatControllerState__Enum::Open ||
