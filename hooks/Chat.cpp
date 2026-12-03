@@ -114,7 +114,7 @@ float calculateChatNewlineSize(std::string playerName) {
 }
 
 void SendPrivateWarnMessage(PlayerControl* toPlayer, const std::string& reason, int totalWarns) {
-	if (!State.NotifyWarned || !toPlayer) return;
+	if (!State.NotifyWarned || !toPlayer || (State.SafeMode && State.CurrentChatMode == QuickChatModes__Enum::QuickChatOnly)) return;
 
 	if (!*Game::pLocalPlayer) return;
 
@@ -325,7 +325,7 @@ static std::vector<std::string> BuildGameRulesMessages(const std::string& modeNa
 */
 
 static void SendChatPreset(const Settings::ChatPreset& preset) {
-	if (preset.Messages.empty()) return;
+	if (preset.Messages.empty() || (State.SafeMode && State.CurrentChatMode == QuickChatModes__Enum::QuickChatOnly)) return;
 	PlayerControl_RpcSendChat(*Game::pLocalPlayer, convert_to_string(preset.Messages.front()), NULL);
 	State.Mod_PendingRulesMessages = {};
 	for (size_t i = 1; i < preset.Messages.size(); i++) State.Mod_PendingRulesMessages.push(preset.Messages[i]);
@@ -400,7 +400,7 @@ static bool HandleChatCommand(PlayerControl* actor, const std::string& message) 
 			}
 		}
 	}
-	else if (cmd == "/sicko") {
+	else if (cmd == "/sicko" && (!State.SafeMode || State.CurrentChatMode != QuickChatModes__Enum::QuickChatOnly)) {
 		if (PlayerHasPermission(actor, "sicko")) {
 			std::string sickoText = convert_to_string(UncensorLink(SICKO_SOCIALS_MESSAGE, ".­"))->fields.m_stringLength > 120
 				? UncensorLink(SICKO_SOCIALS_MESSAGE)
@@ -432,7 +432,7 @@ static bool HandleChatCommand(PlayerControl* actor, const std::string& message) 
 			bool byColor = (cmd == "/kickc" || cmd == "/banc");
 			bool isBan = (cmd == "/ban" || cmd == "/banc");
 			PlayerControl* target = byColor ? ResolveTargetByColor(FindColorIdByName(argsLower)) : ResolveTargetByName(argsLower);
-			if (target != NULL && (IsHost() || GetPlayerMaxRank(actor) > GetPlayerMaxRank(target))) {
+			if (target != NULL && (IsHost() || GetPlayerMaxRank(actor) > GetPlayerMaxRank(target)) && target->fields._.OwnerId != (*Game::pAmongUsClient)->fields._.ClientId) {
 				InnerNetClient_KickPlayer((InnerNetClient*)(*Game::pAmongUsClient), target->fields._.OwnerId, isBan, NULL);
 				auto sourceEvt = GetEventPlayerControl(actor);
 				auto targetEvt = GetEventPlayerControl(target);
@@ -483,7 +483,8 @@ static bool HandleChatCommand(PlayerControl* actor, const std::string& message) 
 							State.WarnReasons[targetFc].push_back(warnReason);
 							State.Save();
 							if (State.NotifyWarned) SendPrivateWarnMessage(target, warnReason, State.WarnedFriendCodes[targetFc]);
-							PlayerControl_RpcSendChat(*Game::pLocalPlayer, convert_to_string(targetName + " has been warned: " + warnReason), NULL);
+							else if (!State.SafeMode || State.CurrentChatMode != QuickChatModes__Enum::QuickChatOnly)
+								PlayerControl_RpcSendChat(*Game::pLocalPlayer, convert_to_string(targetName + " has been warned: " + warnReason), NULL);
 							auto sourceEvt = GetEventPlayerControl(actor);
 							if (sourceEvt.has_value()) {
 								std::string msg = sourceEvt->playerName + " warned " + targetName + ": " + warnReason;
@@ -538,7 +539,8 @@ static bool HandleChatCommand(PlayerControl* actor, const std::string& message) 
 								State.WarnReasons.erase(fc);
 							}
 							State.Save();
-							PlayerControl_RpcSendChat(*Game::pLocalPlayer, convert_to_string("Removed warn #" + std::to_string(reasonIndex + 1) + " from " + targetName), NULL);
+							if (!State.SafeMode || State.CurrentChatMode != QuickChatModes__Enum::QuickChatOnly)
+								PlayerControl_RpcSendChat(*Game::pLocalPlayer, convert_to_string("Removed warn #" + std::to_string(reasonIndex + 1) + " from " + targetName), NULL);
 						}
 					}
 				}
@@ -564,12 +566,14 @@ static bool HandleChatCommand(PlayerControl* actor, const std::string& message) 
 						if (i + 1 < it->second.size()) list += " | ";
 					}
 					if (list.length() > 120) list = list.substr(0, 117) + "...";
-					PlayerControl_RpcSendChat(*Game::pLocalPlayer, convert_to_string(list), NULL);
+					if (!State.SafeMode || State.CurrentChatMode != QuickChatModes__Enum::QuickChatOnly)
+						PlayerControl_RpcSendChat(*Game::pLocalPlayer, convert_to_string(list), NULL);
 				}
 			}
 			else {
 				if (isLocal) localWarn(std::format("<#ff0000><size=-0.24><font=\"Barlow-Regular Masked\"><b>No warns found for \"{}\".</b></font></color>", rawArgs));
-				else PlayerControl_RpcSendChat(*Game::pLocalPlayer, convert_to_string("No warns found for " + rawArgs), NULL);
+				else if (!State.SafeMode || State.CurrentChatMode != QuickChatModes__Enum::QuickChatOnly)
+					PlayerControl_RpcSendChat(*Game::pLocalPlayer, convert_to_string("No warns found for " + rawArgs), NULL);
 			}
 		}
 	}
@@ -924,7 +928,7 @@ void dChatController_Update(ChatController* __this, MethodInfo* method) {
 
 	if (!(IsHost() || !State.SafeMode)) State.ChatSpamMode = 0;
 
-	if (IsChatValid(State.chatMessage)) {
+	if (IsChatValid(State.chatMessage) && (!State.SafeMode || State.CurrentChatMode != QuickChatModes__Enum::QuickChatOnly)) {
 		if (!State.PanicMode && State.SafeMode && State.ChatSpam && (State.ChatSpamMode == 0 || State.ChatSpamMode == 2) && (IsInGame() || IsInLobby()) && __this->fields.timeSinceLastMessage >= 3.5f) {
 			PlayerControl_RpcSendChat(*Game::pLocalPlayer, convert_to_string(State.chatMessage), NULL);
 			//remove rpc queue stuff cuz of delay and anticheat kick
@@ -937,28 +941,30 @@ void dChatController_Update(ChatController* __this, MethodInfo* method) {
 		}
 	}
 
-	if (!State.PanicMode && State.AprilFoolsMode && State.BrainrotEveryone && (IsInGame() || IsInLobby()) && (__this->fields.timeSinceLastMessage >= 3.5f || !State.SafeMode)) {
-		std::vector<std::string> brainrotList = { "Crazy? I was crazy once. They locked me in a room. A rubber room with Fucksons, and Fucksons give me rats.",
-			"I like my cheese drippy bruh", "Imagine if Ninja got a low taper fade", "I woke up in Ohio, feeling kinda fly", "What trollface are you?",
-			"Skibidi dop dop dop yes yes", "From the gyatt to the sus to the rizz to the mew", "Yeah I'm edging in Ohio, fanum taxing as I goon",
-			"You gotta give him that Hawk TUAH and spit on that thang", "Sticking out your gyatt for the rizzler", "I'm Baby Gronk from Ohio",
-			"19 dollar fortnite card, who wants it?", "Erm, what the sigma?", "I'll take a double triple Grimace Shake on a gyatt",
-			"I know I'm a SIGMA but that doesnt mean I can't have a GYATT too", "Just put the fries in the bag bro", "Stay on the sigma grindset",
-			"Sigma Sigma on the wall, who is the skibidiest of them all?", "Duke Dennis did you pray today?", "What kinda bomboclat dawg are ya" };
-		auto player = !State.SafeMode && State.playerToChatAs.has_value() ? State.playerToChatAs.validate().get_PlayerControl() : *Game::pLocalPlayer;
-		PlayerControl_RpcSendChat(player, convert_to_string(brainrotList[randi(0, (int)brainrotList.size() - 1)]), NULL);
-		State.MessageSent = true;
-	}
+	if (!State.SafeMode || State.CurrentChatMode != QuickChatModes__Enum::QuickChatOnly) {
+		if (!State.PanicMode && State.AprilFoolsMode && State.BrainrotEveryone && (IsInGame() || IsInLobby()) && (__this->fields.timeSinceLastMessage >= 3.5f || !State.SafeMode)) {
+			std::vector<std::string> brainrotList = { "Crazy? I was crazy once. They locked me in a room. A rubber room with Fucksons, and Fucksons give me rats.",
+				"I like my cheese drippy bruh", "Imagine if Ninja got a low taper fade", "I woke up in Ohio, feeling kinda fly", "What trollface are you?",
+				"Skibidi dop dop dop yes yes", "From the gyatt to the sus to the rizz to the mew", "Yeah I'm edging in Ohio, fanum taxing as I goon",
+				"You gotta give him that Hawk TUAH and spit on that thang", "Sticking out your gyatt for the rizzler", "I'm Baby Gronk from Ohio",
+				"19 dollar fortnite card, who wants it?", "Erm, what the sigma?", "I'll take a double triple Grimace Shake on a gyatt",
+				"I know I'm a SIGMA but that doesnt mean I can't have a GYATT too", "Just put the fries in the bag bro", "Stay on the sigma grindset",
+				"Sigma Sigma on the wall, who is the skibidiest of them all?", "Duke Dennis did you pray today?", "What kinda bomboclat dawg are ya" };
+			auto player = !State.SafeMode && State.playerToChatAs.has_value() ? State.playerToChatAs.validate().get_PlayerControl() : *Game::pLocalPlayer;
+			PlayerControl_RpcSendChat(player, convert_to_string(brainrotList[randi(0, (int)brainrotList.size() - 1)]), NULL);
+			State.MessageSent = true;
+		}
 
-	if (!State.PanicMode && State.AprilFoolsMode && State.RizzUpEveryone && (IsInGame() || IsInLobby()) && (__this->fields.timeSinceLastMessage >= 3.5f || !State.SafeMode)) {
-		std::vector<std::string> rizzLinesList = { "Do you have some Ohio rizz? Because you just turned my brain into pure jelly!",
-			"If beauty were a Skibidi Toilet, you'd be the one everyone’s trying to get next to!", "Is your name Ohio? Because you’re making my heart do the Skibidi!",
-			"Is your aura made of coffee? Because you’re brewing up some strong feelings in me!", "I see dat gyatt and I wanna fanum tax some of dat",
-			"Am I Baby Gronk? Because you can be my Livvy Dunne", "Sup shawty, are you skibidi, because I could use that to my sigma", "Hey shawty, are you skibidi rizz in ohio?",
-			"Yer a rizzard Harry", "Remind me what a work of skibidi rizz looks like" };
-		auto player = !State.SafeMode && State.playerToChatAs.has_value() ? State.playerToChatAs.validate().get_PlayerControl() : *Game::pLocalPlayer;
-		PlayerControl_RpcSendChat(player, convert_to_string(rizzLinesList[randi(0, (int)rizzLinesList.size() - 1)]), NULL);
-		State.MessageSent = true;
+		if (!State.PanicMode && State.AprilFoolsMode && State.RizzUpEveryone && (IsInGame() || IsInLobby()) && (__this->fields.timeSinceLastMessage >= 3.5f || !State.SafeMode)) {
+			std::vector<std::string> rizzLinesList = { "Do you have some Ohio rizz? Because you just turned my brain into pure jelly!",
+				"If beauty were a Skibidi Toilet, you'd be the one everyone’s trying to get next to!", "Is your name Ohio? Because you’re making my heart do the Skibidi!",
+				"Is your aura made of coffee? Because you’re brewing up some strong feelings in me!", "I see dat gyatt and I wanna fanum tax some of dat",
+				"Am I Baby Gronk? Because you can be my Livvy Dunne", "Sup shawty, are you skibidi, because I could use that to my sigma", "Hey shawty, are you skibidi rizz in ohio?",
+				"Yer a rizzard Harry", "Remind me what a work of skibidi rizz looks like" };
+			auto player = !State.SafeMode && State.playerToChatAs.has_value() ? State.playerToChatAs.validate().get_PlayerControl() : *Game::pLocalPlayer;
+			PlayerControl_RpcSendChat(player, convert_to_string(rizzLinesList[randi(0, (int)rizzLinesList.size() - 1)]), NULL);
+			State.MessageSent = true;
+		}
 	}
 
 	ChatController_Update(__this, method);
