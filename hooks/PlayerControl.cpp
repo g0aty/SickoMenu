@@ -1101,7 +1101,6 @@ void dPlayerControl_MurderPlayer(PlayerControl* __this, PlayerControl* target, M
     }
     PlayerControl_MurderPlayer(__this, target, resultFlags, method);
 
-    if (Object_1_IsNull((Object_1*)*Game::pShipStatus)) return;
     if (!State.PanicMode && State.ReportOnMurder && (!(__this == *Game::pLocalPlayer || PlayerIsImpostor(GetPlayerData(*Game::pLocalPlayer))) || !State.PreventSelfReport)) {
         PlayerControl_CmdReportDeadBody(*Game::pLocalPlayer, GetPlayerData(target), nullptr);
     }
@@ -1212,7 +1211,6 @@ void dPlayerControl_StartMeeting(PlayerControl* __this, NetworkedPlayerInfo* tar
 {
     if (State.ShowHookLogs) Log.HookDebug("Hook dPlayerControl_StartMeeting executed", false);
     State.BlinkPlayersTab = true;
-    if (Object_1_IsNull((Object_1*)*Game::pShipStatus)) return;
     try {
         if (!State.PanicMode && IsHost() && (State.DisableMeetings || (State.BattleRoyale || State.TaskSpeedrun))) {
             return;
@@ -1271,8 +1269,8 @@ void dPlayerControl_HandleRpc(PlayerControl* __this, uint8_t callId, MessageRead
                 }
             }
         }*/
-        if (Object_1_IsNull((Object_1*)*Game::pShipStatus) && (callId == (uint8_t)RpcCalls__Enum::ReportDeadBody || callId == (uint8_t)RpcCalls__Enum::StartMeeting ||
-                callId == (uint8_t)RpcCalls__Enum::CloseDoorsOfType || callId == (uint8_t)RpcCalls__Enum::UpdateSystem))
+        if (Object_1_IsNull((Object_1*)*Game::pShipStatus) &&
+                (callId == (uint8_t)RpcCalls__Enum::CloseDoorsOfType || callId == (uint8_t)RpcCalls__Enum::UpdateSystem))
             return;
         if (IsHost() && ((((!State.PanicMode && State.DisableMeetings) || (State.BattleRoyale || State.TaskSpeedrun)) &&
             (callId == (uint8_t)RpcCalls__Enum::ReportDeadBody || callId == (uint8_t)RpcCalls__Enum::StartMeeting)) ||
@@ -1295,16 +1293,6 @@ void dPlayerControl_HandleRpc(PlayerControl* __this, uint8_t callId, MessageRead
             if (State.AntiExploit_IsClimbingZipline) State.AntiExploit_IsClimbingZipline = false;
             else if (!State.PanicMode && State.AntiExploit_UnauthorizedZiplines) return;
         }
-
-        int crew = 0, imp = 0;
-        for (auto p : GetAllPlayerData()) {
-            if (p->fields.IsDead) continue;
-            PlayerIsImpostor(p) ? imp++ : crew++;
-        }
-        bool shouldCheckMeeting = (imp >= crew) || imp == 0;
-        if (State.NoGameEnd && shouldCheckMeeting && IsHost() &&
-            (callId == (uint8_t)RpcCalls__Enum::ReportDeadBody || callId == (uint8_t)RpcCalls__Enum::StartMeeting))
-            return;
     }
     catch (...) {
         LOG_ERROR("Exception occurred in PlayerControl_HandleRpc (PlayerControl)");
@@ -1400,7 +1388,6 @@ void dPlayerControl_CmdReportDeadBody(PlayerControl* __this, NetworkedPlayerInfo
     catch (...) {
         Log.Debug("Exception occurred in CmdReportDeadBody (PlayerControl)");
     }
-    if (Object_1_IsNull((Object_1*)*Game::pShipStatus)) return;
     PlayerControl_CmdReportDeadBody(__this, target, method);
 }
 
@@ -1414,7 +1401,6 @@ void dPlayerControl_RpcStartMeeting(PlayerControl* __this, NetworkedPlayerInfo* 
     catch (...) {
         Log.Debug("Exception occurred in PlayerControl_RpcStartMeeting (PlayerControl)");
     }
-    if (Object_1_IsNull((Object_1*)*Game::pShipStatus)) return;
     PlayerControl_RpcStartMeeting(__this, target, method);
 }
 

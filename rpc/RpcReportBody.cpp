@@ -11,7 +11,6 @@ RpcReportBody::RpcReportBody(const PlayerSelection& target)
 
 void RpcReportBody::Process()
 {
-	if (Object_1_IsNull((Object_1*)*Game::pShipStatus)) return;
 	if (IsHost() && !State.PanicMode && (State.DisableMeetings || (State.BattleRoyale || State.TaskSpeedrun))) return;
 	PlayerControl_CmdReportDeadBody(*Game::pLocalPlayer, reportedPlayer.get_PlayerData().value_or(nullptr), nullptr);
 }
@@ -24,7 +23,6 @@ RpcForceReportBody::RpcForceReportBody(PlayerControl* Player, const PlayerSelect
 
 void RpcForceReportBody::Process()
 {
-	if (Object_1_IsNull((Object_1*)*Game::pShipStatus)) return;
 	if (Player == nullptr) return;
 	if (IsHost() && !State.PanicMode && (State.DisableMeetings || (State.BattleRoyale || State.TaskSpeedrun))) return;
 	PlayerControl_CmdReportDeadBody(Player, reportedPlayer.get_PlayerData().value_or(nullptr), nullptr);
@@ -38,7 +36,6 @@ RpcForceMeeting::RpcForceMeeting(PlayerControl* Player, const PlayerSelection& t
 
 void RpcForceMeeting::Process()
 {
-	if (Object_1_IsNull((Object_1*)*Game::pShipStatus)) return;
 	if (Player == nullptr) return;
 	if (IsHost() && !State.PanicMode && (State.DisableMeetings || (State.BattleRoyale || State.TaskSpeedrun))) return;
 	PlayerControl_RpcStartMeeting(Player, reportedPlayer.get_PlayerData().value_or(nullptr), nullptr);
@@ -53,7 +50,6 @@ RpcSpamMeeting::RpcSpamMeeting(PlayerControl* Player, PlayerControl* target, boo
 
 void RpcSpamMeeting::Process()
 {
-	if (Object_1_IsNull((Object_1*)*Game::pShipStatus)) return;
 	if (!PlayerSelection(Player).has_value() || !PlayerSelection(target).has_value()) return;
 	if (IsHost() && !State.PanicMode && (State.DisableMeetings || (State.BattleRoyale || State.TaskSpeedrun))) return;
 	if (!inMeeting) PlayerControl_CmdReportDeadBody(Player, GetPlayerData(target), nullptr);

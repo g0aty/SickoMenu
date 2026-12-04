@@ -11,13 +11,15 @@ static app::Type* voteSpreaderType = nullptr;
 static bool calloutOver = false;
 
 void RecolorVoteArea(PlayerVoteArea* voteArea, NetworkedPlayerInfo* pData = NULL) {
-    auto outfit = pData == NULL ?
+    if (voteArea == nullptr || pData == nullptr) return;
+
+    auto outfit = pData == nullptr ?
         GetPlayerOutfit(GetPlayerDataById(voteArea->fields._PlayerId_k__BackingField.Value)) :
         GetPlayerOutfit(pData);
-    if (outfit == NULL) return;
+    if (outfit == nullptr) return;
 
     auto voteAreaSprite = SpriteRenderer_get_sprite(voteArea->fields.Background, NULL);
-    std::string spriteName = voteAreaSprite == NULL ? "" :
+    std::string spriteName = voteAreaSprite == nullptr ? "" :
         convert_from_string(Object_1_get_name((Object_1*)voteAreaSprite, NULL));
 
     /*std::string namePlate = convert_from_string(outfit->fields.NamePlateId);
@@ -507,7 +509,7 @@ void dMeetingHud_Update(MeetingHud* __this, MethodInfo* method) {
         il2cpp::Array playerStates2(__this->fields.playerStates);
         for (auto voteArea : playerStates2) {
             RecolorVoteArea(voteArea);
-        }        
+        }
     }
     catch (...) {
         LOG_ERROR("Exception occurred in MeetingHud_Update (MeetingHud)");
