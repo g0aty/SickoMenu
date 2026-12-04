@@ -478,7 +478,7 @@ namespace HostTab {
                     }
                 }
 
-                if (ToggleButton("Don't Reset Start State on Player Joins", &State.PreventJoinsResetStartState))
+                if (ToggleButton("Don't Reset Start State on Join/Leave", &State.PreventJoinsResetStartState))
                     State.Save();
 
                 ImGui::Dummy(ImVec2(4, 4) * State.dpiScale);

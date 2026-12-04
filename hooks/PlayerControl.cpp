@@ -83,7 +83,7 @@ static std::string getHexCodeFromImVec4(ImVec4 vec) {
 }
 
 void checkPlatformSpoof(PlayerControl* pc) {
-    if (!State.SMAC_CheckPlatformSpoof) return;
+    if (!State.SMAC_CheckPlatformSpoof || (*Game::pAmongUsClient)->fields._.NetworkMode == NetworkModes__Enum::LocalGame) return;
 
     ClientData* client = InnerNetClient_GetClientFromCharacter((InnerNetClient*)(*Game::pAmongUsClient), pc, NULL);
     if (client == NULL || client->fields.PlatformData == NULL) return;
@@ -117,9 +117,6 @@ void checkPlatformSpoof(PlayerControl* pc) {
         break;
     case Platforms__Enum::Playstation:
         if (platformName == "TESTNAME" || xboxId != 0 || psnId == 0)  isSpoofed = true;
-        break;
-    case (Platforms__Enum)255:
-        if ((*Game::pAmongUsClient)->fields._.NetworkMode != NetworkModes__Enum::LocalGame) isSpoofed = true;
         break;
     default:
         isSpoofed = true;
@@ -163,12 +160,18 @@ void dPlayerControl_FixedUpdate(PlayerControl* __this, MethodInfo* method) {
             if (std::find(State.checkedPlayerIds.begin(), State.checkedPlayerIds.end(), __this->fields.PlayerId) == State.checkedPlayerIds.end()) {
                 State.checkedPlayerIds.push_back(__this->fields.PlayerId);
 
-                if (!State.PanicMode && (IsInGame() || IsInLobby()) && State.SMAC_PunishBlacklist && GetPlayerData(__this) != NULL) {
-                    std::string friendCode = convert_from_string(GetPlayerData(__this)->fields.FriendCode);
+                std::string friendCode = convert_from_string(playerData->fields.FriendCode);
+
+                if (!State.PanicMode && (IsInGame() || IsInLobby()) && State.SMAC_PunishBlacklist) {
                     bool isInBlacklistAlready = std::find(State.BlacklistFriendCodes.begin(), State.BlacklistFriendCodes.end(), friendCode) != State.BlacklistFriendCodes.end();
                     if (!friendCode.empty() && isInBlacklistAlready && __this->fields._.OwnerId != (*Game::pAmongUsClient)->fields._.ClientId) {
                         SMAC_OnCheatDetected(__this, "<#f00>Blacklisted!</color>");
                     }
+                }
+
+                if (State.SMAC_CheckFriendcode && __this != *Game::pLocalPlayer && friendCode.empty() &&
+                    (*Game::pAmongUsClient)->fields._.NetworkMode != NetworkModes__Enum::LocalGame) {
+                    SMAC_OnCheatDetected(__this, "Abnormal Friend Code");
                 }
                 checkPlatformSpoof(__this);
             }
@@ -1758,12 +1761,6 @@ void dPlayerControl_SetLevel(PlayerControl* __this, uint32_t level, MethodInfo* 
     if (State.SMAC_CheckLevel && (IsInGame() ||
         ((State.SMAC_HighLevel != 0 && playerLevel >= (uint32_t)State.SMAC_HighLevel) || (State.SMAC_LowLevel != 0 && playerLevel <= (uint32_t)State.SMAC_LowLevel)))) {
         SMAC_OnCheatDetected(__this, "Abnormal Level");
-    }
-
-    if (State.SMAC_CheckFriendcode && __this != *Game::pLocalPlayer) {
-        auto fcPd = GetPlayerData(__this);
-        std::string fc = (fcPd != NULL && fcPd->fields.FriendCode != NULL) ? convert_from_string(fcPd->fields.FriendCode) : "";
-        if (fc.empty()) SMAC_OnCheatDetected(__this, "Abnormal Friend Code");
     }
 
     if (__this != *Game::pLocalPlayer && level > 2147483647) level = 2147483647; //anti level 0 exploit
