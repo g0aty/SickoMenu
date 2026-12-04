@@ -235,16 +235,7 @@ namespace SabotageTab {
 
         if (State.mapType != Settings::MapType::Fungle) {
             if (ToggleButton("Disable Lights", &State.DisableLights)) {
-                SwitchSystem* switchSystem = nullptr;
-
-                for (auto pair : il2cpp::Dictionary((*Game::pShipStatus)->fields.Systems)) {
-                    if (pair.key == SystemTypes__Enum::Electrical) {
-                        switchSystem = (SwitchSystem*)pair.value;
-                        break;
-                    }
-                }
-
-                if (switchSystem) {
+                if (auto switchSystem = (SwitchSystem*)il2cpp::Dictionary((*Game::pShipStatus)->fields.Systems)[SystemTypes__Enum::Electrical]) {
                     auto actualSwitches = switchSystem->fields.ActualSwitches;
                     auto expectedSwitches = switchSystem->fields.ExpectedSwitches;
 

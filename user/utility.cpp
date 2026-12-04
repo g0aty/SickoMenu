@@ -629,26 +629,18 @@ void RepairSabotage(PlayerControl* player) {
     static std::string reactorTaskType = translate_type_name("ReactorTask");*/
 
     if (State.mapType != Settings::MapType::Fungle) {
-        SwitchSystem* switchSystem = nullptr;
+        il2cpp::Dictionary<Dictionary_2_SystemTypes_ISystemType_> systems = (*Game::pShipStatus)->fields.Systems;
 
-        for (auto pair : il2cpp::Dictionary((*Game::pShipStatus)->fields.Systems)) {
-            if (pair.key == SystemTypes__Enum::Electrical) {
-                switchSystem = (SwitchSystem*)pair.value;
-                break;
-            }
-        }
+        auto switchSystem = (SwitchSystem*)(systems[SystemTypes__Enum::Electrical]);
+        auto actualSwitches = switchSystem->fields.ActualSwitches;
+        auto expectedSwitches = switchSystem->fields.ExpectedSwitches;
 
-        if (switchSystem != nullptr) {
-            auto actualSwitches = switchSystem->fields.ActualSwitches;
-            auto expectedSwitches = switchSystem->fields.ExpectedSwitches;
+        if (actualSwitches != expectedSwitches) {
+            for (auto i = 0; i < 5; i++) {
+                auto switchMask = 1 << (i & 0x1F);
 
-            if (actualSwitches != expectedSwitches) {
-                for (auto i = 0; i < 5; i++) {
-                    auto switchMask = 1 << (i & 0x1F);
-
-                    if ((actualSwitches & switchMask) != (expectedSwitches & switchMask))
-                        State.rpcQueue.push(new RpcUpdateSystem(SystemTypes__Enum::Electrical, i));
-                }
+                if ((actualSwitches & switchMask) != (expectedSwitches & switchMask))
+                    State.rpcQueue.push(new RpcUpdateSystem(SystemTypes__Enum::Electrical, i));
             }
         }
     }
@@ -1310,22 +1302,14 @@ void ControlAppearance(bool randomize)
 NetworkedPlayerInfo_PlayerOutfit* GetPlayerOutfit(NetworkedPlayerInfo* player, bool includeShapeshifted /* = false */) {
     if (!player) return nullptr;
     const il2cpp::Dictionary dic(player->fields.Outfits);
-
-    if (!includeShapeshifted) return NetworkedPlayerInfo_get_DefaultOutfit(player, NULL);
-    // we don't want to increase the time complexity, as this function is used in a lot of places
-
-    std::map<PlayerOutfitType__Enum, NetworkedPlayerInfo_PlayerOutfit*> map = {};
-
-    for (auto pair : dic) {
-        map[pair.key] = pair.value;
-    }
-
     if (includeShapeshifted && !convert_from_string(NetworkedPlayerInfo_get_PlayerName(player, nullptr)).empty()) {
-        if (map.contains(PlayerOutfitType__Enum::MushroomMixup)) return map[PlayerOutfitType__Enum::MushroomMixup];
-        if (map.contains(PlayerOutfitType__Enum::Shapeshifted)) return map[PlayerOutfitType__Enum::Shapeshifted];
+        auto playerOutfitMix = dic[PlayerOutfitType__Enum::MushroomMixup];
+        if (playerOutfitMix) return playerOutfitMix;
+
+        auto playerOutfitSs = dic[PlayerOutfitType__Enum::Shapeshifted];
+        if (playerOutfitSs) return playerOutfitSs;
     }
-    if (map.contains(PlayerOutfitType__Enum::Default)) map[PlayerOutfitType__Enum::Default];
-    return nullptr;
+    return dic[PlayerOutfitType__Enum::Default];
 }
 
 bool PlayerIsImpostor(NetworkedPlayerInfo* player) {

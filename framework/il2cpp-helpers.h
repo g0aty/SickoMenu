@@ -39,11 +39,10 @@ namespace app {
 			}
 			constexpr iterator end() const { return begin() + size(); }
 			constexpr pointer operator[](const key_type& _Keyval) const {
-				// DEPRECATED - don't use anymore
 				static_assert(std::is_arithmetic_v<key_type> || is_scoped_enum_v<key_type>);
 				if (!_Ptr) return nullptr;
 				const auto FindEntryMethod = ((System_Collections_Generic_Dictionary_TKey__TValue__RGCTXs*)(_Ptr->klass->rgctx_data))
-					->_34_System_Collections_Generic_Dictionary_TKey__TValue__FindEntry;
+					->_33_System_Collections_Generic_Dictionary_TKey__TValue__FindEntry;
 				auto num = ((int32_t(*)(void*, key_type, const void*))(FindEntryMethod->methodPointer))(_Ptr, _Keyval, FindEntryMethod);
 				if (num < 0)
 					return nullptr;
