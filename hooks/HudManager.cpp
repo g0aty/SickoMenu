@@ -576,16 +576,9 @@ void* dShhhBehaviour_PlayAnimation(ShhhBehaviour* __this, MethodInfo* method) {
                 }
             }
         }
-        else {
-            // random spawns already apply kill immunity if needed
 
-            for (auto p : GetAllPlayerControl()) {
-                bool isKillImmune = (p == *Game::pLocalPlayer && State.KillImmunity) || State.KillImmunityForEveryone ||
-                    std::find(State.KillImmunePlayers.begin(), State.KillImmunePlayers.end(), p->fields.PlayerId) != State.KillImmunePlayers.end();
-
-                if (!isKillImmune) continue;
-                SendKillImmuneToggle(true, p);
-            }
+        if (State.AutoFakeRole) {
+            if (!State.SafeMode) State.rpcQueue.push(new RpcSetRole(*Game::pLocalPlayer, (RoleTypes__Enum)State.FakeRole));
         }
 
         if (State.DisableShushAnimation) {

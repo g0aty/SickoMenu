@@ -80,8 +80,12 @@ void dShipStatus_OnEnable(ShipStatus* __this, MethodInfo* method) {
 
         std::sort(State.mapDoors.begin(), State.mapDoors.end());
 
-        if (State.AutoFakeRole) {
-            if (!State.SafeMode) State.rpcQueue.push(new RpcSetRole(*Game::pLocalPlayer, (RoleTypes__Enum)State.FakeRole));
+        for (auto p : GetAllPlayerControl()) {
+            bool isKillImmune = (p == *Game::pLocalPlayer && State.KillImmunity) || State.KillImmunityForEveryone ||
+                std::find(State.KillImmunePlayers.begin(), State.KillImmunePlayers.end(), p->fields.PlayerId) != State.KillImmunePlayers.end();
+
+            if (!isKillImmune) continue;
+            SendKillImmuneToggle(true, p);
         }
 
         auto transform = Component_get_transform((Component_1*)__this, NULL);
