@@ -448,6 +448,7 @@ void Settings::Load() {
         JSON_TRYGET("AntiExploit_VotekicksAgainstSelfHost", this->AntiExploit_VotekicksAgainstSelfHost);
         JSON_TRYGET("AntiExploit_CrashLobbyHost", this->AntiExploit_CrashLobbyHost);
         JSON_TRYGET("AntiExploit_VentTeleportHost", this->AntiExploit_VentTeleportHost);
+        JSON_TRYGET("AntiExploit_UnauthorizedDespawnsHost", this->AntiExploit_UnauthorizedDespawnsHost);
 
         JSON_TRYGET("InfiniteMeetings", this->InfiniteMeetings);
         JSON_TRYGET("NoLadderZiplineCooldown", this->NoLadderZiplineCooldown);
@@ -1174,6 +1175,7 @@ void Settings::Save() {
                 { "AntiExploit_VotekicksAgainstSelfHost", this->AntiExploit_VotekicksAgainstSelfHost },
                 { "AntiExploit_CrashLobbyHost", this->AntiExploit_CrashLobbyHost },
                 { "AntiExploit_VentTeleportHost", this->AntiExploit_VentTeleportHost },
+                { "AntiExploit_UnauthorizedDespawnsHost", this->AntiExploit_UnauthorizedDespawnsHost },
 
                 { "InfiniteMeetings", this->InfiniteMeetings },
                 { "NoLadderZiplineCooldown", this->NoLadderZiplineCooldown },

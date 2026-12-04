@@ -2345,3 +2345,15 @@ void dInnerNetClient_Spawn(InnerNetClient* __this, InnerNetObject* netObjParent,
         State.spawnedMapIds.insert((*Game::pShipStatus)->fields._.NetId);
     }
 }
+
+void* dInnerNetClient_HandleGameDataInner(InnerNetClient* __this, MessageReader* reader, int32_t msgNum, MethodInfo* method) {
+    if (State.ShowHookLogs) Log.HookDebug("Hook dInnerNetClient_HandleGameDataInner executed", false);
+
+    uint8_t DESPAWN_FLAG = 5;
+    if (reader->fields.Tag != DESPAWN_FLAG || !IsHost() || State.PanicMode || !State.AntiExploit_UnauthorizedDespawnsHost)
+        return InnerNetClient_HandleGameDataInner(__this, reader, msgNum, method);
+
+    // other players shouldn't be despawning net objects when we're the host
+    MessageReader_Recycle(reader, NULL);
+    return nullptr; // don't execute the coroutine at all
+}

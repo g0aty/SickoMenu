@@ -326,6 +326,7 @@ void DetourInitilization() {
 	HOOKFUNC(PlayerVoteArea_JudgeOverruleVote);
 	HOOKFUNC(PlayerControl_RpcSetStartCounter);
 	HOOKFUNC(PlayerPhysics_RpcBootFromVent);
+	HOOKFUNC(InnerNetClient_HandleGameDataInner);
 
 	if (!HookFunction(&(PVOID&)oPresent, dPresent, "D3D_PRESENT_FUNCTION")) return;
 
@@ -563,6 +564,7 @@ void DetourUninitialization()
 	UNHOOKFUNC(PlayerVoteArea_JudgeOverruleVote);
 	UNHOOKFUNC(PlayerControl_RpcSetStartCounter);
 	UNHOOKFUNC(PlayerPhysics_RpcBootFromVent);
+	UNHOOKFUNC(InnerNetClient_HandleGameDataInner);
 
 	if (DetourDetach(&(PVOID&)oPresent, dPresent) != 0) return;
 

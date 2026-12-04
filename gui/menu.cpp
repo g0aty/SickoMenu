@@ -150,8 +150,8 @@ namespace Menu {
 			{"Cosmetic Presets", "Randomizers"}, {"No Disconnect Penalties", "Anti-Exploit"},
 			{"Resist Targeted Sabotages (Non-Host)", "Anti-Exploit"}, {"Resist Unauthorized Teleports", "Anti-Exploit"},
 			{"Resist Unauthorized Ziplines", "Anti-Exploit"}, {"Resist Attempt to Ban", "Anti-Exploit"},
-			{"Resist Votekicks Against Self", "Anti-Exploit"}, {"Prevent Attempt to Crash Lobby", "Anti-Exploit"},
-			{"Prevent Vent TP Exploit Against Anyone", "Anti-Exploit"},
+			{"Ignore Unauthorized Despawns", "Anti-Exploit"}, {"Resist Votekicks Against Self", "Anti-Exploit"},
+			{"Prevent Attempt to Crash Lobby", "Anti-Exploit"}, {"Prevent Vent TP Exploit Against Anyone", "Anti-Exploit"},
 			{"Text Editor", "Text Editor"}
 		}},
 		{"Radar", {
