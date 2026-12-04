@@ -271,8 +271,11 @@ namespace Menu {
 #endif
 	}
 
+	int DEFAULT_MENU_WIDTH = 600;
+	int DEFAULT_MENU_HEIGHT = 450;
+
 	void Init() {
-		ImGui::SetNextWindowSize(ImVec2(600, 450) * State.dpiScale, ImGuiCond_None);
+		ImGui::SetNextWindowSize(ImVec2((float)DEFAULT_MENU_WIDTH, (float)DEFAULT_MENU_HEIGHT) * State.dpiScale, ImGuiCond_None);
 		ImGui::SetNextWindowBgAlpha(State.MenuThemeColor.w);
 	}
 
@@ -378,12 +381,79 @@ namespace Menu {
 		}
 	}
 
+	struct Snowflake {
+		ImVec2 pos = ImVec2(0.f, 0.f);
+		int radius = 2;
+		int hSpeed = 0;
+		int vSpeed = 45;
+		float opacity = 0.5;
+	};
+
+	void RandomizeSnowflakeParameters(Snowflake* flake) {
+		flake->pos.x = (float)randi(0, DEFAULT_MENU_WIDTH);
+		flake->pos.y = (float)randi(0, DEFAULT_MENU_HEIGHT / 5); // force the snowflakes to "respawn" near the top of the window, since the top looks empty otherwise
+		flake->radius = randi(2, 4);
+		flake->hSpeed = randi(-3, 3);
+		flake->vSpeed = randi(30, 60);
+		flake->opacity = randi(25, 75) / 100.f;
+	}
+
+	bool snowInit = false;
+	std::vector<Snowflake> snowflakes;
+	static int MAX_SNOWFLAKES = 100;
+
+	void RenderMenuSnow(ImGuiWindow* window) {
+		if (!State.WinterMode || !State.MenuSnowAnimations) return;
+
+		ImVec2 winSize = ImGui::GetWindowSize();
+		ImVec2 winMin = window->InnerRect.Min;
+		ImVec2 winMax = window->InnerRect.Max;
+
+		if (!snowInit) {
+			snowInit = true;
+
+			for (size_t i = 0; i < MAX_SNOWFLAKES; ++i) {
+				Snowflake flake;
+
+				flake.pos = ImVec2((float)randi(0, DEFAULT_MENU_WIDTH), (float)randi(0, DEFAULT_MENU_HEIGHT));
+				flake.radius = randi(2, 4);
+				flake.hSpeed = randi(-3, 3);
+				flake.vSpeed = randi(30, 60);
+				flake.opacity = randi(25, 75) / 100.f;
+
+				snowflakes.push_back(flake);
+			}
+		}
+
+		auto drawList = window->DrawList;
+
+		float dt = ImGui::GetIO().DeltaTime;
+
+		for (size_t i = 0; i < MAX_SNOWFLAKES; ++i) {
+			Snowflake flake = snowflakes[i];
+			flake.pos.x += flake.hSpeed * dt;
+			flake.pos.y += flake.vSpeed * dt;
+
+			// randomize the parameters, so it doesn't feel like the same snowflakes are getting repeated over and over again
+
+			if (flake.pos.x < 0 || flake.pos.x > DEFAULT_MENU_WIDTH || flake.pos.y > DEFAULT_MENU_HEIGHT)
+				RandomizeSnowflakeParameters(&flake);
+
+			snowflakes[i] = flake;
+
+			drawList->AddCircleFilled(winMin + flake.pos * State.dpiScale, flake.radius * State.dpiScale, ImGui::ColorConvertFloat4ToU32(ImVec4(1.f, 1.f, 1.f, flake.opacity)));
+		}
+	}
+
 	void Render() {
 		try {
 			if (!init)
 				Menu::Init();
 			std::string modText = std::format("SickoMenu {}", State.SickoVersion);
 			ImGui::Begin("SickoMenu", &State.ShowMenu, ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoScrollWithMouse);
+
+			RenderMenuSnow(ImGui::GetCurrentWindow());
+
 			static ImVec4 titleCol = State.MenuThemeColor;
 			if (State.RgbMenuTheme)
 				titleCol = State.RgbColor;

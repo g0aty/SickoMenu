@@ -562,6 +562,7 @@ void Settings::Load() {
         JSON_TRYGET("ExtraTimeThreshold", this->ExtraTimeThreshold);
         JSON_TRYGET("NotificationTimeWarn", this->NotificationTimeWarn);
         JSON_TRYGET("BypassVisualTasks", this->BypassVisualTasks);
+        JSON_TRYGET("MenuSnowAnimations", this->MenuSnowAnimations);
         JSON_TRYGET("AutoHostRole", this->AutoHostRole);
         JSON_TRYGET("HostRoleToSet", this->HostRoleToSet);
 
@@ -1269,6 +1270,7 @@ void Settings::Save() {
                 { "ExtraTimeThreshold", this->ExtraTimeThreshold },
                 { "NotificationTimeWarn", this->NotificationTimeWarn },
                 { "BypassVisualTasks", this->BypassVisualTasks },
+                { "MenuSnowAnimations", this->MenuSnowAnimations },
                 { "AutoHostRole", this->AutoHostRole },
                 { "HostRoleToSet", this->HostRoleToSet },
 

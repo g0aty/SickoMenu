@@ -64,7 +64,8 @@ namespace DebugTab {
 			ImGui::TextColored(ImVec4(1.f, 0.f, 0.f, 1.f), "These features are in development and can break at any time.");
 			ImGui::TextColored(ImVec4(1.f, 0.f, 0.f, 1.f), "Use these at your own risk.");
 			if (ToggleButton("Point System (Only for Hosting)", &State.TournamentMode)) State.Save();
-			if (ToggleButton("April Fools' Mode", &State.AprilFoolsMode)) State.Save();
+			ToggleButton("April Fools' Mode", &State.AprilFoolsMode);
+			ToggleButton("Winter Mode", &State.WinterMode);
 			/*static float timer = 0.0f;
 			static bool SafeModeNotification = false;*/
 			static bool safeModeWarnState = false;

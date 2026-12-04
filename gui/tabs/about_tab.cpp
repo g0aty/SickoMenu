@@ -111,6 +111,13 @@ namespace AboutTab {
                 ImGui::TextColored(DiddyCol, "This is NOT a real update as the official release is not yet ready.");
                 ImGui::TextColored(DiddyCol, "Please wait for the official release to support the latest versions of Among Us!");
             }
+
+            if (State.WinterMode) {
+                ImGui::Dummy(ImVec2(7, 7) * State.dpiScale);
+                ImGui::TextColored(ImVec4(1.f, 0.5f, 0.5f, 1.f), "Happy Holidays!");
+                ImGui::TextWrapped("For December, SickoMenu now has optional snow animations throughout the month!");
+                if (ToggleButton("Snow Animations in Menu", &State.MenuSnowAnimations)) State.Save();
+            }
         }
 
         if (openCredits) {

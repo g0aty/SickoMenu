@@ -308,6 +308,18 @@ HRESULT __stdcall dPresent(IDXGISwapChain* __this, UINT SyncInterval, UINT Flags
             ReleaseSemaphore(DirectX::hRenderSemaphore, 1, NULL);
             return oPresent(__this, SyncInterval, Flags);
         }
+
+        auto now = std::chrono::system_clock::now();
+        std::time_t t = std::chrono::system_clock::to_time_t(now);
+        std::tm tm = {};
+        localtime_s(&tm, &t);  // Safe version of localtime
+        std::ostringstream ossDayMonth;
+        ossDayMonth << std::put_time(&tm, "%m-%d");
+        std::ostringstream ossMonth;
+        ossMonth << std::put_time(&tm, "%m");
+
+        if (ossDayMonth.str() == "04-01") State.AprilFoolsMode = true;
+        if (ossMonth.str() == "12") State.WinterMode = true;
     }
 
     if (!Profiler::HasInitialized)

@@ -330,14 +330,6 @@ void dVersionShower_Start(VersionShower* __this, MethodInfo* method) {
     VersionShower_Start(__this, method);
     State.versionShowerDefaultText = convert_from_string(app::TMP_Text_get_text((app::TMP_Text*)__this->fields.text, nullptr));
 
-    auto now = std::chrono::system_clock::now();
-    std::time_t t = std::chrono::system_clock::to_time_t(now);
-    std::tm tm = {};
-    localtime_s(&tm, &t);  // Safe version of localtime
-    std::ostringstream oss;
-    oss << std::put_time(&tm, "%m-%d");
-    if (oss.str() == "04-01") State.AprilFoolsMode = true;
-
     std::string wtf = "lld.unemokcis";
     std::string xd = "lld.noisrev";
     wtf = strRev(wtf);
