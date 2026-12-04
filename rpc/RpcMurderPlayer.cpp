@@ -218,8 +218,8 @@ void RpcVanish::Process()
 {
     if (!PlayerSelection(Player).has_value()) return;
 
-    if (appear) PlayerControl_CmdCheckAppear(Player, true, NULL);
-    else PlayerControl_CmdCheckVanish(Player, 1.f, NULL);
+    if (appear) PlayerControl_CheckAppear(Player, true, NULL);
+    else PlayerControl_CheckVanish(Player, NULL);
 }
 
 RpcSendChat::RpcSendChat(PlayerControl* Player, std::string_view msg, PlayerControl* target)

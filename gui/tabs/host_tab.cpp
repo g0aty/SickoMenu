@@ -591,6 +591,12 @@ namespace HostTab {
 
                 CustomListBoxIntColored("Select Color", &State.HostSelectedColorId, HOSTCOLORS, 85.0f * State.dpiScale, ImVec4(0.f, 0.f, 0.f, 0.f), 0, "", COLOR_NAMES_COLOR, IM_ARRAYSIZE(COLOR_NAMES_COLOR));
 
+                if ((*Game::pLocalPlayer != nullptr &&
+                    (!(*Game::pLocalPlayer)->fields.roleAssigned || GetPlayerData(*Game::pLocalPlayer)->fields.RoleType == RoleTypes__Enum::Phantom)) &&
+                    ToggleButton("Firework", &State.Firework)) {
+                    State.Save();
+                }
+
                 if (ToggleButton("Force Color for Everyone", &State.ForceColorForEveryone)) {
                     State.Save();
                 }

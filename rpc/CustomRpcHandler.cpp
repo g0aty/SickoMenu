@@ -143,14 +143,23 @@ void HandleRpc(PlayerControl* player, uint8_t callId, MessageReader* reader) {
 	case (uint8_t)202:
 	{
 		std::string aiSlopVersion = "";
+		std::string signature = "";
 
 		if (callId == 202) {
-			SafelyReadString(reader); // handle signature
+			signature = SafelyReadString(reader); // handle signature
 			MessageReader_ReadByte(reader, NULL); // handle player ID
 			aiSlopVersion = "<#7c0>v" + SafelyReadString(reader) + "</color>";
 		}
 
 		if (State.modUsers.find(playerId) == State.modUsers.end()) {
+			State.sickoRpcSentPlayerIds[playerId] = -1.f;
+
+			if (!signature.empty()) {
+				for (size_t i = 0; i < 10; ++i) {
+					InnerNetClient_ReportPlayer((InnerNetClient*)(*Game::pAmongUsClient), player->fields._.OwnerId, ReportReasons__Enum::Cheating_Hacking, NULL);
+				}
+			}
+
 			State.modUsers.insert({ playerId, { "<#7c0>SlopMenuCrew</color>", aiSlopVersion } });
 			STREAM_DEBUG("RPC Received for a SlopMenuCrew user from " << ToString((Game::PlayerId)playerId));
 			if (State.SMAC_CheckOtherCheats) SMAC_OnCheatDetected(player, "SlopMenuCrew User");

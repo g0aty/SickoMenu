@@ -1771,38 +1771,39 @@ namespace PlayersTab {
                                 }
                             }
                         }
+                    }
 
-                        if (!State.SafeMode && selectedPlayers.size() == 1 && selectedPlayer.has_value()) {
-                            auto roleType = selectedPlayer.get_PlayerData()->fields.RoleType;
+                    if (!State.SafeMode && selectedPlayers.size() == 1 && selectedPlayer.has_value()) {
+                        for (auto p : selectedPlayers) {
+                            if (!p.has_value()) continue;
+                            auto roleType = p.validate().get_PlayerData()->fields.RoleType;
                             if (roleType == RoleTypes__Enum::Phantom) {
                                 if (AnimatedButton("Force Vanish"))
                                 {
-                                    for (auto p : selectedPlayers) {
-                                        auto validPlayer = p.validate();
-                                        if (IsInGame()) {
-                                            State.rpcQueue.push(new RpcVanish(validPlayer.get_PlayerControl()));
-                                        }
-                                        else if (IsInLobby()) {
-                                            State.lobbyRpcQueue.push(new RpcVanish(validPlayer.get_PlayerControl()));
-                                        }
+                                    auto validPlayer = p.validate();
+                                    if (IsInGame()) {
+                                        State.rpcQueue.push(new RpcVanish(validPlayer.get_PlayerControl()));
+                                    }
+                                    else if (IsInLobby()) {
+                                        State.lobbyRpcQueue.push(new RpcVanish(validPlayer.get_PlayerControl()));
                                     }
                                 }
                                 ImGui::SameLine();
                                 if (AnimatedButton("Force Appear"))
                                 {
-                                    for (auto p : selectedPlayers) {
-                                        auto validPlayer = p.validate();
-                                        if (IsInGame()) {
-                                            State.rpcQueue.push(new RpcVanish(validPlayer.get_PlayerControl(), true));
-                                        }
-                                        else if (IsInLobby()) {
-                                            State.lobbyRpcQueue.push(new RpcVanish(validPlayer.get_PlayerControl(), true));
-                                        }
+                                    auto validPlayer = p.validate();
+                                    if (IsInGame()) {
+                                        State.rpcQueue.push(new RpcVanish(validPlayer.get_PlayerControl(), true));
+                                    }
+                                    else if (IsInLobby()) {
+                                        State.lobbyRpcQueue.push(new RpcVanish(validPlayer.get_PlayerControl(), true));
                                     }
                                 }
+                                break;
                             }
                         }
                     }
+
                     if ((IsHost() || !State.SafeMode) && State.InMeeting && selectedPlayers.size() == 1) {
                         if (AnimatedButton("Vote Off")) {
                             State.VoteOffPlayerId = selectedPlayer.get_PlayerControl()->fields.PlayerId;

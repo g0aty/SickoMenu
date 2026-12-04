@@ -171,7 +171,10 @@ void dPlayerControl_FixedUpdate(PlayerControl* __this, MethodInfo* method) {
                     }
                 }
 
-                if (State.SMAC_CheckFriendcode && __this != *Game::pLocalPlayer && friendCode.empty() &&
+                auto local = *Game::pLocalPlayer;
+                auto localData = GetPlayerData(local);
+
+                if (State.SMAC_CheckFriendcode && __this != local && friendCode.empty() &&
                     (*Game::pAmongUsClient)->fields._.NetworkMode != NetworkModes__Enum::LocalGame) {
                     SMAC_OnCheatDetected(__this, "Abnormal Friend Code");
                 }
@@ -1663,11 +1666,23 @@ void dNetworkedPlayerInfo_Deserialize(NetworkedPlayerInfo* __this, MessageReader
 
 void dPlayerControl_CmdCheckVanish(PlayerControl* __this, float maxDuration, MethodInfo* method) {
     if (State.ShowHookLogs) Log.HookDebug("Hook dPlayerControl_CmdCheckVanish executed", false);
+    if ((IsHost() || !State.SafeMode) && __this == *Game::pLocalPlayer) {
+        // the StartVanish rpc has more lenient anticheat checks as compared to CheckVanish, which allows us to vanish without cooldown, and even in the lobby
+        // CheckVanish is used to show the vanishing animation to ourselves as well
+        PlayerControl_CheckVanish(__this, NULL);
+        return;
+    }
     PlayerControl_CmdCheckVanish(__this, maxDuration, method);
 }
 
 void dPlayerControl_CmdCheckAppear(PlayerControl* __this, bool shouldAnimate, MethodInfo* method) {
     if (State.ShowHookLogs) Log.HookDebug("Hook dPlayerControl_CmdCheckAppear executed", false);
+    if ((IsHost() || !State.SafeMode) && __this == *Game::pLocalPlayer) {
+        // the StartAppear rpc has more lenient anticheat checks as compared to CheckAppear, which allows us to appear without cooldown, and even in the lobby
+        // CheckAppear is used to show the appearing animation to ourselves as well
+        PlayerControl_CheckAppear(__this, shouldAnimate, NULL);
+        return;
+    }
     PlayerControl_CmdCheckAppear(__this, shouldAnimate, method);
 }
 
@@ -1730,12 +1745,14 @@ void dPlayerControl_SetRoleInvisibility(PlayerControl* __this, bool isActive, bo
         }
     }
     auto pData = GetPlayerData(__this);
-    if (pData != NULL && pData->fields.RoleType == RoleTypes__Enum::Phantom && isActive)
-        State.vanishedPlayers.push_back(__this->fields.PlayerId);
+
+    auto it = std::find(State.vanishedPlayers.begin(), State.vanishedPlayers.end(), __this->fields.PlayerId);
+
+    if (pData != NULL && pData->fields.RoleType == RoleTypes__Enum::Phantom && isActive) {
+        if (it == State.vanishedPlayers.end()) State.vanishedPlayers.push_back(__this->fields.PlayerId);
+    }
     else {
-        auto it = std::find(State.vanishedPlayers.begin(), State.vanishedPlayers.end(), __this->fields.PlayerId);
-        if (it != State.vanishedPlayers.end())
-            State.vanishedPlayers.erase(it);
+        if (it != State.vanishedPlayers.end()) State.vanishedPlayers.erase(it);
     }
 
     PlayerControl_SetRoleInvisibility(__this, isActive, shouldAnimate, playFullAnimation, method);

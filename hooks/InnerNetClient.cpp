@@ -99,6 +99,7 @@ static void onGameEnd() {
         State.DisableControlPetHand = false;
         State.ChatSpamMode = 0;
         State.HasSpawnedIn = false;
+        State.Firework = false;
         
         State.VoteOffPlayerId = Game::HasNotVoted;
 
@@ -220,6 +221,7 @@ void dInnerNetClient_Update(InnerNetClient* __this, MethodInfo* method) {
                     //State.EnableZoom = false; //intended as we don't want stuff like the taskbar and danger meter disappearing on game start
                     State.FreeCam = false; //moving after game start / on joining new game
                     State.ChatFocused = false; //failsafe
+                    State.Firework = false;
                 }
             }
             else {
@@ -1614,11 +1616,12 @@ void dInnerNetClient_Update(InnerNetClient* __this, MethodInfo* method) {
             Transform_set_position(cameraTransform, { State.camPos.x, State.camPos.y }, NULL);
         }
 
+        auto local = *Game::pLocalPlayer;
+
         static float petRpcDelay = 0.f;
         if (State.ControlPet && *Game::pLocalPlayer != nullptr && (IsInGame() || IsInLobby())) {
             // reference: https://github.com/MrDiamond64/Hydra/blob/main/src/routines/PetPlayer.cs
 
-            auto local = *Game::pLocalPlayer;
             if (State.petPos.x == NULL) {
                 State.petPos = GetTrueAdjustedPosition(*Game::pLocalPlayer);
             }
@@ -1687,6 +1690,55 @@ void dInnerNetClient_Update(InnerNetClient* __this, MethodInfo* method) {
             else petRpcDelay -= Time_get_deltaTime(NULL);
         }
         else petRpcDelay = 0.f;
+
+        auto localData = GetPlayerData(local);
+        static float fireworkRpcDelay = 0.f;
+
+        if (IsHost() && State.Firework && local != nullptr && localData != nullptr &&
+            (!local->fields.roleAssigned || localData->fields.RoleType == RoleTypes__Enum::Phantom)) {
+            if (fireworkRpcDelay <= 0.f) {
+                RoleTypes__Enum prevRole = localData->fields.RoleType;
+
+                auto writer = BeginPackedMessage();
+
+                if (!local->fields.roleAssigned && prevRole != RoleTypes__Enum::Phantom) {
+                    // set our role temporarily to phantom to show the animation for everyone
+                    RoleManager_SetRole(Game::RoleManager.GetInstance(), local, RoleTypes__Enum::Phantom, NULL);
+                    BeginSubMessage(writer, local->fields._.NetId);
+                    MessageWriter_WriteByte(writer, (uint8_t)RpcCalls__Enum::SetRole, NULL);
+                    MessageWriter_WriteUShort(writer, (uint16_t)RoleTypes__Enum::Phantom, NULL);
+                    MessageWriter_WriteBoolean(writer, true, NULL); // the role should be able to be overridden
+                    EndSubMessage(writer);
+                }
+
+                for (size_t i = 0; i < 2; ++i) {
+                    bool isAppearing = (bool)i;
+
+                    dPlayerControl_SetRoleInvisibility(local, !isAppearing, true, true, NULL);
+
+                    BeginSubMessage(writer, local->fields._.NetId);
+                    MessageWriter_WriteByte(writer, (uint8_t)(isAppearing ? RpcCalls__Enum::StartAppear : RpcCalls__Enum::StartVanish), NULL);
+                    if (isAppearing) MessageWriter_WriteBoolean(writer, true, NULL);
+                    EndSubMessage(writer);
+                }
+
+                if (!local->fields.roleAssigned && prevRole != RoleTypes__Enum::Phantom) {
+                    // reset our role
+                    RoleManager_SetRole(Game::RoleManager.GetInstance(), local, prevRole, NULL);
+                    BeginSubMessage(writer, local->fields._.NetId);
+                    MessageWriter_WriteByte(writer, (uint8_t)RpcCalls__Enum::SetRole, NULL);
+                    MessageWriter_WriteUShort(writer, (uint16_t)prevRole, NULL);
+                    MessageWriter_WriteBoolean(writer, true, NULL); // the role should be able to be overridden
+                    EndSubMessage(writer);
+                }
+
+                EndPackedMessage(writer);
+
+                fireworkRpcDelay = 0.1f;
+            }
+            else fireworkRpcDelay -= Time_get_deltaTime(NULL);
+        }
+        else fireworkRpcDelay = 0.f;
     }
 
     if (State.DisableControlPetHand && (IsInGame() || IsInLobby())) {
