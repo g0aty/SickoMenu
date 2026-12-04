@@ -141,12 +141,12 @@ namespace AboutTab {
                 OpenLink("https://github.com/Reycko");
             }
             ImGui::SameLine(200.f * State.dpiScale);
-            if (ColoredButton(DevCol, "astra1dev")) {
-                OpenLink("https://github.com/astra1dev");
+            if (ColoredButton(DevCol, "AstralKitsune")) {
+                OpenLink("https://github.com/AstralKitsune");
             }
 
             if (ColoredButton(DevCol, "Luckyheat")) {
-                OpenLink("https://github.com/L9-ILVrnl");
+                OpenLink("https://github.com/Luckyheat");
             }
             ImGui::SameLine(100.f * State.dpiScale);
             if (ColoredButton(DevCol, "UN83991956")) {
@@ -157,7 +157,7 @@ namespace AboutTab {
                 OpenLink("https://github.com/HarithGamerPk");
             }
 
-            if (ColoredButton(DevCol, "Hisoka")) {
+            if (ColoredButton(DevCol, "mad-magician7")) {
                 OpenLink("https://github.com/mad-magician7");
             }
             ImGui::SameLine(100.f * State.dpiScale);
