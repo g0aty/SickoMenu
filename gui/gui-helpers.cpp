@@ -738,7 +738,11 @@ void BoldText(const char* text, ImVec4 col) {
 	for (std::pair<uint8_t, uint8_t> i : vec) {
 		SetCursorScreenPos(ImVec2(pos.x + i.first, pos.y + i.second));
 		if (col.x == 0.f && col.y == 0.f && col.z == 0.f && col.w == 0.f) Text(text);
-		else TextColored(col, text);
+		else {
+			PushStyleColor(ImGuiCol_Text, col);
+			TextWrapped(text);
+			PopStyleColor();
+		}
 	}
 }
 
