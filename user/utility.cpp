@@ -2983,6 +2983,35 @@ void SaveGameOptions(const class GameOptions& gameOptions) {
     State.impostors_amount = gameOptions.GetNumImpostors();
 }
 
+std::string GetPlatformName(Platforms__Enum platform, bool includePlatformType) {
+    switch (platform) {
+    case Platforms__Enum::StandaloneEpicPC: return includePlatformType ? "Epic Games (PC)" : "Epic Games";
+        break;
+    case Platforms__Enum::StandaloneSteamPC: return includePlatformType ? "Steam (PC)" : "Steam";
+        break;
+    case Platforms__Enum::StandaloneMac: return includePlatformType ? "Mac (PC)" : "Mac";
+        break;
+    case Platforms__Enum::StandaloneWin10: return includePlatformType ? "Microsoft Store (PC)" : "Microsoft Store";
+        break;
+    case Platforms__Enum::StandaloneItch: return includePlatformType ? "itch.io (PC)" : "itch.io";
+        break;
+    case Platforms__Enum::IPhone: return includePlatformType ? "iOS/iPadOS (Mobile)" : "iOS/iPadOS";
+        break;
+    case Platforms__Enum::Android: return includePlatformType ? "Android (Mobile)" : "Android";
+        break;
+    case Platforms__Enum::Switch: return includePlatformType ? "Nintendo Switch (Console)" : "Nintendo Switch";
+        break;
+    case Platforms__Enum::Xbox: return includePlatformType ? "XBOX (Console)" : "XBOX";
+        break;
+    case Platforms__Enum::Playstation: return includePlatformType ? "PlayStation (Console)" : "PlayStation";
+        break;
+    case (Platforms__Enum)112: return includePlatformType ? "Starlight (Mobile)" : "Starlight";
+        break;
+    default: return includePlatformType ? "Unknown (Unknown)" : "Unknown";
+        break;
+    }
+}
+
 static float lastCheckTime = 0.f;
 
 void TrackPlayers()
@@ -3017,33 +3046,10 @@ void TrackPlayers()
         }
         if (exists) continue;
 
-        std::string platform = "Unknown";
+        std::string platform = "Unknown (Unknown)";
         auto client = app::InnerNetClient_GetClientFromCharacter((InnerNetClient*)(*Game::pAmongUsClient), p, NULL);
         if (client && client->fields.PlatformData && p->fields._.OwnerId == client->fields.Id) {
-            switch (client->fields.PlatformData->fields.Platform) {
-            case Platforms__Enum::StandaloneEpicPC: platform = "Epic Games (PC)";
-                break;
-            case Platforms__Enum::StandaloneSteamPC: platform = "Steam (PC)";
-                break;
-            case Platforms__Enum::StandaloneMac: platform = "Mac";
-                break;
-            case Platforms__Enum::StandaloneWin10: platform = "Microsoft Store (PC)";
-                break;
-            case Platforms__Enum::StandaloneItch: platform = "itch.io (PC)";
-                break;
-            case Platforms__Enum::IPhone: platform = "iOS/iPadOS (Mobile)";
-                break;
-            case Platforms__Enum::Android: platform = "Android (Mobile)";
-                break;
-            case Platforms__Enum::Switch: platform = "Nintendo Switch (Console)";
-                break;
-            case Platforms__Enum::Xbox: platform = "Xbox (Console)";
-                break;
-            case Platforms__Enum::Playstation: platform = "Playstation (Console)";
-                break;
-            default: platform = "Unknown";
-                break;
-            }
+            platform = GetPlatformName(client->fields.PlatformData->fields.Platform, true);
         }
 
         std::string lcname = name;

@@ -95,39 +95,28 @@ namespace PlayersTab {
 
     std::string GetPlatformString(PlayerControl* playerCtrl, app::ClientData* client, uint64_t& outPsn, uint64_t& outXbox, std::string& platformName) {
         if (client == NULL || client->fields.PlatformData == NULL || playerCtrl->fields._.OwnerId != client->fields.Id) {
-            return "Unknown";
+            return "Unknown (Unknown)";
         }
 
-        outPsn = client->fields.PlatformData->fields.PsnPlatformId;
-        outXbox = client->fields.PlatformData->fields.XboxPlatformId;
+        auto platform = client->fields.PlatformData->fields.Platform;
+
+        if (client->fields.Character == *Game::pLocalPlayer && State.SpoofPlatform) {
+            if (State.FakePlatform == 11) platform = (Platforms__Enum)112; // starlight
+            else platform = Platforms__Enum(State.FakePlatform + 1); //fix incorrect platform showing for yourself
+
+            outPsn = State.FakePlatform == (int)Platforms__Enum::Playstation ? State.FakePsnId : 0;
+            outXbox = State.FakePlatform == (int)Platforms__Enum::Xbox || State.FakePlatform == (int)Platforms__Enum::StandaloneWin10 ?
+                State.FakeXboxId : 0;
+            platformName = State.SpoofPlName ? State.FakePlName : "TESTNAME";
+        }
+        else {
+            outPsn = client->fields.PlatformData->fields.PsnPlatformId;
+            outXbox = client->fields.PlatformData->fields.XboxPlatformId;
+            platformName = convert_from_string(client->fields.PlatformData->fields.PlatformName);
+        }
 
         // By default, all players have "TESTNAME", except Switch/PlayStation/XBOX (using account names)
-        platformName = convert_from_string(client->fields.PlatformData->fields.PlatformName);
-
-        switch (client->fields.PlatformData->fields.Platform) {
-        case Platforms__Enum::StandaloneEpicPC:
-            return "Epic Games (PC)";
-        case Platforms__Enum::StandaloneSteamPC:
-            return "Steam (PC)";
-        case Platforms__Enum::StandaloneMac:
-            return "Mac";
-        case Platforms__Enum::StandaloneWin10:
-            return "Microsoft Store (PC)";
-        case Platforms__Enum::StandaloneItch:
-            return "itch.io (PC)";
-        case Platforms__Enum::IPhone:
-            return "iOS/iPadOS (Mobile)";
-        case Platforms__Enum::Android:
-            return "Android (Mobile)";
-        case Platforms__Enum::Switch:
-            return "Nintendo Switch (Console)";
-        case Platforms__Enum::Xbox:
-            return "Xbox (Console)";
-        case Platforms__Enum::Playstation:
-            return "Playstation (Console)";
-        default:
-            return "Unknown";
-        }
+        return GetPlatformName(platform, true);
     }
 
     void Render() {
@@ -553,11 +542,10 @@ namespace PlayersTab {
                         uint32_t playerLevel = selectedPlayer.get_PlayerData()->fields.PlayerLevel + 1;
                         ImGui::Text("Level: %d", playerLevel);
 
-                        ImGui::Text("Platform: %s", cachedDetails.platform.c_str());
-                        if (!cachedDetails.platformName.empty() && cachedDetails.platformName != "TESTNAME")
-                            ImGui::Text("Platform Name: %s", cachedDetails.platformName.c_str());
+                        ImGui::TextWrapped("Platform: %s", cachedDetails.platform.c_str());
 
                         std::string friendCode = cachedDetails.friendCode;
+                        std::string puid = cachedDetails.puid;
                         bool isWhitelisted = std::find(State.WhitelistFriendCodes.begin(), State.WhitelistFriendCodes.end(), friendCode) != State.WhitelistFriendCodes.end();
                         bool shouldTryHidingInfo = selectedPlayer.is_LocalPlayer() || (isWhitelisted && State.HideWhitelistedPlayerInfo);
 
@@ -566,15 +554,21 @@ namespace PlayersTab {
                         }
 
                         if (!shouldTryHidingInfo || showHiddenInfo) {
-                            std::string friendCodeText = std::format("Friend Code: {}", (!IsStreamerMode()) ? friendCode : ((friendCode != "") ? friendCode.substr(0, 1) + "..." : ""));
-                            if (friendCode != "") {
-                                ImGui::Text(const_cast<char*>(friendCodeText.c_str()));
+                            std::string friendCodeText = std::format("Friend Code: {}", (!IsStreamerMode()) ? friendCode : (!friendCode.empty() ? friendCode.substr(0, 1) + "..." : ""));
+                            if (!friendCode.empty()) {
+                                ImGui::TextWrapped(const_cast<char*>(friendCodeText.c_str()));
+                            }
+                            std::string puidText = std::format("PUID: {}", (!IsStreamerMode()) ? puid : (!puid.empty() ? puid.substr(0, 1) + "..." : ""));
+                            if (!puid.empty()) {
+                                ImGui::TextWrapped(const_cast<char*>(puidText.c_str()));
                             }
 
+                            if (!cachedDetails.platformName.empty() && cachedDetails.platformName != "TESTNAME")
+                                ImGui::TextWrapped("Platform Name: %s", cachedDetails.platformName.c_str());
                             if (cachedDetails.psnId != 0)
-                                ImGui::Text("PSN Platform ID: %llu", cachedDetails.psnId);
+                                ImGui::TextWrapped("PSN Platform ID: %llu", cachedDetails.psnId);
                             if (cachedDetails.xboxId != 0)
-                                ImGui::Text("Xbox Platform ID: %llu", cachedDetails.xboxId);
+                                ImGui::TextWrapped("Xbox Platform ID: %llu", cachedDetails.xboxId);
                         }
                     }
                     else {
@@ -1173,12 +1167,11 @@ namespace PlayersTab {
                                     std::find(State.KillImmunePlayers.begin(), State.KillImmunePlayers.end(), p.get_PlayerId()) != State.KillImmunePlayers.end();
 
                                 if (!isKillImmune) {
-                                    if (p.validate().is_LocalPlayer()) State.KillImmunity = true;
-                                    else State.KillImmunePlayers.push_back(p.get_PlayerId());
+                                    if (!p.validate().is_LocalPlayer()) State.KillImmunePlayers.push_back(p.get_PlayerId());
 
                                     SendKillImmuneToggle(true, p.validate().get_PlayerControl());
                                     killImmuneCount++;
-                                    if (!killImmunePlayerName.empty())
+                                    if (killImmunePlayerName.empty())
                                         killImmunePlayerName = convert_from_string(GetPlayerOutfit(p.validate().get_PlayerData())->fields.PlayerName);
                                 }
                             }
@@ -1200,17 +1193,16 @@ namespace PlayersTab {
                                     std::find(State.KillImmunePlayers.begin(), State.KillImmunePlayers.end(), p.get_PlayerId()) != State.KillImmunePlayers.end();
 
                                 if (isKillImmune) {
-                                    if (p.validate().is_LocalPlayer()) State.KillImmunity = false;
-                                    else {
+                                    if (!p.validate().is_LocalPlayer()) {
                                         auto killIt = std::find(State.KillImmunePlayers.begin(), State.KillImmunePlayers.end(), p.get_PlayerId());
                                         if (killIt != State.KillImmunePlayers.end()) {
                                             State.KillImmunePlayers.erase(killIt);
                                         }
-
-                                        killImmuneCount++;
-                                        if (!killImmunePlayerName.empty())
-                                            killImmunePlayerName = convert_from_string(GetPlayerOutfit(p.validate().get_PlayerData())->fields.PlayerName);
                                     }
+
+                                    killImmuneCount++;
+                                    if (killImmunePlayerName.empty())
+                                        killImmunePlayerName = convert_from_string(GetPlayerOutfit(p.validate().get_PlayerData())->fields.PlayerName);
 
                                     SendKillImmuneToggle(false, p.validate().get_PlayerControl());
                                 }

@@ -202,6 +202,7 @@ bool IsInMultiplayerGame();
 bool IsColorBlindMode();
 bool IsStreamerMode();
 bool IsChatCensored();
+std::string GetPlatformName(Platforms__Enum platform, bool includePlatformType = false);
 void TrackPlayers();
 void AddToWhitelist(const std::string& fc);
 void AddToBlacklist(const std::string& fc);

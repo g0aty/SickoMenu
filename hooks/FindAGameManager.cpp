@@ -116,44 +116,7 @@ void SetupInfoFromListing(GameContainer* gameC, Listing listing) {
             NULL);
     }
     else {
-        auto platform = listing.Platform;
-
-        std::string platformId = "Unknown";
-        switch (platform) {
-        case Platforms__Enum::StandaloneEpicPC:
-            platformId = "Epic Games";
-            break;
-        case Platforms__Enum::StandaloneSteamPC:
-            platformId = "Steam";
-            break;
-        case Platforms__Enum::StandaloneMac:
-            platformId = "Mac";
-            break;
-        case Platforms__Enum::StandaloneWin10:
-            platformId = "Microsoft Store";
-            break;
-        case Platforms__Enum::StandaloneItch:
-            platformId = "itch.io";
-            break;
-        case Platforms__Enum::IPhone:
-            platformId = "iOS/iPadOS";
-            break;
-        case Platforms__Enum::Android:
-            platformId = "Android";
-            break;
-        case Platforms__Enum::Switch:
-            platformId = "Nintendo Switch";
-            break;
-        case Platforms__Enum::Xbox:
-            platformId = "Xbox";
-            break;
-        case Platforms__Enum::Playstation:
-            platformId = "Playstation";
-            break;
-        default:
-            platformId = "Unknown";
-            break;
-        }
+        std::string platformId = GetPlatformName(listing.Platform);
 
         std::string lobbyCode = IsStreamerMode() ? "******" : convert_from_string(InnerNet_GameCode_IntToGameName(listing.GameId, NULL));
         int lobbyTimeRaw = (std::max)(0, int(listing.Age));

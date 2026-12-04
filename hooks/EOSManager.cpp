@@ -161,11 +161,19 @@ String* dEOSManager_get_ProductUserId(EOSManager* __this, MethodInfo* method) {
 void dPlatformSpecificData_Serialize(PlatformSpecificData* __this, MessageWriter* writer, MethodInfo* method) {
 	if (State.ShowHookLogs) Log.HookDebug("Hook dPlatformSpecificData_Serialize executed", false);
 	if (!State.PanicMode) {
-		if (State.SpoofPlatform) __this->fields.Platform = Platforms__Enum(State.FakePlatform + 1);
-		if (State.FakePlatform == (int)Platforms__Enum::Xbox)
-			__this->fields.XboxPlatformId = State.FakeXboxId;
-		if (State.FakePlatform == (int)Platforms__Enum::Playstation)
-			__this->fields.PsnPlatformId = State.FakePsnId;
+		if (State.SpoofPlatform) {
+			if (State.FakePlatform == 11) __this->fields.Platform = (Platforms__Enum)112; // starlight
+			else __this->fields.Platform = Platforms__Enum(State.FakePlatform + 1);
+
+			if (State.FakePlatform == (int)Platforms__Enum::Xbox || State.FakePlatform == (int)Platforms__Enum::StandaloneWin10)
+				__this->fields.XboxPlatformId = State.FakeXboxId;
+			else __this->fields.XboxPlatformId = 0;
+
+			if (State.FakePlatform == (int)Platforms__Enum::Playstation)
+				__this->fields.PsnPlatformId = State.FakePsnId;
+			else __this->fields.PsnPlatformId = 0;
+		}
+
 		if (State.SpoofPlName) __this->fields.PlatformName = convert_to_string(State.FakePlName);
 	}
 	PlatformSpecificData_Serialize(__this, writer, method);

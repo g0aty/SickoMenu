@@ -1547,44 +1547,10 @@ namespace GameTab {
                     for (auto& rp : State.PlayerHistory) if (rp.FriendCode == fc) { exists = true; break; }
                     if (exists) continue;
 
-                    std::string platform = "Unknown";
+                    std::string platform = "Unknown (Unknown)";
                     auto client = app::InnerNetClient_GetClientFromCharacter((InnerNetClient*)(*Game::pAmongUsClient), pctrl, NULL);
                     if (client != nullptr && client->fields.PlatformData != nullptr && pctrl->fields._.OwnerId == client->fields.Id) {
-                        switch (client->fields.PlatformData->fields.Platform) {
-                        case Platforms__Enum::StandaloneEpicPC:
-                            platform = "Epic Games (PC)";
-                            break;
-                        case Platforms__Enum::StandaloneSteamPC:
-                            platform = "Steam (PC)";
-                            break;
-                        case Platforms__Enum::StandaloneMac:
-                            platform = "Mac";
-                            break;
-                        case Platforms__Enum::StandaloneWin10:
-                            platform = "Microsoft Store (PC)";
-                            break;
-                        case Platforms__Enum::StandaloneItch:
-                            platform = "itch.io (PC)";
-                            break;
-                        case Platforms__Enum::IPhone:
-                            platform = "iOS/iPadOS (Mobile)";
-                            break;
-                        case Platforms__Enum::Android:
-                            platform = "Android (Mobile)";
-                            break;
-                        case Platforms__Enum::Switch:
-                            platform = "Nintendo Switch (Console)";
-                            break;
-                        case Platforms__Enum::Xbox:
-                            platform = "Xbox (Console)";
-                            break;
-                        case Platforms__Enum::Playstation:
-                            platform = "Playstation (Console)";
-                            break;
-                        default:
-                            platform = "Unknown";
-                            break;
-                        }
+                        platform = GetPlatformName(client->fields.PlatformData->fields.Platform, true);
                     }
 
                     std::string lcname = name;

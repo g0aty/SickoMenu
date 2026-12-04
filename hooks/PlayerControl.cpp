@@ -273,42 +273,11 @@ void dPlayerControl_FixedUpdate(PlayerControl* __this, MethodInfo* method) {
                 std::string platformId = "Unknown";
                 if (client != NULL) {
                     auto platform = client->fields.PlatformData->fields.Platform;
-                    if (client->fields.Character == *Game::pLocalPlayer && State.SpoofPlatform) platform = Platforms__Enum(State.FakePlatform + 1); //fix incorrect platform showing for yourself
-                    switch (platform) {
-                    case Platforms__Enum::StandaloneEpicPC:
-                        platformId = "Epic Games";
-                        break;
-                    case Platforms__Enum::StandaloneSteamPC:
-                        platformId = "Steam";
-                        break;
-                    case Platforms__Enum::StandaloneMac:
-                        platformId = "Mac";
-                        break;
-                    case Platforms__Enum::StandaloneWin10:
-                        platformId = "Microsoft Store";
-                        break;
-                    case Platforms__Enum::StandaloneItch:
-                        platformId = "itch.io";
-                        break;
-                    case Platforms__Enum::IPhone:
-                        platformId = "iOS/iPadOS";
-                        break;
-                    case Platforms__Enum::Android:
-                        platformId = "Android";
-                        break;
-                    case Platforms__Enum::Switch:
-                        platformId = "Nintendo Switch";
-                        break;
-                    case Platforms__Enum::Xbox:
-                        platformId = "Xbox";
-                        break;
-                    case Platforms__Enum::Playstation:
-                        platformId = "Playstation";
-                        break;
-                    default:
-                        platformId = "Unknown";
-                        break;
+                    if (client->fields.Character == *Game::pLocalPlayer && State.SpoofPlatform) {
+                        if (State.FakePlatform == 11) platform = (Platforms__Enum)112; // starlight
+                        else platform = Platforms__Enum(State.FakePlatform + 1); //fix incorrect platform showing for yourself
                     }
+                    platformId = GetPlatformName(platform);
                 }
 
                 std::string sickoVersionText = "<#fb0>" + State.SickoVersion + "</color>";
