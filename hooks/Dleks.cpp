@@ -168,6 +168,11 @@ void dMainMenuManager_LateUpdate(MainMenuManager* __this, MethodInfo* method) {
     GameObject_SetActive(findChildObjFromParent(__this->fields.onlineButtons, "Divider"), shouldShow, NULL);
     GameObject_SetActive(findChildObjFromParent(__this->fields.onlineButtons, "AspectSize/Scaler/Line"), shouldShow, NULL);
 
+    auto redeemDivider = (Component_1*)Transform_FindChild(__this->fields.redeemCodeContainer, convert_to_string("Divider"), NULL);
+    auto redeemDividerSprite = (SpriteRenderer*)Component_GetComponent(redeemDivider, spriteRendererType, NULL);
+    Color prevDividerCol = SpriteRenderer_get_color(redeemDividerSprite, NULL);
+    SpriteRenderer_set_color(redeemDividerSprite, Color(prevDividerCol.r, prevDividerCol.g, prevDividerCol.b, shouldShow ? 1.f : 0.f), NULL);
+
     auto barSpriteGO = GameObject_Find(convert_to_string("BarSprite"), NULL);
     auto barSprite = (SpriteRenderer*)GameObject_GetComponent(barSpriteGO, spriteRendererType, NULL);
     SpriteRenderer_set_color(barSprite, Color(1.f, 1.f, 1.f, shouldShow ? 1.f : 0.5f), NULL);
