@@ -9,31 +9,17 @@ on:
   
 jobs:
   build:
-    name: Build ${{ matrix.name }}
+    name: Build ${{ matrix.configuration }}
     runs-on: windows-2025
 
     strategy:
       fail-fast: false # Don't cancel other jobs in the matrix if one job fails
       matrix:
         include:
-          - name: Release_Itch_x86
-            platform: x86
-            configuration: Release
-            path: Release
-
-          - name: Release_x64
-            platform: x64
-            configuration: Release
+          - configuration: Release
             path: x64\Release
 
-          - name: Debug_Itch_x86
-            platform: x86
-            configuration: Debug
-            path: Debug
-
-          - name: Debug_x64
-            platform: x64
-            configuration: Debug
+          - configuration: Debug
             path: x64\Debug
 
     steps:
@@ -45,24 +31,24 @@ jobs:
 
       - name: Build SickoMenu.dll
         shell: bash
-        run: MSBuild.exe -property:Configuration=${{ matrix.configuration }} -property:PlatformToolset=v143 -property:Platform=${{ matrix.platform }}
+        run: MSBuild.exe -property:Configuration=${{ matrix.configuration }} -property:PlatformToolset=v143 -property:Platform=x64
 
       - name: Build version.dll
         shell: bash
-        run: MSBuild.exe -property:Configuration=${{ matrix.configuration }}_Version -property:PlatformToolset=v143 -property:Platform=${{ matrix.platform }}
+        run: MSBuild.exe -property:Configuration=${{ matrix.configuration }}_Version -property:PlatformToolset=v143 -property:Platform=x64
 
       - name: Package
         shell: cmd
         run: |
           move /y "${{ matrix.path }}\SickoMenu.dll" SickoMenu.dll
           move /y "${{ matrix.path }}_Version\version.dll" version.dll
-          tar -caf "${{ matrix.name }}.zip" SickoMenu.dll version.dll LICENSE
+          tar -caf "${{ matrix.configuration }}.zip" SickoMenu.dll version.dll LICENSE
 
       - name: Upload artifact
         uses: actions/upload-artifact@v7
         with:
-          name: ${{ matrix.name }}
-          path: ${{ matrix.name }}.zip
+          name: ${{ matrix.configuration }}
+          path: ${{ matrix.configuration }}.zip
 
   AutoRelease:
     runs-on: windows-2025
@@ -80,7 +66,5 @@ jobs:
           prerelease: false
           generate_release_notes: true
           files: |
-            Release_Itch_x86/Release_Itch_x86.zip
-            Release_x64/Release_x64.zip
-            Debug_Itch_x86/Debug_Itch_x86.zip
-            Debug_x64/Debug_x64.zip
+            Release/Release.zip
+            Debug/Debug.zip

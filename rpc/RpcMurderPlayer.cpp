@@ -664,7 +664,7 @@ void RpcForceSickoChat::Process()
 
     PlayerControl* player = target.validate().get_PlayerControl();
     // 4020 is just 180 as uint8_t, just picked it cuz funni
-    MessageWriter* rpcMessage = InnerNetClient_StartRpcImmediately((InnerNetClient*)(*Game::pAmongUsClient), player->fields._.NetId, 4020, SendOption__Enum::Reliable, -1, NULL);
+    MessageWriter* rpcMessage = InnerNetClient_StartRpcImmediately((InnerNetClient*)(*Game::pAmongUsClient), player->fields._.NetId, (uint8_t)4020, SendOption__Enum::Reliable, -1, NULL);
     MessageWriter_WriteString(rpcMessage, convert_to_string(msg), NULL);
     InnerNetClient_FinishRpcImmediately((InnerNetClient*)(*Game::pAmongUsClient), rpcMessage, NULL);
 
