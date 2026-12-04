@@ -1268,6 +1268,7 @@ namespace SelfTab {
             ImGui::Text("Anti-Exploits for Hosts");
             if (ToggleButton("Resist Votekicks Against Self", &State.AntiExploit_VotekicksAgainstSelfHost)) State.Save();
             if (ToggleButton("Prevent Attempt to Crash Lobby", &State.AntiExploit_CrashLobbyHost)) State.Save();
+            if (ToggleButton("Prevent Vent TP Exploit Against Anyone", &State.AntiExploit_VentTeleportHost)) State.Save();
         }
 
         if (openTextEditor) {

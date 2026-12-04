@@ -12120,6 +12120,50 @@ namespace app {
     };
 #pragma endregion
 
+#pragma region VentilationSystem
+    typedef Il2CppObject SequenceBuffer_1_VentilationSystem_VentMoveInfo_;
+    WRAPPER_IL2CPP_DICTIONARY(System_Byte, SequenceBuffer_1, uint8_t, struct SequenceBuffer_1_VentilationSystem_VentMoveInfo_*);
+
+    struct __declspec(align(8)) VentilationSystem__Fields {
+        struct Dictionary_2_System_Byte_SequenceBuffer_1_* SeqBuffers;
+        struct Dictionary_2_System_Byte_System_Byte_* PlayersCleaningVents;
+        struct Dictionary_2_System_Byte_System_Byte_* PlayersInsideVents;
+        struct HashSet_1_System_Byte_* ToRemove;
+        bool _IsDirty_k__BackingField;
+    };
+
+    struct VentilationSystem {
+        struct VentilationSystem__Class* klass;
+        MonitorData* monitor;
+        struct VentilationSystem__Fields fields;
+    };
+
+    struct VentilationSystem__VTable {
+        VirtualInvokeData Equals;
+        VirtualInvokeData Finalize;
+        VirtualInvokeData GetHashCode;
+        VirtualInvokeData ToString;
+        VirtualInvokeData get_IsDirty;
+        VirtualInvokeData Deteriorate;
+        VirtualInvokeData UpdateSystem;
+        VirtualInvokeData MarkClean;
+        VirtualInvokeData Serialize;
+        VirtualInvokeData Deserialize;
+    };
+
+    struct VentilationSystem__StaticFields {
+    };
+
+    struct VentilationSystem__Class {
+        Il2CppClass_0 _0;
+        Il2CppRuntimeInterfaceOffsetPair* interfaceOffsets;
+        struct VentilationSystem__StaticFields* static_fields;
+        const Il2CppRGCTXData* rgctx_data;
+        Il2CppClass_1 _1;
+        struct VentilationSystem__VTable vtable;
+    };
+#pragma endregion
+
     typedef Il2CppReflectionMethod MonoMethod;
 
     typedef Il2CppObject ImpostorRole;
@@ -12147,7 +12191,6 @@ namespace app {
     typedef Il2CppObject MapNames__Enum;
     typedef Il2CppObject DetectiveRole;
     typedef Il2CppObject JudgeRole;
-    typedef Il2CppObject VentilationSystem;
     typedef Il2CppObject PlayerPettingHand;
     typedef Il2CppObject InnerNetClient_TotalGameData;
 }

@@ -579,3 +579,4 @@ DO_APP_FUNC(Byte__Array*, BitConverterLE_GetULongBytes, (uint8_t* bytes, MethodI
 DO_APP_FUNC(Byte__Array*, ArrayTools_Combine, (Byte__Array* inArray1, Byte__Array* inArray2, MethodInfo* method), "Rewired_Core, System.Byte[] Rewired.Utils.ArrayTools::Combine(System.Byte[], System.Byte[])");
 
 DO_APP_FUNC(void, PlayerControl_RpcSetStartCounter, (PlayerControl* __this, int32_t secondsLeft, MethodInfo* method), "Assembly-CSharp, System.Void PlayerControl::RpcSetStartCounter(System.Int32)");
+DO_APP_FUNC(void, VentilationSystem_PerformVentOp, (VentilationSystem* __this, uint8_t playerId, VentilationSystem_Operation__Enum op, uint8_t ventId, SequenceBuffer_1_VentilationSystem_VentMoveInfo_* seqBuffer, MethodInfo* method), "Assembly-CSharp, System.Void VentilationSystem::PerformVentOp(System.Byte, VentilationSystem.Operation, System.Byte, SequenceBuffer<VentilationSystem.VentMoveInfo>)");

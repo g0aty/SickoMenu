@@ -240,6 +240,7 @@ void dPlayerVoteArea_SetDisabled(PlayerVoteArea* __this, MethodInfo* method);
 void dPlayerVoteArea_SetEnabled(PlayerVoteArea* __this, MethodInfo* method);
 void dPlayerVoteArea_JudgeOverruleVote(PlayerVoteArea* __this, MethodInfo* method);
 void dPlayerControl_RpcSetStartCounter(PlayerControl* __this, int32_t secondsLeft, MethodInfo* method);
+void dPlayerPhysics_RpcBootFromVent(PlayerPhysics* __this, int32_t ventId, MethodInfo* method);
 
 // defined in LobbyBehaviour.cpp
 void ApplyHostPreset(const Settings::HostPreset& p);

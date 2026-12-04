@@ -118,6 +118,27 @@ void dPlayerPhysics_BootFromVent(PlayerPhysics* __this, int32_t ventId, MethodIn
 	PlayerPhysics_BootFromVent(__this, ventId, method);
 }
 
+void dPlayerPhysics_RpcBootFromVent(PlayerPhysics* __this, int32_t ventId, MethodInfo* method) {
+	if (State.ShowHookLogs) Log.HookDebug("Hook dPlayerPhysics_BootFromVent executed", false);
+
+	if (!State.PanicMode && State.AntiExploit_VentTeleportHost && *Game::pShipStatus != nullptr && __this->fields.myPlayer != nullptr && !__this->fields.myPlayer->fields.inVent) {
+		il2cpp::Dictionary<Dictionary_2_SystemTypes_ISystemType_> systems = (*Game::pShipStatus)->fields.Systems;
+		auto ventilationSystem = (VentilationSystem*)(systems[SystemTypes__Enum::Ventilation]);
+		auto seqBuffers = il2cpp::Dictionary(ventilationSystem->fields.SeqBuffers);
+		Game::PlayerId playerId = __this->fields.myPlayer->fields.PlayerId;
+
+		auto seqBuffer = (SequenceBuffer_1_VentilationSystem_VentMoveInfo_*)seqBuffers[playerId];
+
+		// clear them from PlayersInsideVents to prevent kill immunity
+		if (seqBuffer != nullptr)
+			VentilationSystem_PerformVentOp(ventilationSystem, playerId, VentilationSystem_Operation__Enum::Exit, (uint8_t)ventId, seqBuffer, NULL);
+
+		return; // you shouldn't be able to boot a player not in a vent
+	}
+
+	PlayerPhysics_RpcBootFromVent(__this, ventId, method);
+}
+
 void dPlayerPhysics_HandleRpc(PlayerPhysics* __this, uint8_t callId, MessageReader* reader, MethodInfo* method) {
 	if (State.ShowHookLogs) Log.HookDebug("Hook dPlayerPhysics_HandleRpc executed", false);
 	PlayerPhysics_HandleRpc(__this, callId, reader, method);

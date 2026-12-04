@@ -151,6 +151,7 @@ namespace Menu {
 			{"Resist Targeted Sabotages (Non-Host)", "Anti-Exploit"}, {"Resist Unauthorized Teleports", "Anti-Exploit"},
 			{"Resist Unauthorized Ziplines", "Anti-Exploit"}, {"Resist Attempt to Ban", "Anti-Exploit"},
 			{"Resist Votekicks Against Self", "Anti-Exploit"}, {"Prevent Attempt to Crash Lobby", "Anti-Exploit"},
+			{"Prevent Vent TP Exploit Against Anyone", "Anti-Exploit"},
 			{"Text Editor", "Text Editor"}
 		}},
 		{"Radar", {
@@ -227,7 +228,7 @@ namespace Menu {
 			{"Modify Start Countdown", "Utils"}, {"Don't Reset Start State on Player Joins", "Utils"},
 			{"Disable Meetings", "Utils"}, {"Disable Sabotages", "Utils"}, {"Disable All Votekicks", "Utils"}, {"Disable Game Ending", "Utils"}, {"End Game", "Utils"},
 			{"Spam Moving Platform", "Utils"}, {"End Meeting", "Utils"}, {"Disable Game Ending", "Utils"}, {"End Game", "Utils"},
-			{"Allow Players Joining with Preferred Colors", "Utils"}, {"Force Color for Everyone", "Utils"},
+			{"Firework", "Utils"}, {"Allow Players Joining with Preferred Colors", "Utils"}, {"Force Color for Everyone", "Utils"},
 			{"Set Color for Everyone", "Utils"}, {"Randomize Colors for Everyone", "Utils"}, {"Unlock Kill Button", "Utils"},
 			{"Game Mode", "Utils"}, {"Game Duration", "Utils"}, {"Spectator Mode", "Utils"}, {"Show Lobby Timer", "Utils"}, {"Auto Start Game", "Utils"},
 			{"Show Lobby Timer", "Utils"}, {"Auto Start Game", "Utils"}, {"Spectator Mode", "Utils"},

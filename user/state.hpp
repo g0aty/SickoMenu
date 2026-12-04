@@ -482,6 +482,7 @@ public:
     bool AntiExploit_AttemptToBan = true;
     bool AntiExploit_VotekicksAgainstSelfHost = true;
     bool AntiExploit_CrashLobbyHost = true;
+    bool AntiExploit_VentTeleportHost = true;
 
     bool AntiExploit_IsTeleportingSelf = false; // flag for when we vent TP ourselves
     bool AntiExploit_IsClimbingZipline = false; // flag for when we climb a zipline
