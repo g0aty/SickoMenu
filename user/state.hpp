@@ -537,6 +537,8 @@ public:
     std::vector<Game::PlayerId> vanishedPlayers;
     std::vector<Game::PlayerId> validDeadBodyIds;
     std::vector<Game::PlayerId> checkedPlayerIds;
+    // store a timer along with the player id for sending the rpc after 2s, and reset to -1 after the rpc is sent
+    std::unordered_map<Game::PlayerId, float> sickoRpcSentPlayerIds;
     std::map<Game::PlayerId, int> ventTpSeqIds;
     std::map<Game::PlayerId, std::vector<std::string>> modUsers;
     int32_t rpcCooldown = 15;

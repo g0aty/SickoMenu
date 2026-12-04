@@ -121,6 +121,7 @@ static void onGameEnd() {
         State.tournamentCorrectCallers.clear();
         State.tournamentAllTasksCompleted.clear();
         State.checkedPlayerIds.clear();
+        State.sickoRpcSentPlayerIds.clear();
         State.SpeedrunOver = false;
         State.JoinedLobby = false;
         State.SpamZiplineEveryone = false;
@@ -198,28 +199,6 @@ void dInnerNetClient_Update(InnerNetClient* __this, MethodInfo* method) {
                     if (player != *Game::pLocalPlayer)
                         app::GameObject_set_layer(app::Component_get_gameObject((Component_1*)(player), NULL), app::LayerMask_NameToLayer(convert_to_string("Ghost"), NULL), NULL);
                 }*/ //unintentionally prevents admin from working, workaround can be found later
-            }
-
-            if (!State.PanicMode && State.ModDetection && (IsInLobby()/* || State.BroadcastedMod == 1*/)) {
-                uint8_t rpcCall = (uint8_t)420;
-                /*switch (State.BroadcastedMod) {
-                case 1:
-                    rpcCall = (uint8_t)42069;
-                    break;
-                case 2:
-                    rpcCall = (uint8_t)250;
-                    break;
-                }*/
-                if (State.rpcCooldown <= 0) {
-                    //SickoMenu users can detect this rpc
-                    MessageWriter* writer = InnerNetClient_StartRpcImmediately((InnerNetClient*)(*Game::pAmongUsClient), (*Game::pLocalPlayer)->fields._.NetId, rpcCall, SendOption__Enum::Reliable, -1, NULL);
-                    MessageWriter_WriteString(writer, convert_to_string(State.SickoVersion), NULL);
-                    InnerNetClient_FinishRpcImmediately((InnerNetClient*)(*Game::pAmongUsClient), writer, NULL);
-                    State.rpcCooldown = int(0.5 * GetFps());
-                }
-                else {
-                    State.rpcCooldown--;
-                }
             }
 
             if (!IsInGame()) {
@@ -1822,6 +1801,9 @@ void dAmongUsClient_OnPlayerLeft(AmongUsClient* __this, ClientData* data, Discon
 
             if (State.spamVentTpPlayers.find(playerId) != State.spamVentTpPlayers.end())
                 State.spamVentTpPlayers.erase(playerId);
+
+            if (State.sickoRpcSentPlayerIds.find(playerId) != State.sickoRpcSentPlayerIds.end())
+                State.sickoRpcSentPlayerIds.erase(playerId);
 
             auto it = std::find(State.spamRandomVentTpPlayers.begin(), State.spamRandomVentTpPlayers.end(), playerId);
             if (it != State.spamRandomVentTpPlayers.end())

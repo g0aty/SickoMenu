@@ -157,7 +157,9 @@ void dPlayerControl_FixedUpdate(PlayerControl* __this, MethodInfo* method) {
                 }
             }
 
-            if (std::find(State.checkedPlayerIds.begin(), State.checkedPlayerIds.end(), __this->fields.PlayerId) == State.checkedPlayerIds.end()) {
+            Game::PlayerId playerId = __this->fields.PlayerId;
+
+            if (std::find(State.checkedPlayerIds.begin(), State.checkedPlayerIds.end(), playerId) == State.checkedPlayerIds.end()) {
                 State.checkedPlayerIds.push_back(__this->fields.PlayerId);
 
                 std::string friendCode = convert_from_string(playerData->fields.FriendCode);
@@ -174,6 +176,34 @@ void dPlayerControl_FixedUpdate(PlayerControl* __this, MethodInfo* method) {
                     SMAC_OnCheatDetected(__this, "Abnormal Friend Code");
                 }
                 checkPlatformSpoof(__this);
+            }
+
+            if (State.sickoRpcSentPlayerIds.find(playerId) == State.sickoRpcSentPlayerIds.end()) {
+                State.sickoRpcSentPlayerIds[playerId] = 0.f;
+            }
+            else if (State.sickoRpcSentPlayerIds[playerId] >= 0.f) { // the rpc is marked as sent if it's -1
+                if (State.sickoRpcSentPlayerIds[playerId] < 2.f)
+                    State.sickoRpcSentPlayerIds[playerId] += Time_get_fixedDeltaTime(NULL);
+
+                if (!State.PanicMode && State.ModDetection && State.sickoRpcSentPlayerIds[playerId] >= 2.f) {
+                    uint8_t rpcCall = (uint8_t)420;
+                    /*switch (State.BroadcastedMod) {
+                    case 1:
+                        rpcCall = (uint8_t)42069;
+                        break;
+                    case 2:
+                        rpcCall = (uint8_t)250;
+                        break;
+                    }*/
+                    // SickoMenu users and other mod users can detect this rpc
+                    MessageWriter* writer = InnerNetClient_StartRpcImmediately((InnerNetClient*)(*Game::pAmongUsClient),
+                        (*Game::pLocalPlayer)->fields._.NetId, rpcCall, SendOption__Enum::Reliable,
+                        __this->fields._.OwnerId, NULL);
+                    MessageWriter_WriteString(writer, convert_to_string(State.SickoVersion), NULL);
+                    InnerNetClient_FinishRpcImmediately((InnerNetClient*)(*Game::pAmongUsClient), writer, NULL);
+
+                    State.sickoRpcSentPlayerIds[playerId] = -1.f; // don't send the rpc to the player anymore
+                }
             }
 
             bool isMushroomMixedUp = false;
