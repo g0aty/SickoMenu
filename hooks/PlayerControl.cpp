@@ -665,6 +665,17 @@ void dPlayerControl_FixedUpdate(PlayerControl* __this, MethodInfo* method) {
                         }
                     };
                 }
+                bool canUseKillButton = PlayerIsImpostor(playerData) || ((IsHost() || !State.SafeMode) && !State.PanicMode && State.UnlockKillButton);
+                if (!State.PanicMode && State.Impostor_ForceKillCooldownDrain && canUseKillButton && !playerData->fields.IsDead &&
+                    !__this->fields.ForceKillTimerContinue && !PlayerControl_get_IsKillTimerEnabled(__this, nullptr)) {
+                    __this->fields.killTimer = (std::max)(__this->fields.killTimer - app::Time_get_fixedDeltaTime(nullptr), 0.f);
+
+                    if (Game::HudManager.IsInstanceExists() && GameOptions().HasOptions()) {
+                        auto killButton = (ActionButton*)Game::HudManager.GetInstance()->fields.KillButton;
+                        if (killButton != nullptr)
+                            ActionButton_SetCoolDown(killButton, __this->fields.killTimer, GameOptions().GetKillCooldown(), NULL);
+                    }
+                }
                 // zoom code moved to InnerNetClient_Update hook for smoother zoom
             }
             else if (auto role = playerData->fields.Role) {
@@ -1970,7 +1981,5 @@ void dPlayerControl_RpcSetStartCounter(PlayerControl* __this, int32_t secondsLef
 
 bool dPlayerControl_get_IsKillTimerEnabled(PlayerControl* __this, MethodInfo* method) {
     if (State.ShowHookLogs) Log.HookDebug("Hook dPlayerControl_get_IsKillTimerEnabled executed", false);
-
-    if (!State.PanicMode && State.Impostor_ForceKillCooldownDrain) return true;
     return PlayerControl_get_IsKillTimerEnabled(__this, method);
 }
