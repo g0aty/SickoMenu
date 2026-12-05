@@ -77,11 +77,24 @@ namespace Toasts
 			ImGui::Begin(windowName.c_str(), &showToast, ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoMove);
 			
 			ImGui::TextColored(toast.headerColor, toast.header.c_str());
-			ImGui::SameLine(toastWidth - 21.f * State.dpiScale);
+			ImGui::SameLine(toastWidth - 87.f * State.dpiScale);
+			if (ImGui::Button(("Clear All" + windowName).c_str())) {
+				pendingToasts.clear();
+				ImGui::End();
+				ImGui::PopStyleColor(4);
+				break;
+			}
+			ImGui::SameLine();
 			if (ImGui::Button(("\u00D7" + windowName).c_str())) clearToast = true;
 			// AnimatedButton isn't used since it glows the close button when there's a new toast
 
+			if (toast.maxTime > State.ToastMaxDuration) {
+				float timeDiff = toast.maxTime - State.ToastMaxDuration;
+				toast.maxTime = State.ToastMaxDuration;
+				toast.remainingTime -= timeDiff;
+			}
 			float remainingTimeVisual = toast.remainingTime; // so that the actual remainingTime cannot be modified
+
 			ImGui::SetNextItemWidth(toastWidth - 15.f * State.dpiScale); // the slider starts from around 15 pixels
 
 			ImGui::PushItemFlag(ImGuiItemFlags_Disabled, true);
@@ -97,7 +110,7 @@ namespace Toasts
 			ImGui::End();
 			ImGui::PopStyleColor(4);
 
-			toast.remainingTime -= Time_get_deltaTime(NULL);
+			toast.remainingTime -= ImGui::GetIO().DeltaTime;
 			if (toast.remainingTime <= 0.f || clearToast) {
 				it = pendingToasts.erase(it);
 			}
