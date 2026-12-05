@@ -162,6 +162,21 @@ void dInnerNetClient_Update(InnerNetClient* __this, MethodInfo* method) {
             State.unlockAllAchievements = false;
         }
 
+        if ((IsInGame() || IsInLobby()) && State.CanChangeOutfit) { //removed hotkeynoclip cuz even if noclip setting is saved and turned on it doesn't work
+            if (GetPlayerData(*Game::pLocalPlayer) != nullptr && !GetPlayerData(*Game::pLocalPlayer)->fields.IsDead) {
+                if (!State.PanicMode && (State.NoClip || State.IsRevived))
+                    app::GameObject_set_layer(app::Component_get_gameObject((Component_1*)(*Game::pLocalPlayer), NULL), app::LayerMask_NameToLayer(convert_to_string("Ghost"), NULL), NULL);
+                else
+                    app::GameObject_set_layer(app::Component_get_gameObject((Component_1*)(*Game::pLocalPlayer), NULL), app::LayerMask_NameToLayer(convert_to_string("Players"), NULL), NULL);
+            }
+            else
+                app::GameObject_set_layer(app::Component_get_gameObject((Component_1*)(*Game::pLocalPlayer), NULL), app::LayerMask_NameToLayer(convert_to_string("Ghost"), NULL), NULL);
+            /*for (auto player : GetAllPlayerControl()) {
+                if (player != *Game::pLocalPlayer)
+                    app::GameObject_set_layer(app::Component_get_gameObject((Component_1*)(player), NULL), app::LayerMask_NameToLayer(convert_to_string("Ghost"), NULL), NULL);
+            }*/ //unintentionally prevents admin from working, workaround can be found later
+        }
+
         if (!State.PanicMode) {
             if (IsHost() && !State.Mod_PendingRulesMessages.empty()) {
                 State.Mod_PendingRulesDelay -= Time_get_deltaTime(NULL);
@@ -185,21 +200,6 @@ void dInnerNetClient_Update(InnerNetClient* __this, MethodInfo* method) {
                 if (State.PlayWeaponsAnimation) {
                     State.PlayWeaponsAnimation = false;
                 }
-            }
-
-            if ((IsInGame() || IsInLobby()) && State.CanChangeOutfit) { //removed hotkeynoclip cuz even if noclip setting is saved and turned on it doesn't work
-                if (!(GetPlayerData(*Game::pLocalPlayer)->fields.IsDead)) {
-                    if (!State.PanicMode && (State.NoClip || State.IsRevived))
-                        app::GameObject_set_layer(app::Component_get_gameObject((Component_1*)(*Game::pLocalPlayer), NULL), app::LayerMask_NameToLayer(convert_to_string("Ghost"), NULL), NULL);
-                    else
-                        app::GameObject_set_layer(app::Component_get_gameObject((Component_1*)(*Game::pLocalPlayer), NULL), app::LayerMask_NameToLayer(convert_to_string("Players"), NULL), NULL);
-                }
-                else
-                    app::GameObject_set_layer(app::Component_get_gameObject((Component_1*)(*Game::pLocalPlayer), NULL), app::LayerMask_NameToLayer(convert_to_string("Ghost"), NULL), NULL);
-                /*for (auto player : GetAllPlayerControl()) {
-                    if (player != *Game::pLocalPlayer)
-                        app::GameObject_set_layer(app::Component_get_gameObject((Component_1*)(player), NULL), app::LayerMask_NameToLayer(convert_to_string("Ghost"), NULL), NULL);
-                }*/ //unintentionally prevents admin from working, workaround can be found later
             }
 
             if (!IsInGame()) {

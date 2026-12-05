@@ -1523,6 +1523,8 @@ PlayerControl* getValidKillTarget() {
 
     if (State.PanicMode && !amImpostor) return NULL;
     if (amDead) return NULL;
+    if ((*Game::pLocalPlayer)->fields.invisibilityAlpha < 1.f && GetPlayerData(*Game::pLocalPlayer)->fields.RoleType == RoleTypes__Enum::Phantom &&
+        (!((IsHost() || !State.SafeMode) && (State.KillInVanish || State.Firework)) || State.PanicMode)) return NULL;
     if (!(State.UnlockKillButton && (IsHost() || !State.SafeMode)) && !amImpostor) return NULL;
     if (!(*Game::pLocalPlayer)->fields.moveable) return NULL;
 

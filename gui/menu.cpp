@@ -61,7 +61,7 @@ namespace Menu {
 			{"RGB Menu Theme", "Customization"}, {"Reset Menu Theme", "Customization"},
 			{"Opacity", "Customization"}, {"Clean Main Menu", "Customization"},
 			{"Show More Stars", "Customization"}, {"Starry Create Game Menu", "Customization"},
-			{"Starry Find Game Menu", "Customization"}, {"In-Game Darkness", "Customization"},
+			{"Starry Find Game Menu", "Customization"},
 			{"Dark Game Theme", "Customization"},
 			{"Custom Game Theme", "Customization"}, {"Change Chat Font", "Customization"},
 			{"Show FPS", "Customization"}, {"Show Time", "Customization"},
