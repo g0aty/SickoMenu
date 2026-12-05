@@ -10,9 +10,9 @@ int32_t dLogicOptionsHnS_GetCrewmateLeadTime(LogicOptionsHnS* __this, MethodInfo
 		localData != NULL && PlayerIsImpostor(localData)) ? 0 : defaultTime;
 }
 
-bool dLogicOptionsNormal_GetAnonymousVotes(LogicOptionsNormal* __this, MethodInfo* method) {
-	if (State.ShowHookLogs) Log.HookDebug("Hook dLogicOptionsNormal_GetAnonymousVotes executed", false);
+bool dLogicOptions_GetVisualTasks(LogicOptions* __this, MethodInfo* method) {
+	if (State.ShowHookLogs) Log.HookDebug("Hook dLogicOptionsHnS_GetCrewmateLeadTime executed", false);
 	return (!State.PanicMode && State.BypassVisualTasks &&
 		GameOptions().HasOptions() && GameOptions().GetGameMode() == GameModes__Enum::HideNSeek) ||
-		LogicOptionsNormal_GetAnonymousVotes(__this, method);
+		LogicOptions_GetVisualTasks(__this, method);
 }

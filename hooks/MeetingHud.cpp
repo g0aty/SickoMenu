@@ -562,10 +562,10 @@ void dMeetingHud_CheckForEndVoting(MeetingHud* __this, MethodInfo* method) {
     MeetingHud_CheckForEndVoting(__this, method);
 }
 
-bool dLogicOptions_GetAnonymousVotes(LogicOptions* __this, MethodInfo* method) {
+bool dLogicOptionsNormal_GetAnonymousVotes(LogicOptionsNormal* __this, MethodInfo* method) {
     if (State.ShowHookLogs) Log.HookDebug("Hook dLogicOptions_GetAnonymousVotes executed", false);
     if (!State.PanicMode && State.RevealAnonymousVotes && State.InMeeting) return false;
-    return LogicOptions_GetAnonymousVotes(__this, method);
+    return LogicOptionsNormal_GetAnonymousVotes(__this, method);
 }
 
 void dMeetingHud_CastVote(MeetingHud* __this, PlayerId playerId, PlayerId suspectIdx, MethodInfo* method) {
