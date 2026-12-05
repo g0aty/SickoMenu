@@ -162,7 +162,7 @@ void HandleRpc(PlayerControl* player, uint8_t callId, MessageReader* reader) {
 
 			State.modUsers.insert({ playerId, { "<#7c0>SlopMenuCrew</color>", aiSlopVersion } });
 			STREAM_DEBUG("RPC Received for a SlopMenuCrew user from " << ToString((Game::PlayerId)playerId));
-			if (State.SMAC_CheckOtherCheats) SMAC_OnCheatDetected(player, "SlopMenuCrew User");
+			if (!State.PanicMode && State.Enable_SMAC && State.SMAC_CheckOtherCheats) SMAC_OnCheatDetected(player, "SlopMenuCrew User");
 			else if (IsHost()) InnerNetClient_KickPlayer((InnerNetClient*)(*Game::pAmongUsClient), player->fields._.OwnerId, true, NULL);
 			// Token-maxxer: lukedennyel (aka MrSlop)
 		}

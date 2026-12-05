@@ -403,6 +403,7 @@ namespace Menu {
 	static int MAX_SNOWFLAKES = 100;
 
 	void RenderMenuSnow(ImGuiWindow* window) {
+		// OMG THOSE WHO SNOW MANGO MANGO 67 PHONK
 		if (!State.WinterMode || !State.MenuSnowAnimations) return;
 
 		ImVec2 winSize = ImGui::GetWindowSize();

@@ -8,7 +8,9 @@ namespace HostTab {
 	//set it to the maximum player count if you ever want to play a 100 player mod or something like that
 	const std::vector<const char*> ROLE_NAMES = { "Random", "Crewmate", "Scientist", "Engineer", "Noisemaker", "Tracker", "Detective", "Judge", "Impostor", "Shapeshifter", "Phantom", "Viper" };
 	//const std::vector<const char*> ROLE_NAMES_NORANDOM = { "Random", "Crewmate", "Scientist", "Engineer", "Noisemaker", "Tracker", "Detective", "Impostor", "Shapeshifter", "Phantom", "Viper" };
-	const std::vector<const char*> GAMEENDREASON = { "Crewmates (Votes)", "Crewmates (Tasks)", "Impostors (Votes)", "Impostors (Kill)", "Impostors (Sabotage)", "D/C (Imp)", "D/C (Crew)", "Timer (HNS)", "Kill (HNS)" };
+	const std::vector<const char*> GAMEENDREASONS = { "Crewmates (Votes)", "Crewmates (Tasks)", "Impostors (Votes)", "Impostors (Kill)", "Impostors (Sabotage)", "D/C (Impostors)", "D/C (Crewmates)", "Hiders (Timer)", "Seekers (Kill)" };
+	const std::vector<const char*> NORMALGAMEENDREASONS = { "Crewmates (Votes)", "Crewmates (Tasks)", "Impostors (Votes)", "Impostors (Kill)", "Impostors (Sabotage)", "D/C (Imp)", "D/C (Crew)" };
+	const std::vector<const char*> HNSGAMEENDREASONS = { "Seekers (Kill)", "Hiders (Timer)", "D/C (Crew)", "D/C (Imp)"  };
 	const std::vector<const char*> HOSTCOLORS = { "Red", "Blue", "Green", "Pink", "Orange", "Yellow", "Black", "White", "Purple", "Brown", "Cyan", "Lime", "Maroon", "Rose", "Banana", "Gray", "Tan", "Coral", "Fortegreen" };
 	const ColorMapping COLOR_NAMES_COLOR[] = {
 		{"Red",			    ImColor::ImColor(0xFF1111C6)}, // 0xAABBGGRR

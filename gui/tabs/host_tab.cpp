@@ -161,11 +161,26 @@ namespace HostTab {
                 {"Impostors (Votes)", State.ImpostorColor},
                 {"Impostors (Kill)", State.ImpostorColor},
                 {"Impostors (Sabotage)", State.ImpostorColor},
-                {"D/C (Imp)", State.ImpostorColor},
-                {"D/C (Crew)", State.CrewmateColor},
-                {"Timer (HNS)", State.CrewmateColor},
-                {"Kill (HNS)", State.ImpostorColor},
+                {"D/C (Imp)", State.CrewmateColor},
+                {"D/C (Crew)", State.ImpostorColor},
+                {"Hiders (Timer)", State.CrewmateColor},
+                {"Seekers (Kill)", State.ImpostorColor},
             }; // same here
+            ColorMapping NORMALGAMEENDREASONCOLORS[] = {
+                {"Crewmates (Votes)", State.CrewmateColor},
+                {"Crewmates (Tasks)", State.CrewmateColor},
+                {"Impostors (Votes)", State.ImpostorColor},
+                {"Impostors (Kill)", State.ImpostorColor},
+                {"Impostors (Sabotage)", State.ImpostorColor},
+                {"D/C (Imp)", State.CrewmateColor},
+                {"D/C (Crew)", State.ImpostorColor},
+            };
+            ColorMapping HNSGAMEENDREASONCOLORS[] = {
+                {"Seekers (Kill)", State.ImpostorColor},
+                {"Hiders (Timer)", State.CrewmateColor},
+                {"D/C (Crew)", State.ImpostorColor},
+                {"D/C (Imp)", State.CrewmateColor},
+            };
 
             ImGui::SameLine(100 * State.dpiScale);
 
@@ -422,10 +437,10 @@ namespace HostTab {
                     if (ToggleButton("Custom Impostor Amount", &State.CustomImpostorAmount))
                         State.Save();
 
-                    State.ImpostorCount = std::clamp(State.ImpostorCount, 0, int(Game::MAX_PLAYERS));
-                    ImGui::SameLine();
-                    ImGui::SetNextItemWidth(75.f * State.dpiScale);
                     if (State.CustomImpostorAmount) {
+                        State.ImpostorCount = std::clamp(State.ImpostorCount, 0, int(Game::MAX_PLAYERS));
+                        ImGui::SameLine();
+                        ImGui::SetNextItemWidth(75.f * State.dpiScale);
                         ImGui::InputInt("#", &State.ImpostorCount);
                     }
                 }
@@ -579,7 +594,23 @@ namespace HostTab {
                     }
 
                     if (IsInGame()) {
-                        CustomListBoxIntColored("Reason", &State.SelectedGameEndReasonId, GAMEENDREASON, 120.0f * State.dpiScale, ImVec4(0.f, 0.f, 0.f, 0.f), 0, "", GAMEENDREASONCOLORS, IM_ARRAYSIZE(GAMEENDREASONCOLORS));
+                        static int validEndReason = 0;
+                        
+                        if (!State.SafeMode) {
+                            validEndReason = std::clamp(validEndReason, 0, 8);
+                            CustomListBoxIntColored("Reason", &validEndReason, GAMEENDREASONS, 120.0f * State.dpiScale, ImVec4(0.f, 0.f, 0.f, 0.f), 0, "", GAMEENDREASONCOLORS, IM_ARRAYSIZE(GAMEENDREASONCOLORS));
+                            State.SelectedGameEndReasonId = validEndReason;
+                        }
+                        else if (GameOptions().HasOptions() && GameOptions().GetGameMode() == GameModes__Enum::HideNSeek) {
+                            validEndReason = std::clamp(validEndReason, 0, 3);
+                            CustomListBoxIntColored("Reason", &validEndReason, HNSGAMEENDREASONS, 120.0f * State.dpiScale, ImVec4(0.f, 0.f, 0.f, 0.f), 0, "", HNSGAMEENDREASONCOLORS, IM_ARRAYSIZE(HNSGAMEENDREASONCOLORS));
+                            State.SelectedGameEndReasonId = 8 - validEndReason;
+                        }
+                        else {
+                            validEndReason = std::clamp(validEndReason, 0, 6);
+                            CustomListBoxIntColored("Reason", &validEndReason, NORMALGAMEENDREASONS, 120.0f * State.dpiScale, ImVec4(0.f, 0.f, 0.f, 0.f), 0, "", NORMALGAMEENDREASONCOLORS, IM_ARRAYSIZE(NORMALGAMEENDREASONCOLORS));
+                            State.SelectedGameEndReasonId = validEndReason;
+                        }
 
                         ImGui::SameLine();
 
@@ -591,7 +622,7 @@ namespace HostTab {
 
                 CustomListBoxIntColored("Select Color", &State.HostSelectedColorId, HOSTCOLORS, 85.0f * State.dpiScale, ImVec4(0.f, 0.f, 0.f, 0.f), 0, "", COLOR_NAMES_COLOR, IM_ARRAYSIZE(COLOR_NAMES_COLOR));
 
-                if ((*Game::pLocalPlayer != nullptr &&
+                if ((*Game::pLocalPlayer != nullptr && GetPlayerData(*Game::pLocalPlayer) != nullptr &&
                     (!(*Game::pLocalPlayer)->fields.roleAssigned || GetPlayerData(*Game::pLocalPlayer)->fields.RoleType == RoleTypes__Enum::Phantom)) &&
                     ToggleButton("Firework", &State.Firework)) {
                     State.Save();

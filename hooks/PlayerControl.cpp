@@ -429,7 +429,10 @@ void dPlayerControl_FixedUpdate(PlayerControl* __this, MethodInfo* method) {
                             PlayerControl_RpcSetRole(__this, RoleTypes__Enum::ImpostorGhost, false, NULL);
                             std::string playerName = convert_from_string(GetPlayerOutfit(playerData)->fields.PlayerName);
                             State.SpeedrunOver = true; //prevent duplicate timer
-                            GameManager_RpcEndGame(GameManager__TypeInfo->static_fields->_Instance_k__BackingField, GameOverReason__Enum::ImpostorsByKill, false, NULL);
+
+                            GameOverReason__Enum endReason = GameOptions().HasOptions() && GameOptions().GetGameMode() == GameModes__Enum::HideNSeek ?
+                                GameOverReason__Enum::HideAndSeek_ImpostorsByKills : GameOverReason__Enum::ImpostorsByKill;
+                            GameManager_RpcEndGame(GameManager__TypeInfo->static_fields->_Instance_k__BackingField, endReason, false, NULL);
                         }
                     }
 
