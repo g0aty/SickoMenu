@@ -6129,6 +6129,22 @@ namespace app {
         MonitorData* monitor;
         struct RoleEffectAnimation__Fields fields;
     };
+
+#if defined(_CPLUSPLUS_)
+    enum class RoleEffectAnimation_SoundType__Enum : int32_t {
+        None = 0x00000000,
+        Local = 0x00000001,
+        Global = 0x00000002,
+    };
+
+#else
+    enum RoleEffectAnimation_SoundType__Enum {
+        RoleEffectAnimation_SoundType__Enum_None = 0x00000000,
+        RoleEffectAnimation_SoundType__Enum_Local = 0x00000001,
+        RoleEffectAnimation_SoundType__Enum_Global = 0x00000002,
+    };
+
+#endif
 #pragma endregion
 
 #pragma region List_1_PlayerTask_

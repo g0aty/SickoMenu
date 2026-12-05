@@ -991,15 +991,20 @@ void dPlayerControl_MurderPlayer(PlayerControl* __this, PlayerControl* target, M
                 std::find(State.KillImmunePlayers.begin(), State.KillImmunePlayers.end(), target->fields.PlayerId) != State.KillImmunePlayers.end();
 
             if (!State.PanicMode && State.KillImmunity && isKillImmune) {
-                std::string killNotif = std::format("{} tried to kill {}, but failed!",
-                    convert_from_string(GetPlayerOutfit(GetPlayerData(__this))->fields.PlayerName),
-                    target == *Game::pLocalPlayer ? "you" :
-                    convert_from_string(GetPlayerOutfit(GetPlayerData(target))->fields.PlayerName));
+                if (target == *Game::pLocalPlayer) {
+                    std::string killNotif = std::format("{} tried to kill you, but failed!",
+                        convert_from_string(GetPlayerOutfit(GetPlayerData(__this))->fields.PlayerName));
 
-                Toasts::AddToast("Kill Immunity", killNotif, ImVec4(1.f, 0.f, 0.f, 1.f));
+                    Toasts::AddToast("Kill Immunity", killNotif, ImVec4(1.f, 0.f, 0.f, 1.f));
+                }
 
-                // TODO: show a broken shield, but with a different color and no sound effect
-                // PlayerControl_ShowFailedMurder(target, NULL);
+                auto protectAnim = (RoleEffectAnimation*)Object_1_Instantiate_Transform((Object*)Game::RoleManager.GetInstance()->fields.protectAnim,
+                    Component_get_transform((Component_1*)target, NULL), NULL);
+                SpriteRenderer_set_color(protectAnim->fields.Renderer, Color(1.f, 0.f, 0.f, 1.f), NULL); // set the "shield" color to red
+                protectAnim->fields.UseSound = nullptr; // disable the shield breaking sound
+
+                RoleEffectAnimation_SetMaskLayerBasedOnWhoShouldSee(protectAnim, true, NULL);
+                RoleEffectAnimation_Play(protectAnim, target, nullptr, false, RoleEffectAnimation_SoundType__Enum::None, 0.f, true, 0.f, NULL);
             }
             return;
         }

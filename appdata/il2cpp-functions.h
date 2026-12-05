@@ -425,6 +425,7 @@ DO_APP_FUNC(bool, AccountManager_CanPlayOnline, (AccountManager* __this, MethodI
 DO_APP_FUNC(void, SoundManager_StopSound, (SoundManager* __this, AudioClip* clip, MethodInfo* method), "Assembly-CSharp, System.Void SoundManager::StopSound(UnityEngine.AudioClip)");
 DO_APP_FUNC(void, Application_set_targetFrameRate, (int32_t value, MethodInfo* method), "UnityEngine.CoreModule, System.Void UnityEngine.Application::set_targetFrameRate(System.Int32)");
 DO_APP_FUNC(Object*, Object_1_Instantiate, (Object* original, MethodInfo* method), "UnityEngine.CoreModule, UnityEngine.Object UnityEngine.Object::Instantiate(UnityEngine.Object)");
+DO_APP_FUNC(Object*, Object_1_Instantiate_Transform, (Object* original, Transform* parent, MethodInfo* method), "UnityEngine.CoreModule, UnityEngine.Object UnityEngine.Object::Instantiate(UnityEngine.Object, UnityEngine.Transform)");
 DO_APP_FUNC(NetworkedPlayerInfo*, GameData_AddDummy, (GameData* __this, PlayerControl* pc, MethodInfo* method), "Assembly-CSharp, NetworkedPlayerInfo GameData::AddDummy(PlayerControl)");
 DO_APP_FUNC(void, InnerNetClient_Spawn, (InnerNetClient* __this, InnerNetObject* netObjParent, int32_t ownerId, SpawnFlags__Enum flags, MethodInfo* method), "Assembly-CSharp, System.Void InnerNet.InnerNetClient::Spawn(InnerNet.InnerNetObject, System.Int32, InnerNet.SpawnFlags)");
 DO_APP_FUNC(void, MatchMakerGameButton_SetGame, (MatchMakerGameButton* __this, GameListing gameListing, MethodInfo* method), "Assembly-CSharp, System.Void MatchMakerGameButton::SetGame(InnerNet.GameListing)");
@@ -583,3 +584,6 @@ DO_APP_FUNC(void, VentilationSystem_PerformVentOp, (VentilationSystem* __this, u
 
 DO_APP_FUNC(void*, InnerNetClient_HandleGameDataInner, (InnerNetClient* __this, MessageReader* reader, int32_t msgNum, MethodInfo* method), "Assembly-CSharp, System.Collections.IEnumerator InnerNet.InnerNetClient::HandleGameDataInner(Hazel.MessageReader, System.Int32)");
 DO_APP_FUNC(void, MessageReader_Recycle, (MessageReader* __this, MethodInfo* method), "Hazel, System.Void Hazel.MessageReader::Recycle()");
+
+DO_APP_FUNC(void, RoleEffectAnimation_SetMaskLayerBasedOnWhoShouldSee, (RoleEffectAnimation* __this, bool shouldBeVisible, MethodInfo* method), "Assembly-CSharp, System.Void RoleEffectAnimation::SetMaskLayerBasedOnWhoShouldSee(System.Boolean)");
+DO_APP_FUNC(void, RoleEffectAnimation_Play, (RoleEffectAnimation* __this, PlayerControl* parent, void* onClipEnded, bool flipX, RoleEffectAnimation_SoundType__Enum soundType, float duration, bool parentTransform, float flipXOffset, MethodInfo* method), "Assembly-CSharp, System.Void RoleEffectAnimation::Play(PlayerControl, System.Action, System.Boolean, RoleEffectAnimation.SoundType, System.Single, System.Boolean, System.Single)");
