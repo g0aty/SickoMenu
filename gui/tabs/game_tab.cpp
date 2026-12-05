@@ -888,7 +888,7 @@ namespace GameTab {
                     for (size_t i = 0; i < wordDisplayStrings.size(); i++)
                         wordVector[i] = wordDisplayStrings[i].c_str();
                     CustomListBoxInt("Word to Remove", &selectedWordIndex, wordVector);
-                    ImGui::SameLine();
+                    
                     int badWordMode = State.SMAC_BadWords[selectedWordIndex].second ? 1 : 0;
                     if (CustomListBoxInt("Detection Mode##badwords", &badWordMode, SMAC_DETECTION_MODES, 130.0f * State.dpiScale)) {
                         State.SMAC_BadWords[selectedWordIndex].second = (badWordMode == 1);
@@ -932,7 +932,7 @@ namespace GameTab {
                     for (size_t i = 0; i < startWordDisplayStrings.size(); i++)
                         startWordVector[i] = startWordDisplayStrings[i].c_str();
                     CustomListBoxInt("Start Word to Remove", &selectedStartWordIndex, startWordVector);
-                    ImGui::SameLine();
+                    
                     int startWordMode = State.SMAC_StartWords[selectedStartWordIndex].second ? 1 : 0;
                     if (CustomListBoxInt("Detection Mode##startwords", &startWordMode, SMAC_DETECTION_MODES, 130.0f * State.dpiScale)) {
                         State.SMAC_StartWords[selectedStartWordIndex].second = (startWordMode == 1);

@@ -773,10 +773,6 @@ void dChatController_Update(ChatController* __this, MethodInfo* method) {
 		if (State.PanicMode) freeChatField->fields.textArea->fields.characterLimit = 100;
 		else freeChatField->fields.textArea->fields.characterLimit = State.SafeMode ? (State.ExtendChatLimit ? 120 : 100) : 2147483647;
 
-		freeChatField->fields.textArea->fields.allowAllCharacters = !State.PanicMode;
-		freeChatField->fields.textArea->fields.AllowEmail = !State.PanicMode;
-		freeChatField->fields.textArea->fields.AllowSymbols = !State.PanicMode;
-
 		freeChatField->fields.charCountText->fields._.m_enableWordWrapping = State.PanicMode;
 
 		updateCharCounterText(freeChatField);
