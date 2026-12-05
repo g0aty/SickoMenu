@@ -71,11 +71,11 @@ void Run(LPVOID lpParam) {
         ss << "\n\tSickoMenu - Version: " << State.SickoVersion << std::endl; // Log SickoMenu info
         /*ss << "\tBuild: " << _CONFIGURATION_NAME << std::endl;
         ss << "\tCommit: " << GetGitCommit() << " - " << GetGitBranch() << std::endl; // Log git info
-        ss << "\tVersion: " << State.SickoVersion << std::endl;*/
-        ss << "\tAmong Us Version: v" << getGameVersion() << std::endl; // Log among us info
+        ss << "\tVersion: " << State.SickoVersion << std::endl
+        ss << "\tAmong Us Version: v" << getGameVersion() << std::endl;*/ // Log among us info
         LOG_INFO(ss.str());
 #if _DEBUG
-        SetConsoleTitleA(std::format("Debug Console - SickoMenu {} (Among Us v{})", State.SickoVersion, getGameVersion()).c_str());
+        SetConsoleTitleA(std::format("Debug Console - SickoMenu {}", State.SickoVersion).c_str());
 #endif
     }
 #if _DEBUG

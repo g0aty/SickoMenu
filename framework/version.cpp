@@ -121,8 +121,6 @@ DWORD WINAPI Load(LPVOID lpParam) {
 	while (!IsWindowVisible(hWnd)) {
 		std::this_thread::sleep_for(std::chrono::milliseconds(1000));
 	}
-	// wait for another two seconds before running, since the game can crash
-	std::this_thread::sleep_for(std::chrono::milliseconds(2000));
 	Run(lpParam);
 
 	return 0;

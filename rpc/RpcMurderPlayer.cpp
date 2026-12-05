@@ -817,7 +817,6 @@ void SendKillImmunity::Process()
     EndPackedMessage(mainWriter);
 
     MessageWriter_Recycle(enterWriter, NULL);
-    Log.Debug("Sent kill immunity for " + ToString(target));
 }
 
 PunishEveryone::PunishEveryone(bool isBan)
