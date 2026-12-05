@@ -757,7 +757,7 @@ namespace HostTab {
                         if (!State.HostPresets.empty()) {
                             std::vector<const char*> presetNames;
                             for (auto& p : State.HostPresets) presetNames.push_back(p.Name.c_str());
-                            CustomListBoxInt("##presetselect", &State.SelectedHostPreset, presetNames, 200.0f * State.dpiScale, ImVec4(0, 0, 0, 0), 0);
+                            CustomListBoxInt(" ", &State.SelectedHostPreset, presetNames, 200.0f * State.dpiScale, ImVec4(0, 0, 0, 0), 0);
                             ImGui::SameLine();
                             if (AnimatedButton("Apply")) {
                                 int idx = std::clamp(State.SelectedHostPreset, 0, (int)State.HostPresets.size() - 1);

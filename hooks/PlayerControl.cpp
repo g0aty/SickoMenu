@@ -671,7 +671,7 @@ void dPlayerControl_FixedUpdate(PlayerControl* __this, MethodInfo* method) {
                 // ESP: Calculate Kill Cooldown
                 if (role->fields.CanUseKillButton && !playerData->fields.IsDead) {
                     if (__this->fields.ForceKillTimerContinue
-                        || app::PlayerControl_get_IsKillTimerEnabled(__this, nullptr)) {
+                        || dPlayerControl_get_IsKillTimerEnabled(__this, nullptr)) {
                         __this->fields.killTimer = (std::max)(__this->fields.killTimer - app::Time_get_fixedDeltaTime(nullptr), 0.f);
                     }
                 }
@@ -972,6 +972,9 @@ void dPlayerControl_OnGameStart(PlayerControl* __this, MethodInfo* method) {
             PlayerControl_RpcSetRole(*Game::pLocalPlayer, RoleTypes__Enum::ImpostorGhost, false, NULL);
             PlayerControl_RpcSetRole(*Game::pLocalPlayer, RoleTypes__Enum::CrewmateGhost, false, NULL);
         }
+
+        if (__this == *Game::pLocalPlayer && !State.PanicMode && State.Impostor_ForceKillCooldownDrain) __this->fields.killTimer = 0.f;
+        // the kill cooldown isn't checked by the server right after the game started
     }
     catch (...) {
         LOG_ERROR("Exception occurred in PlayerControl_OnGameStart (PlayerControl)");
@@ -1963,4 +1966,11 @@ void dPlayerControl_RpcSetStartCounter(PlayerControl* __this, int32_t secondsLef
     }
 
     PlayerControl_RpcSetStartCounter(__this, secondsLeft, method);
+}
+
+bool dPlayerControl_get_IsKillTimerEnabled(PlayerControl* __this, MethodInfo* method) {
+    if (State.ShowHookLogs) Log.HookDebug("Hook dPlayerControl_get_IsKillTimerEnabled executed", false);
+
+    if (!State.PanicMode && State.Impostor_ForceKillCooldownDrain) return true;
+    return PlayerControl_get_IsKillTimerEnabled(__this, method);
 }

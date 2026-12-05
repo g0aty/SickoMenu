@@ -501,6 +501,7 @@ public:
     bool Judge_InfiniteOverrules = false;
     bool GuardianAngel_NoProtectCooldown = false;
     bool Influencer_NoRefreshCooldown = false;
+    bool Impostor_ForceKillCooldownDrain = false;
     bool Impostor_NoKillCooldown = false;
     bool Shapeshifter_InfiniteShapeshiftDuration = false;
 

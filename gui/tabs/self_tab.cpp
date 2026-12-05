@@ -978,7 +978,11 @@ namespace SelfTab {
             ImGui::SameLine();
             if (ToggleButton("Do Tasks as Impostor", &State.DoTasksAsImpostor)) State.Save();
 
-            if (IsHost() && ToggleButton("No Kill Cooldown", &State.Impostor_NoKillCooldown)) State.Save();
+            if (ToggleButton("Always Drain Kill Cooldown", &State.Impostor_ForceKillCooldownDrain)) State.Save();
+            if (IsHost()) {
+                ImGui::SameLine();
+                if (ToggleButton("No Kill Cooldown", &State.Impostor_NoKillCooldown)) State.Save();
+            }
             ImGui::Dummy(ImVec2(4, 4) * State.dpiScale);
 
             ImGui::TextColored(State.ShapeshifterColor, "Shapeshifter");

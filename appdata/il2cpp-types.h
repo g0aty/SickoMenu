@@ -12210,4 +12210,5 @@ namespace app {
     typedef Il2CppObject JudgeRole;
     typedef Il2CppObject PlayerPettingHand;
     typedef Il2CppObject InnerNetClient_TotalGameData;
+    typedef Il2CppObject LogicOptionsNormal;
 }

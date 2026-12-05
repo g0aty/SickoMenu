@@ -226,7 +226,7 @@ void DetourInitilization() {
 	//HOOKFUNC(MeetingHud_RpcVotingComplete);
 	HOOKFUNC(MeetingHud_CheckForEndVoting);
 	HOOKFUNC(AccountManager_CanPlayOnline);
-	HOOKFUNC(LogicOptions_GetAnonymousVotes);
+	HOOKFUNC(LogicOptionsNormal_GetAnonymousVotes);
 	HOOKFUNC(LogicOptions_GetVisualTasks);
 	HOOKFUNC(AssetReference_InstantiateAsync_1);
 	HOOKFUNC(AprilFoolsMode_ShouldFlipSkeld);
@@ -468,7 +468,7 @@ void DetourUninitialization()
 	//UNHOOKFUNC(MeetingHud_RpcVotingComplete);
 	UNHOOKFUNC(MeetingHud_CheckForEndVoting);
 	UNHOOKFUNC(AccountManager_CanPlayOnline);
-	UNHOOKFUNC(LogicOptions_GetAnonymousVotes);
+	UNHOOKFUNC(LogicOptionsNormal_GetAnonymousVotes);
 	UNHOOKFUNC(LogicOptions_GetVisualTasks);
 	UNHOOKFUNC(AssetReference_InstantiateAsync_1);
 	UNHOOKFUNC(AprilFoolsMode_ShouldFlipSkeld);

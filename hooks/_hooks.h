@@ -138,7 +138,7 @@ void dPlayerControl_CmdCheckProtect(PlayerControl* __this, PlayerControl* target
 void dMeetingHud_RpcVotingComplete(MeetingHud* __this, MeetingHud_VoterState__Array* states, NetworkedPlayerInfo* exiled, bool tie, MethodInfo* method);
 void dMeetingHud_CheckForEndVoting(MeetingHud* __this, MethodInfo* method);
 bool dAccountManager_CanPlayOnline(AccountManager* __this, MethodInfo* method);
-bool dLogicOptions_GetAnonymousVotes(LogicOptions* __this, MethodInfo* method);
+bool dLogicOptionsNormal_GetAnonymousVotes(LogicOptions* __this, MethodInfo* method);
 bool dLogicOptions_GetVisualTasks(LogicOptions* __this, MethodInfo* method);
 AsyncOperationHandle_1_UnityEngine_GameObject_ dAssetReference_InstantiateAsync_1(AssetReference* __this, Transform* parent, bool instantiateInWorldSpace, MethodInfo* method);
 bool dAprilFoolsMode_ShouldFlipSkeld(MethodInfo* method);
@@ -243,6 +243,7 @@ void dPlayerControl_RpcSetStartCounter(PlayerControl* __this, int32_t secondsLef
 void dPlayerPhysics_RpcBootFromVent(PlayerPhysics* __this, int32_t ventId, MethodInfo* method);
 void* dInnerNetClient_HandleGameDataInner(InnerNetClient* __this, MessageReader* reader, int32_t msgNum, MethodInfo* method);
 bool dInnerNetObjectCollection_TryAddNetObject(InnerNetObjectCollection* __this, InnerNetObject* obj, MethodInfo* method);
+bool dPlayerControl_get_IsKillTimerEnabled(PlayerControl* __this, MethodInfo* method);
 
 // defined in LobbyBehaviour.cpp
 void ApplyHostPreset(const Settings::HostPreset& p);
