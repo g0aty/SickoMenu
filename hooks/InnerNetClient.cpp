@@ -288,9 +288,9 @@ void dInnerNetClient_Update(InnerNetClient* __this, MethodInfo* method) {
                 }
             }
 
-            if (State.SnipeColor && (IsInGame() || IsInLobby())) {
+            if (State.SnipeColor && (IsInGame() || IsInLobby()) && !(State.Cycler && State.RandomColor)) {
                 auto outfit = GetPlayerOutfit(GetPlayerData(*Game::pLocalPlayer));
-                if ((IsColorAvailable(State.SelectedColorId) || !State.SafeMode) && outfit != NULL &&
+                if ((!State.SafeMode || IsColorAvailable(State.SelectedColorId)) && outfit != NULL &&
                     outfit->fields.ColorId != State.SelectedColorId) {
                     std::queue<RPCInterface*>* queue = nullptr;
                     if (IsInGame())
@@ -298,7 +298,7 @@ void dInnerNetClient_Update(InnerNetClient* __this, MethodInfo* method) {
                     else if (IsInLobby())
                         queue = &State.lobbyRpcQueue;
 
-                    if (!IsHost() || State.SafeMode) {
+                    if (!IsHost() && State.SafeMode) {
                         queue->push(new RpcSetColor(State.SelectedColorId));
                         LOG_INFO("Successfully sniped your desired color!");
                     }
