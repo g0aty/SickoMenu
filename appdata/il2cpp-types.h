@@ -7456,6 +7456,7 @@ namespace app {
 #endif
 
     WRAPPER_IL2CPP_ARRAY(InnerNetObject, struct InnerNetObject*);
+    typedef Il2CppObject InnerNetObjectCollection;
 
     struct InnerNetClient__Fields {
         struct MonoBehaviour__Fields _;

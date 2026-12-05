@@ -998,13 +998,18 @@ void dPlayerControl_MurderPlayer(PlayerControl* __this, PlayerControl* target, M
                     Toasts::AddToast("Kill Immunity", killNotif, ImVec4(1.f, 0.f, 0.f, 1.f));
                 }
 
-                auto protectAnim = (RoleEffectAnimation*)Object_1_Instantiate_Transform((Object*)Game::RoleManager.GetInstance()->fields.protectAnim,
-                    Component_get_transform((Component_1*)target, NULL), NULL);
-                SpriteRenderer_set_color(protectAnim->fields.Renderer, Color(1.f, 0.f, 0.f, 1.f), NULL); // set the "shield" color to red
-                protectAnim->fields.UseSound = nullptr; // disable the shield breaking sound
+                if (Game::RoleManager.IsInstanceExists() && Game::RoleManager.GetInstance()->fields.protectAnim != nullptr &&
+                    Component_get_transform((Component_1*)target, NULL) != nullptr) {
+                    auto protectAnim = (RoleEffectAnimation*)Object_1_Instantiate_Transform((Object*)Game::RoleManager.GetInstance()->fields.protectAnim,
+                        Component_get_transform((Component_1*)target, NULL), NULL);
+                    if (protectAnim != nullptr) {
+                        SpriteRenderer_set_color(protectAnim->fields.Renderer, Color(1.f, 0.f, 0.f, 1.f), NULL); // set the "shield" color to red
+                        protectAnim->fields.UseSound = nullptr; // disable the shield breaking sound
 
-                RoleEffectAnimation_SetMaskLayerBasedOnWhoShouldSee(protectAnim, true, NULL);
-                RoleEffectAnimation_Play(protectAnim, target, nullptr, false, RoleEffectAnimation_SoundType__Enum::None, 0.f, true, 0.f, NULL);
+                        RoleEffectAnimation_SetMaskLayerBasedOnWhoShouldSee(protectAnim, true, NULL);
+                        RoleEffectAnimation_Play(protectAnim, target, nullptr, false, RoleEffectAnimation_SoundType__Enum::None, 0.f, true, 0.f, NULL);
+                    }
+                }
             }
             return;
         }

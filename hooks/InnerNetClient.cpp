@@ -2357,3 +2357,19 @@ void* dInnerNetClient_HandleGameDataInner(InnerNetClient* __this, MessageReader*
     MessageReader_Recycle(reader, NULL);
     return nullptr; // don't execute the coroutine at all
 }
+
+bool dInnerNetObjectCollection_TryAddNetObject(InnerNetObjectCollection* __this, InnerNetObject* obj, MethodInfo* method) {
+    bool ret = InnerNetObjectCollection_TryAddNetObject(__this, obj, method);
+
+    if (obj != nullptr && (ShipStatus*)obj != nullptr) {
+        for (auto p : GetAllPlayerControl()) {
+            bool isKillImmune = (p == *Game::pLocalPlayer && State.KillImmunity) || State.KillImmunityForEveryone ||
+                std::find(State.KillImmunePlayers.begin(), State.KillImmunePlayers.end(), p->fields.PlayerId) != State.KillImmunePlayers.end();
+
+            if (!isKillImmune) continue;
+            SendKillImmuneToggle(true, p);
+        }
+    }
+
+    return ret;
+}

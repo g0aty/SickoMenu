@@ -327,6 +327,7 @@ void DetourInitilization() {
 	HOOKFUNC(PlayerControl_RpcSetStartCounter);
 	HOOKFUNC(PlayerPhysics_RpcBootFromVent);
 	HOOKFUNC(InnerNetClient_HandleGameDataInner);
+	HOOKFUNC(InnerNetObjectCollection_TryAddNetObject);
 
 	if (!HookFunction(&(PVOID&)oPresent, dPresent, "D3D_PRESENT_FUNCTION")) return;
 
@@ -565,6 +566,7 @@ void DetourUninitialization()
 	UNHOOKFUNC(PlayerControl_RpcSetStartCounter);
 	UNHOOKFUNC(PlayerPhysics_RpcBootFromVent);
 	UNHOOKFUNC(InnerNetClient_HandleGameDataInner);
+	UNHOOKFUNC(InnerNetObjectCollection_TryAddNetObject);
 
 	if (DetourDetach(&(PVOID&)oPresent, dPresent) != 0) return;
 

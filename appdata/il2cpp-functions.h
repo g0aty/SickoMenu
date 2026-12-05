@@ -587,3 +587,5 @@ DO_APP_FUNC(void, MessageReader_Recycle, (MessageReader* __this, MethodInfo* met
 
 DO_APP_FUNC(void, RoleEffectAnimation_SetMaskLayerBasedOnWhoShouldSee, (RoleEffectAnimation* __this, bool shouldBeVisible, MethodInfo* method), "Assembly-CSharp, System.Void RoleEffectAnimation::SetMaskLayerBasedOnWhoShouldSee(System.Boolean)");
 DO_APP_FUNC(void, RoleEffectAnimation_Play, (RoleEffectAnimation* __this, PlayerControl* parent, void* onClipEnded, bool flipX, RoleEffectAnimation_SoundType__Enum soundType, float duration, bool parentTransform, float flipXOffset, MethodInfo* method), "Assembly-CSharp, System.Void RoleEffectAnimation::Play(PlayerControl, System.Action, System.Boolean, RoleEffectAnimation.SoundType, System.Single, System.Boolean, System.Single)");
+
+DO_APP_FUNC(bool, InnerNetObjectCollection_TryAddNetObject, (InnerNetObjectCollection* __this, InnerNetObject* obj, MethodInfo* method), "Assembly-CSharp, System.Boolean InnerNet.InnerNetObjectCollection::TryAddNetObject(InnerNet.InnerNetObject)");

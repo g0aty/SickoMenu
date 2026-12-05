@@ -31,14 +31,6 @@ void dFungleShipStatus_OnEnable(FungleShipStatus* __this, MethodInfo* method)
 		}
 
 		std::sort(State.mapDoors.begin(), State.mapDoors.end());
-
-		for (auto p : GetAllPlayerControl()) {
-			bool isKillImmune = (p == *Game::pLocalPlayer && State.KillImmunity) || State.KillImmunityForEveryone ||
-				std::find(State.KillImmunePlayers.begin(), State.KillImmunePlayers.end(), p->fields.PlayerId) != State.KillImmunePlayers.end();
-
-			if (!isKillImmune) continue;
-			SendKillImmuneToggle(true, p);
-		}
 	}
 	catch (...) {
 		LOG_ERROR("Exception occurred in FungleShipStatus_OnEnable (FungleShipStatus)");

@@ -80,14 +80,6 @@ void dShipStatus_OnEnable(ShipStatus* __this, MethodInfo* method) {
 
         std::sort(State.mapDoors.begin(), State.mapDoors.end());
 
-        for (auto p : GetAllPlayerControl()) {
-            bool isKillImmune = (p == *Game::pLocalPlayer && State.KillImmunity) || State.KillImmunityForEveryone ||
-                std::find(State.KillImmunePlayers.begin(), State.KillImmunePlayers.end(), p->fields.PlayerId) != State.KillImmunePlayers.end();
-
-            if (!isKillImmune) continue;
-            SendKillImmuneToggle(true, p);
-        }
-
         auto transform = Component_get_transform((Component_1*)__this, NULL);
         auto localScale = transform == NULL ? Vector3(0.f, 0.f, 0.f) : Transform_get_localScale(transform, NULL);
 
