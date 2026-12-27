@@ -421,6 +421,16 @@ namespace SettingsTab {
 				}
 			}
 
+			if (*Game::pAmongUsClient) {
+				auto client = *Game::pAmongUsClient;
+
+				std::string serverIp = client->fields._.networkAddress
+					? convert_from_string(client->fields._.networkAddress)
+					: "Disconnected";
+
+				ImGui::Text("Server: %s:%d", serverIp.c_str(), (int)(client->fields._.networkPort ?? 0));
+			}
+
 			static bool cssWarnState = false;
 
 			if (!cssWarnState && ToggleButton("Custom Server Settings", &State.UseCustomServer)) {
